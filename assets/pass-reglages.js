@@ -23,7 +23,8 @@
     emailAuto: true,
     ids: { form: "pass-form", statut: "pass-status", apres: "apres-pass", attente: "commande-attente", nouvelle: "commande-nouvelle" },
     code: { alphabet: PASS.alphabet, longueur: PASS.longueur },
-    formules: { "Pass Ma voiture - 9 DT - 12 mois": { ar: "باقة سيارتك - 9 د - 12 شهرًا" } },
+    // prix + wa : message « J'ai payé 9 DT, je joins la capture du paiement pour Ma voiture Tunisie — code … — Pass Ma voiture (12 mois) — <nom>. »
+    formules: { "Pass Ma voiture - 9 DT - 12 mois": { ar: "باقة سيارتك - 9 د - 12 شهرًا", prix: 9, wa: { fr: "Pass Ma voiture (12 mois)", ar: "باقة سيارتك (12 شهرًا)" } } },
     formuleDefaut: FORMULE,                         // formule unique (champ caché « formule »)
     etapes: ["nom", "telephone", "email", "conditions"],
     textes: {

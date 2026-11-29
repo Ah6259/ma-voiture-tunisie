@@ -472,8 +472,10 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
     check(`parcours commun${L} : paiement en 3 étapes (D17, IZI, ${lang === "ar" ? "24321390 sans espaces" : "24 321 390"}), motif = le code`,
       etapes.length === 3 && apres.querySelector('img[alt="D17"]') && apres.querySelector('img[alt="IZI"]') && etapes[1].textContent.includes(lang === "ar" ? "24321390" : "24 321 390")
       && etapes[2].textContent.includes(code) && (lang === "ar" ? /سبب الدفع/.test(etapes[2].textContent) : /Motif/.test(etapes[2].textContent)));
-    check(`parcours commun${L} : bouton vert WhatsApp pré-rempli AVEC le code, le NOM (25/11/2026) et la formule`, lang === "ar"
-      ? wa === "هذا وصل الدفع — مواعيد سيارتك — الرمز " + code + " — Client Test — باقة سيارتك - 9 د - 12 شهرًا" : wa === "Voici ma preuve de paiement — Ma voiture Tunisie — code " + code + " — Client Test — Pass Ma voiture - 9 DT - 12 mois");
+    check(`parcours commun${L} : bouton « J'ai payé : envoyer la capture du reçu » pré-rempli « J'ai payé 9 DT… » AVEC le code, la formule et le NOM + « Sans capture… »`, (lang === "ar"
+      ? wa === "دفعت 9 دنانير، وأرفق صورة الوصل لـمواعيد سيارتك — الرمز " + code + " — باقة سيارتك (12 شهرًا) — Client Test." : wa === "J'ai payé 9 DT, je joins la capture du paiement pour Ma voiture Tunisie — code " + code + " — Pass Ma voiture (12 mois) — Client Test.")
+      && ta.includes(lang === "ar" ? "دفعت: أرسل صورة الوصل" : "J'ai payé : envoyer la capture du reçu")
+      && ta.includes(lang === "ar" ? "بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك." : "Sans capture et sans paiement reçu, votre Pass n'est pas ouvert."));
     check(`parcours commun${L} : le code part à Formspree (champ code, sujet, ligne pour_activer « … ; code: CODE »)`,
       corps && corps.get("code") === code && /code [A-Z2-9]{8}$/.test(corps.get("_subject")) && corps.get("pour_activer") === `action: paye ; nom: Client Test ; telephone: 24321390 ; email: client@exemple.com ; code: ${code}`);
     let memo = {}; try { memo = JSON.parse(w.localStorage.getItem("pass-commande")); } catch (e) {}
