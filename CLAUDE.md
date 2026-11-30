@@ -225,4 +225,4 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - Garde-fou : le test du site (`verifierSite`) refuse une étape écrite à la main ou différente du module, un style ou un logo différent du module.
   Améliorer l'étape = le module (projets-ahmed), puis `synchroniser.py`, reconstruire, tests, envoyer (robot `pass-commun.yml`).
 - Gabarit `tools/gabarits/pass.html` : chaque `<div class="paie" data-paie="…">` est REFAIT d'après le module par `construire.py`
-  (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » du gabarit sont gardés. VERSION 20261130b.
+  (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » du gabarit sont gardés. VERSION 20261130c.
