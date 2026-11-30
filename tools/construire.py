@@ -27,7 +27,10 @@ ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.dirname(ICI)
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import pass_commun_textes as PCT  # noqa: E402
 PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261130a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+# Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
+# (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
+PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
+VERSION = "20261130b"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
@@ -218,6 +221,7 @@ def versions(source, chemin, miroir, textes):
     if not m:
         raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : balise <html lang=\"fr\" dir=\"ltr\" translate=\"no\" data-racine=…> attendue")
     racine = m.group(1)  # page bilingue
+    source = PCT.remplir_paiement(source, PARCOURS, PAIEMENT)   # étape de paiement commune (module commun, § 74)
     source = PCT.remplir(source, PARCOURS)                # textes communs du parcours d'achat (module commun)
     tx = textes.get(chemin) or {}
     titre_ar, desc_ar = tx.get("titre", "").strip(), tx.get("description", "").strip()

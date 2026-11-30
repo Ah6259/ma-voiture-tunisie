@@ -365,7 +365,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
 {
   const { d, js } = await page("pass/index.html");
   const t = d.body.textContent;
-  check("pass : 9 DT pour 12 mois, plus d'essai gratuit, 3 étapes de paiement (D17, IZI, 24 321 390), WhatsApp, pas de renouvellement automatique", js.length === 0 && /9 DT/.test(t) && /12 mois/.test(t) && !/essai gratuit/i.test(t)
+  check("pass : 9 DT pour 12 mois, plus d'essai gratuit, 3 étapes de paiement (D17, izi, Flouci, Wafacash, 24 321 390), WhatsApp, pas de renouvellement automatique", js.length === 0 && /9 DT/.test(t) && /12 mois/.test(t) && !/essai gratuit/i.test(t)
     && d.querySelectorAll("#paiement .paie-etapes > li").length === 3 && /24 321 390/.test(t) && d.querySelector('a.btn-wa[href^="https://wa.me/21624321390"]') && /Pas de renouvellement automatique/.test(t));
   check("pass : description cachée quand « Paiement » est ouvert (règle commune, pages FR et ar/), bouton doré dans l'en-tête", d.querySelectorAll(".masque-si-paiement").length >= 1 && /masque-si-paiement/.test(lire("ar/pass/index.html")) && /:has\(> details\.paiement\[open\]\) > \.masque-si-paiement\{display:none\}/.test(lire("assets/style.css"))
     && d.querySelector("header .entete-pass"));
@@ -474,8 +474,8 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
       ? ta.includes("هذا رقم طلبك: اكتبه في خانة سبب الدفع، يساعدنا على التعرّف على دفعتك.") && ta.includes("نسيت الرمز في سبب الدفع؟ لا بأس: أرسل الوصل على واتساب وسنجد طلبك.")
       : ta.includes("C'est votre numéro de commande : écrivez-le dans le motif du paiement, il nous sert à reconnaître votre paiement.") && ta.includes("Vous avez oublié le code dans le motif ? Ce n'est pas grave : envoyez quand même la preuve sur WhatsApp, nous retrouvons votre demande."));
     const etapes = [...apres.querySelectorAll(".paie-etapes > li")];
-    check(`parcours commun${L} : paiement en 3 étapes (D17, IZI, ${lang === "ar" ? "24321390 sans espaces" : "24 321 390"}), motif = le code`,
-      etapes.length === 3 && apres.querySelector('img[alt="D17"]') && apres.querySelector('img[alt="IZI"]') && etapes[1].textContent.includes(lang === "ar" ? "24321390" : "24 321 390")
+    check(`parcours commun${L} : étape de paiement commune en 3 étapes (D17, izi, Flouci, Wafacash, ${lang === "ar" ? "24321390 sans espaces" : "24 321 390"}), motif = le code`,
+      etapes.length === 3 && ["D17", "izi", "Flouci", "Wafacash"].every(a => apres.querySelector(`a.btn-appli img[alt="${a}"]`)) && apres.querySelectorAll("details.aide-une").length === 2 && etapes[1].textContent.includes(lang === "ar" ? "24321390" : "24 321 390")
       && etapes[2].textContent.includes(code) && (lang === "ar" ? /سبب الدفع/.test(etapes[2].textContent) : /Motif/.test(etapes[2].textContent)));
     check(`parcours commun${L} : bouton « J'ai payé : envoyer la capture du reçu » pré-rempli « J'ai payé 9 DT… » AVEC le code, la formule et le NOM + « Sans capture… »`, (lang === "ar"
       ? wa === "دفعت 9 دنانير، وأرفق صورة الوصل لـمواعيد سيارتك — الرمز " + code + " — باقة سيارتك (12 شهرًا) — Client Test." : wa === "J'ai payé 9 DT, je joins la capture du paiement pour Ma voiture Tunisie — code " + code + " — Pass Ma voiture (12 mois) — Client Test.")
