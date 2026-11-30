@@ -140,8 +140,9 @@ function cacherCommande() {
   if (form) form.hidden = false;
   if (apres) apres.hidden = true;
   if (haut) haut.hidden = true;
-  document.querySelectorAll("a.btn-wa[data-texte]").forEach(a =>
-    a.setAttribute("href", "https://wa.me/" + PASS.whatsapp + "?text=" + encodeURIComponent(a.getAttribute("data-texte"))));
+  // boutons WhatsApp revenus au message COMMUN sans commande (module commun, 30 novembre 2026)
+  if (window.PassCommun && window.PassCommun.lienWaSansCommande)
+    document.querySelectorAll("a.btn-wa[data-preuve]").forEach(a => a.setAttribute("href", window.PassCommun.lienWaSansCommande()));
 }
 // commande gardée par le module commun (« pass-commande ») : son code, ou "" (rien de personnel n'y est gardé)
 function codeCommande() { const c = window.PASS_COMMANDE && window.PASS_COMMANDE.relire(); return c ? c.code : ""; }

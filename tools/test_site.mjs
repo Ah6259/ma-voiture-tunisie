@@ -19,6 +19,11 @@ const lireSource = f => f === "index.html" && existsSync(join(root, "tools/sourc
   : f === "a-propos/index.html" && existsSync(join(root, "tools/modele-video.html")) ? lire("tools/modele-video.html") : lire(f);
 let erreurs = 0, total = 0;
 const check = (desc, ok) => { total++; if (ok) console.log("OK   " + desc); else { erreurs++; console.log("FAIL " + desc); } };
+{ // 30/11/2026 (Ahmed : « tous les sites ont la même chose ») : textes communs du parcours d'achat = ceux du module (bloc PARCOURS de
+  // assets/pass-commun.js), écrits dans des éléments data-pc ; aucun message WhatsApp ni texte commun écrit à la main (pages et scripts)
+  const { verifierSite } = await import((await import("node:url")).pathToFileURL(join(root, "tools/pass_commun_textes.mjs")).href);
+  const pb = verifierSite(root);
+  check("textes communs du parcours d'achat = module commun (data-pc), aucun écrit à la main" + (pb.length ? " : " + pb.slice(0, 3).join(" | ") : ""), !pb.length); }
 const BASE = "https://voiture.clicvia.com/";
 const AUJ = "2026-10-09T10:00:00";                       // date fixe des tests
 

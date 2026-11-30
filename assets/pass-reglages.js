@@ -8,11 +8,9 @@
   var PC = window.PassCommun;
   if (!PC) return;
   var FORMULE = "Pass Ma voiture - 9 DT - 12 mois";
-  // remet les boutons WhatsApp à leur message de départ (sans commande)
+  // remet les boutons WhatsApp à leur message de départ (sans commande) : message COMMUN du module (30 novembre 2026)
   function liensDeDepart() {
-    document.querySelectorAll("a.btn-wa[data-texte]").forEach(function (a) {
-      a.setAttribute("href", "https://wa.me/" + PASS.whatsapp + "?text=" + encodeURIComponent(a.getAttribute("data-texte")));
-    });
+    document.querySelectorAll("a.btn-wa[data-preuve]").forEach(function (a) { a.setAttribute("href", PC.lienWaSansCommande()); });
   }
   PC.brancher({
     site: "voiture",                                // clé du site dans email-clients/sites.json (e-mail automatique)
@@ -39,7 +37,7 @@
     classesEtat: { attenteImpossible: "err" },
     apresAuRetour: true,                            // au retour : bandeau en haut ET la page « Dernière étape » (3 étapes, WhatsApp)
     focusNouvelle: false,
-    selecteurWa: "a.btn-wa[data-texte]",            // les 2 boutons WhatsApp de la preuve (offre et « Dernière étape »)
+    selecteurWa: "a.btn-wa[data-preuve]",            // les 2 boutons WhatsApp de la preuve (offre et « Dernière étape »)
     // formule affichée en arabe avec les nombres isolés (le message WhatsApp, lui, les garde sans caractères d'isolement)
     apresRemplir: function (x) {
       document.querySelectorAll("[data-formule]").forEach(function (e) {
