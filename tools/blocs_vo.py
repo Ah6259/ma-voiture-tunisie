@@ -158,6 +158,12 @@ def bloc_bonnes():
     return "".join(carte(a) for a in d[:12])
 
 
+def bloc_titre_liste():
+    if (charger("annonces-accueil.json") or {}).get("genre") == "recentes":
+        return L("Dernières annonces", "أحدث الإعلانات")
+    return L("Bonnes affaires du jour", "صفقات اليوم الجيدة")
+
+
 def bloc_ia():
     m = charger("marche.json") or {}
     ia = m.get("ia") or {}
@@ -204,7 +210,7 @@ def bloc_pieces():
 
 
 BLOCS = {"phrase": bloc_phrase, "chiffres": bloc_chiffres, "top": bloc_top, "hausses": bloc_hausses, "par-gouv": bloc_par_gouv,
-         "bonnes": bloc_bonnes, "ia": bloc_ia, "neuf": bloc_neuf, "pieces": bloc_pieces}
+         "bonnes": bloc_bonnes, "titre-liste": bloc_titre_liste, "ia": bloc_ia, "neuf": bloc_neuf, "pieces": bloc_pieces}
 
 
 def remplir(corps):

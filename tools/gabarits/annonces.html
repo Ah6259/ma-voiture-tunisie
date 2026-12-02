@@ -19,8 +19,7 @@ scripts: annonces.js
     <div class="etat" id="etat" role="group" aria-label="Neuf ou occasion" data-aria-ar="جديد أو مستعمل">
       <button type="button" data-etat="neuf" aria-pressed="false"><span data-l="fr">Neuf</span><span data-l="ar">جديد</span></button><button type="button" data-etat="occasion" aria-pressed="false"><span data-l="fr">Occasion</span><span data-l="ar">مستعمل</span></button><button type="button" data-etat="" aria-pressed="true"><span data-l="fr">Les deux</span><span data-l="ar">الاثنان</span></button>
     </div>
-    <label class="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Près de chez moi</span><span data-l="ar">قريب مني</span>
-      <select id="moi" aria-label="Mon gouvernorat" data-aria-ar="ولايتي"><option value="" data-ar="كل تونس">Toute la Tunisie</option></select></label>
+    <label class="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Près de chez moi</span><span data-l="ar">قريب مني</span><select id="moi" aria-label="Mon gouvernorat" data-aria-ar="ولايتي"><option value="" data-ar="كل تونس">Toute la Tunisie</option></select></label>
     <!--BLOC:chiffres-->
   </section>
 
@@ -30,7 +29,7 @@ scripts: annonces.js
     <details class="repli"><summary><span data-l="fr">Prix par gouvernorat</span><span data-l="ar">الأسعار حسب الولاية</span><span class="n"><span data-l="fr">mêmes voitures</span><span data-l="ar">نفس السيارات</span></span></summary><div class="zone-in"><!--BLOC:par-gouv--><p class="note"><a href="../marche/"><span data-l="fr">Tout l’observatoire du marché</span><span data-l="ar">كل مرصد السوق</span></a></p></div></details>
   </section>
 
-  <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Bonnes affaires du jour</span><span data-l="ar">صفقات اليوم الجيدة</span></h2>
+  <div class="entete-liste"><h2 id="titre-liste"><!--BLOC:titre-liste--></h2>
     <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span></button></div>
   <p class="resume" id="resume" aria-live="polite"></p>
   <div class="liste" id="liste"><!--BLOC:bonnes--></div>

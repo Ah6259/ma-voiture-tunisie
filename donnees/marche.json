@@ -1,0 +1,104 @@
+{
+ "maj": "2026-12-02",
+ "debut": "2026-12-02",
+ "semaines": 1,
+ "top": [
+  [
+   "Volkswagen Golf",
+   181
+  ],
+  [
+   "Renault Clio",
+   161
+  ],
+  [
+   "Volkswagen Polo",
+   139
+  ],
+  [
+   "Kia Rio",
+   123
+  ],
+  [
+   "Hyundai i10",
+   84
+  ],
+  [
+   "Kia Sportage",
+   83
+  ],
+  [
+   "Citroën C3",
+   81
+  ],
+  [
+   "Volkswagen Passat",
+   78
+  ],
+  [
+   "Ford Fiesta",
+   74
+  ],
+  [
+   "Renault Mégane",
+   72
+  ],
+  [
+   "Mercedes Classe C",
+   67
+  ],
+  [
+   "Kia Picanto",
+   61
+  ],
+  [
+   "Peugeot 208",
+   60
+  ],
+  [
+   "Seat Ibiza",
+   57
+  ],
+  [
+   "Peugeot 206",
+   56
+  ]
+ ],
+ "hausses": [],
+ "rapides": [],
+ "par_gouv": [],
+ "total_ventes": 3854,
+ "ia": {
+  "annonces_utilisables": 872,
+  "annonces_estimees": 3,
+  "erreur_mediane_pct": 5.8,
+  "min_comparables": 5,
+  "ecart_km": 9999,
+  "ecart_annee": 1,
+  "par_niveau": {
+   "Excellente affaire": 0,
+   "Bonne affaire": 0,
+   "Prix correct": 1,
+   "Un peu cher": 2,
+   "Trop cher": 0
+  }
+ },
+ "par_cat": {
+  "agricole": 21,
+  "bus": 8,
+  "camion": 99,
+  "chantier": 31,
+  "chariot": 2,
+  "moto": 473,
+  "piece": 665,
+  "utilitaire": 399,
+  "voiture": 4463
+ },
+ "par_source": {
+  "affare": 18,
+  "tayara": 5931,
+  "tunisie_annonce": 212
+ },
+ "total": 6161,
+ "location": 21
+}

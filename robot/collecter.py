@@ -192,8 +192,12 @@ def main(argv):
     marche["total"] = len(annonces)
     marche["location"] = sum(1 for a in annonces if a["tr"] == "location")
     bonnes = sorted([a for a in annonces if a.get("n") in (1, 2) and a.get("photo")], key=lambda a: a["ec"])[:30]
+    genre = "bonnes"
+    if len(bonnes) < 6:  # 02/12/2026 : pas assez de bonnes affaires (début de l'historique) -> dernières annonces avec photo et prix, titre honnête
+        genre = "recentes"
+        bonnes = [a for a in annonces if a["tr"] == "vente" and a.get("photo") and a.get("prix") and a["cat"] != "piece"][:30]
     ecrire("annonces.json", vers_compact(annonces, jour), compact=True)
-    ecrire("annonces-accueil.json", vers_compact(bonnes, jour), compact=True)
+    ecrire("annonces-accueil.json", dict(vers_compact(bonnes, jour), genre=genre), compact=True)
     ecrire("annonces-location.json", vers_compact([a for a in annonces if a["tr"] == "location"], jour), compact=True)
     annonces = [a for a in annonces]
     ecrire("marche.json", marche)

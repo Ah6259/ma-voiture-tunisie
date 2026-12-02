@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr" dir="ltr" translate="no" data-racine="../" data-langue-fixe="fr" data-autre-langue="../ar/location/">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://www.affare.tn; connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noai, noimageai">
+<title>Location de voitures en Tunisie : annonces de toute la Tunisie</title>
+<meta name="description" content="Les annonces de location de voitures, minibus et utilitaires publiées en Tunisie, par gouvernorat, mises à jour chaque nuit. Gratuit.">
+<link rel="alternate" hreflang="fr" href="https://voiture.clicvia.com/location/">
+<link rel="alternate" hreflang="ar" href="https://voiture.clicvia.com/ar/location/">
+<link rel="alternate" hreflang="x-default" href="https://voiture.clicvia.com/location/">
+<link rel="canonical" href="https://voiture.clicvia.com/location/">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma voiture">
+<meta name="theme-color" content="#2B3990">
+<meta property="og:title" content="Louer une voiture en Tunisie">
+<meta property="og:description" content="Les annonces de location de véhicules de toute la Tunisie, au même endroit, chaque nuit.">
+<meta property="og:image" content="https://voiture.clicvia.com/assets/og-image-v2.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://voiture.clicvia.com/location/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="ar_AR">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=20261202a">
+<link rel="stylesheet" href="../assets/annonces.css?v=20261202a">
+<script src="../assets/regles.js?v=20261202a"></script>
+<script src="../assets/page.js?v=20261202a"></script>
+</head>
+<body>
+<header class="entete" id="entete"></header>
+<main class="vo" data-mode="location">
+  <section class="zone">
+    <p class="fil"><a href="../"><span data-l="fr">Accueil</span></a> › <a href="../annonces/"><span data-l="fr">Annonces</span></a> › <span data-l="fr">Location</span></p>
+    <h1><span data-l="fr">Louer une voiture en Tunisie</span></h1>
+    <form class="cherche" id="estimer" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-label="Marque, modèle" data-aria-ar="الماركة، الطراز" placeholder="Ex. Clio, minibus" data-placeholder-ar="مثال: Clio، ميني باص">
+      <button type="submit"><span data-l="fr">Chercher</span></button>
+    </form>
+    <div class="categories" id="cats" role="group" aria-label="Catégorie" data-aria-ar="الصنف"></div>
+    <label class="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Près de chez moi</span><select id="moi" aria-label="Mon gouvernorat" data-aria-ar="ولايتي"><option value="" data-ar="كل تونس">Toute la Tunisie</option></select></label>
+    <p class="note"><span data-l="fr">Le prix est celui écrit par l’annonceur (par jour ou par mois selon l’annonce) : vérifiez-le sur l’annonce.</span></p>
+  </section>
+  <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Véhicules à louer</span></h2>
+    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span></button></div>
+  <p class="resume" id="resume" aria-live="polite"></p>
+  <div class="liste" id="liste"></div>
+  <div class="plus"><button type="button" id="voir-tout" class="btn-principal" hidden><span data-l="fr">Voir plus</span></button></div>
+</main>
+<div class="panneau" id="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-filtres" hidden>
+  <header><button type="button" data-ferme><span data-l="fr">Fermer</span></button><h2 id="titre-filtres"><span data-l="fr">Filtres</span></h2><button type="button" id="effacer"><span data-l="fr">Tout effacer</span></button></header>
+  <div class="corps">
+    <details class="repli" open><summary><span data-l="fr">Le véhicule</span></summary><div class="grille">
+      <label><span data-l="fr">Marque</span><select id="f-marque"></select></label>
+      <label><span data-l="fr">Modèle</span><select id="f-modele"></select></label>
+      <label><span data-l="fr">Énergie</span><select id="f-energie"><option value="" data-ar="الكل">Toutes</option><option value="essence" data-ar="بنزين">Essence</option><option value="diesel" data-ar="ديزل">Diesel</option><option value="hybride" data-ar="هجينة">Hybride</option><option value="electrique" data-ar="كهربائية">Électrique</option><option value="essence+gpl" data-ar="بنزين + غاز">Essence + GPL</option></select></label>
+      <label><span data-l="fr">Boîte</span><select id="f-boite"><option value="" data-ar="الكل">Toutes</option><option value="manuelle" data-ar="يدوية">Manuelle</option><option value="automatique" data-ar="أوتوماتيك">Automatique</option></select></label>
+    </div></details>
+    <details class="repli" open><summary><span data-l="fr">Prix et avis de l’IA</span></summary><div class="grille">
+      <label><span data-l="fr">Prix minimum (DT)</span><input id="f-pmin" type="number" inputmode="numeric" min="0" step="500"></label>
+      <label><span data-l="fr">Prix maximum (DT)</span><input id="f-pmax" type="number" inputmode="numeric" min="0" step="500"></label>
+      <label class="large"><span data-l="fr">Avis de l’IA</span><select id="f-avis"><option value="" data-ar="الكل">Tous</option><option value="1" data-ar="صفقة ممتازة">Excellente affaire</option><option value="2" data-ar="صفقة جيدة أو أفضل">Bonne affaire ou mieux</option><option value="3" data-ar="سعر معقول أو أفضل">Prix correct ou mieux</option></select></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="fr">Âge et kilométrage</span></summary><div class="grille">
+      <label><span data-l="fr">Année minimum</span><input id="f-amin" type="number" inputmode="numeric" min="1980" max="2027"></label>
+      <label><span data-l="fr">Kilométrage maximum</span><input id="f-kmax" type="number" inputmode="numeric" min="0" step="10000"></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="fr">Lieu et tri</span></summary><div class="grille">
+      <label><span data-l="fr">Gouvernorat</span><select id="f-gouv"></select></label>
+      <label><span data-l="fr">Trier par</span><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option></select></label>
+      <label class="case"><input id="f-photo" type="checkbox"><span data-l="fr">Avec photo</span></label>
+    </div></details>
+  </div>
+  <div class="pied"><button type="button" data-ferme id="voir-n"><span data-l="fr">Voir les annonces</span></button></div>
+</div>
+<footer id="pied"></footer>
+<script src="../assets/annonces.js?v=20261202a"></script>
+<script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -21,7 +21,8 @@
 .vo .etat button+button{border-inline-start:1.5px solid var(--ligne)}
 .vo .etat button[aria-pressed=true]{background:var(--texte);color:var(--bg);font-weight:700}
 .vo .pres{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:52px;padding:0 6px 0 14px;border-radius:12px;background:var(--jaune);color:#1F2329;font-weight:700}
-.vo .pres select{margin-inline-start:auto;min-height:40px;max-width:52%;border:0;border-radius:8px;background:#fff;color:#1F2329;font:inherit;font-weight:600;padding:0 8px}
+.vo .pres select{flex:1}
+.vo .pres select{min-height:40px;min-width:0;border:0;border-radius:8px;background:#fff;color:#1F2329;font:inherit;font-weight:600;padding:0 8px}
 .vo details.repli,.panneau details.repli{border-top:1px solid var(--ligne);background:var(--carte)}
 .vo .liste-repli{border-bottom:1px solid var(--ligne)}
 .vo details.repli>summary,.panneau details.repli>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;list-style:none;cursor:pointer;font-weight:700}
