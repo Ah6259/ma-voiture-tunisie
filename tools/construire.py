@@ -5,7 +5,8 @@ et Code de la route) : chaque page existe en français à son adresse (<chemin>/
 Sources (bilingues : spans data-l="fr" / data-l="ar", écrites à la main) :
   - tools/gabarits/<page>.html : lignes « clé: valeur » (titre, description, og_titre, og_description, tete, scripts, corps, faq),
     puis « --- », puis le contenu de <body> (sans l'en-tête ni le pied, ajoutés par assets/page.js) ; « __ » = sous-dossier ;
-  - tools/sources/index.html   : l'accueil, page entière écrite à la main ;
+  - tools/sources/echeances.html : la page « Mes échéances » (/echeances/), page entière écrite à la main (c'était l'accueil jusqu'au
+    03/12/2026 : l'accueil est maintenant la page des annonces, gabarit tools/gabarits/accueil.html, décision d'Ahmed) ;
   - tools/textes-ar.json        : titre, description et titre de partage ARABES de chaque page (clé = chemin, "" = accueil).
 Ce programme écrit, pour chaque page :
   - <chemin>/index.html     : français seul (textes arabes retirés), lang="fr", data-langue-fixe="fr", data-autre-langue ;
@@ -30,7 +31,7 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261202a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261203a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
@@ -90,6 +91,9 @@ def page(chemin_page, meta, corps):
         q = json.load(open(os.path.join(ICI, "gabarits", meta["faq"]), encoding="utf-8"))
         faq = ('<script type="application/ld+json">\n' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in q]}, ensure_ascii=False) + "\n</script>\n")
+    if chemin_page == "index.html":                       # accueil : WebSite + éditeur Clicvia (repris de l'ancien accueil, 03/12/2026)
+        faq = ('<script type="application/ld+json">' + chr(10) + open(os.path.join(ICI, "gabarits", "accueil-site.jsonld"), encoding="utf-8").read().strip()
+               + chr(10) + "</script>" + chr(10)) + faq
     attr_corps = (" " + meta["corps"]) if meta.get("corps") else ""
     robots = '<meta name="robots" content="noai, noimageai">' if meta.get("index", "oui") == "oui" else '<meta name="robots" content="noindex, noai, noimageai">'
     return f"""<!doctype html>
@@ -264,20 +268,20 @@ def versions(source, chemin, miroir, textes):
     return fr, ar
 
 
-def source_accueil():
-    """L'accueil bilingue écrit à la main, avec la version ?v= du site (la source elle-même est remise à jour par main())."""
-    return re.sub(r"\?v=\d{8}[a-z]", "?v=" + VERSION, open(os.path.join(ICI, "sources", "index.html"), encoding="utf-8").read())
+def source_echeances():
+    """La page « Mes échéances » bilingue écrite à la main, avec la version ?v= du site (la source elle-même est remise à jour par main())."""
+    return re.sub(r"\?v=\d{8}[a-z]", "?v=" + VERSION, open(os.path.join(ICI, "sources", "echeances.html"), encoding="utf-8").read())
 
 
 def sources_bilingues():
-    """{chemin: page bilingue} : l'accueil (tools/sources/index.html) et chaque gabarit."""
-    pages = {"": source_accueil()}
+    """{chemin: page bilingue} : « Mes échéances » (tools/sources/echeances.html) et chaque gabarit (accueil.html = l'accueil "")."""
+    pages = {"echeances/": source_echeances()}
     dossier = os.path.join(ICI, "gabarits")
     for nom in sorted(os.listdir(dossier)):
         if nom.endswith(".html"):
             meta, corps = lire_gabarit(os.path.join(dossier, nom))
-            corps = BV.remplir(corps)                           # blocs de données (VO, 02/12/2026 : tools/blocs_vo.py)
-            chemin = nom[:-5].replace("__", "/") + "/"          # « pass__conditions.html » → pass/conditions/
+            chemin = "" if nom == "accueil.html" else nom[:-5].replace("__", "/") + "/"   # « pass__conditions.html » → pass/conditions/
+            corps = BV.remplir(corps, "../" * chemin.count("/"))   # blocs de données (VO, 02/12/2026 : tools/blocs_vo.py)
             pages[chemin] = page(chemin + "index.html", meta, corps)
     return pages
 
@@ -293,7 +297,7 @@ def fabriquer():
         fr, ar = versions(bilingues[c], c, miroir, textes)
         fichiers[c + "index.html"] = fr
         fichiers["ar/" + c + "index.html"] = ar
-    fichiers["tools/sources/index.html"] = bilingues[""]             # même version ?v= dans la source de l'accueil
+    fichiers["tools/sources/echeances.html"] = bilingues["echeances/"]   # même version ?v= dans la source de « Mes échéances »
     fichiers["tools/modele-video.html"] = bilingues["a-propos/"]    # modèle de tools/page_video.mjs (page bilingue)
     video = lire("video/index.html")
     if video is not None:

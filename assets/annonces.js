@@ -43,6 +43,9 @@
   const PAR_PAGE = 30;
 
   const etat = { cat: MODE === "location" ? "" : "voiture", etat: "", q: "", moi: "", montres: PAR_PAGE, actif: false };
+  // 03/12/2026 (Ahmed) : un clic sur un modèle du classement (« ?modele=Volkswagen Golf ») ouvre ses annonces
+  try { etat.nom = new URLSearchParams(location.search).get("modele") || ""; } catch (e) { etat.nom = ""; }
+  if (etat.nom) etat.cat = "";
   try { const g = localStorage.getItem(MEMOIRE); if (GOUV.some((x) => x[0] === g)) etat.moi = g; } catch (e) { /* mémoire bloquée */ }
   let DONNEES = null, chargement = null;
 
@@ -149,7 +152,7 @@
     const v = { marque: F("f-marque"), modele: F("f-modele"), energie: F("f-energie"), boite: F("f-boite"), pmin: +F("f-pmin") || 0, pmax: +F("f-pmax") || 0,
       avis: +F("f-avis") || 0, amin: +F("f-amin") || 0, kmax: +F("f-kmax") || 0, gouv: F("f-gouv"), photo: $("f-photo") && $("f-photo").checked };
     const gouv = v.gouv || etat.moi;
-    return (DONNEES || []).filter((a) => (!etat.cat || a.cat === etat.cat) && (!etat.etat || a.etat === etat.etat) && (!gouv || a.gouv === gouv)
+    return (DONNEES || []).filter((a) => (!etat.nom || (a.marque && a.modele && a.marque + " " + a.modele === etat.nom)) && (!etat.cat || a.cat === etat.cat) && (!etat.etat || a.etat === etat.etat) && (!gouv || a.gouv === gouv)
       && (!r.an || (a.annee && Math.abs(a.annee - r.an) <= 2)) && correspond(a, r)
       && (!v.marque || a.marque === v.marque) && (!v.modele || a.modele === v.modele) && (!v.energie || a.energie === v.energie) && (!v.boite || a.boite === v.boite)
       && (!v.pmin || (a.prix && a.prix >= v.pmin)) && (!v.pmax || (a.prix && a.prix <= v.pmax)) && (!v.avis || (a.n && a.n <= v.avis))
@@ -221,7 +224,7 @@
   function afficher() {
     const liste = trier(filtrer());
     const r = lireRecherche(etat.q);
-    $("titre-liste").textContent = MODE === "location" ? T("Véhicules à louer", "عربات للكراء") : etat.q ? T(`Résultats pour « ${etat.q} »`, `نتائج «${etat.q}»`) : T("Toutes les annonces", "كل الإعلانات");
+    $("titre-liste").textContent = MODE === "location" ? T("Véhicules à louer", "عربات للكراء") : etat.q ? T(`Résultats pour « ${etat.q} »`, `نتائج «${etat.q}»`) : etat.nom ? T(`Annonces : ${etat.nom}`, `إعلانات: ${etat.nom}`) : T("Toutes les annonces", "كل الإعلانات");
     $("resume").textContent = liste.length ? T(`${nb(liste.length)} annonces`, `${liste.length} إعلان`) + (etat.moi ? T(` · ${NOM_GOUV[etat.moi]}`, ` · ${NOM_GOUV[etat.moi]}`) : "")
       : T("Aucune annonce ne correspond. Essayez moins de filtres ou toute la Tunisie.", "لا يوجد إعلان مطابق. جرّب تصفية أقل أو كل تونس.");
     estimation(liste, r);
@@ -236,5 +239,6 @@
   }
   // page location : la liste (petit fichier donnees/annonces-location.json) se charge tout de suite
   if (MODE === "location") lancer();
+  if (etat.nom && MODE !== "location") { lancer(); const t = $("titre-liste"); if (t && t.scrollIntoView) setTimeout(() => t.scrollIntoView({ block: "start" }), 50); }
   window.voAnnonces = { filtrer: () => filtrer(), lancer, etat };          // crochet des tests
 })();

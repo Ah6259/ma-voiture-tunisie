@@ -9,7 +9,8 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
 // ---- Réglages propres à ce site ------------------------------------------------
-const SITE = "Ma voiture Tunisie";                                         // valeur du champ caché « site »
+const SITE = "Ma voiture Tunisie";
+const PAGE_AVIS = "echeances/index.html";                              // 03/12/2026 : « Votre avis » est sur Mes échéances (l'accueil = annonces)                                         // valeur du champ caché « site »
 const BASE = "https://voiture.clicvia.com/";            // adresse de l'accueil en ligne
 const IGNORER = ["node_modules", ".git", "tools", "captures", "preuves conditions d'utilisation",
   "404.html"];   // page 404 COMMUNE (outils communs/page-404, 17/11/2026) : page autonome, sans pied ni service worker ; vérifiée par test_site.mjs
@@ -36,7 +37,7 @@ check(`pages trouvées (${pages.length})`, pages.length > 0 && pages.includes("i
 // ---- 1. Sécurité : CSP et scripts ----------------------------------------------------
 const directives = s => { const m = s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
   return m ? Object.fromEntries(m[1].split(";").map(x => x.trim().split(/\s+/)).filter(t => t[0]).map(t => [t[0], t.slice(1)])) : null; };
-const cspAccueil = directives(lire("index.html"));
+const cspAccueil = directives(lire(PAGE_AVIS));
 check("accueil : CSP présente", !!cspAccueil);
 check("accueil : CSP connect-src autorise https://formspree.io", !!cspAccueil && (cspAccueil["connect-src"] || cspAccueil["default-src"] || []).includes("https://formspree.io"));
 const cspKo = pages.filter(p => { const d = directives(lire(p)); if (!d) return false;
@@ -47,7 +48,7 @@ check("aucun script en ligne (CSP)" + (enLigne.length ? " — " + enLigne.slice(
 const onAttr = pages.filter(p => /<[a-z][^>]*\son[a-z]+\s*=/i.test(lire(p)));
 check("aucun attribut on…= dans les pages" + (onAttr.length ? " — " + onAttr.slice(0, 5).join(", ") : ""), !onAttr.length);
 check("assets/avis.js existe et envoie à " + FORMSPREE, existsSync(join(root, "assets/avis.js")) && lire("assets/avis.js").includes(`"${FORMSPREE}"`));
-check("accueil : assets/avis.js chargé par un fichier externe", /<script[^>]+src="assets\/avis\.js(\?[^"]*)?"/.test(lire("index.html")));
+check("accueil : assets/avis.js chargé par un fichier externe", /<script[^>]+src="(\.\.\/)?assets\/avis\.js(\?[^"]*)?"/.test(lire(PAGE_AVIS)));
 
 // ---- 2. Pages ouvertes comme dans un navigateur ----------------------------------------
 // fichiers du site lus sur le disque ; tout le reste (GoatCounter, polices…) n'est pas chargé
@@ -96,12 +97,12 @@ const attendre = (ms = 20) => new Promise(ok => setTimeout(ok, ms));
 const envoyer = (w, form) => form.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 const champs = body => { const o = {}; for (const [k, v] of body.entries()) o[k] = v; return o; };
 
-let w = await ouvrir("index.html"), d = w.document;
+let w = await ouvrir(PAGE_AVIS), d = w.document;
 check("accueil : aucune erreur JavaScript" + (w.fautes.length ? " — " + w.fautes[0] : ""), !w.fautes.length);
 const sec = d.getElementById("avis"), form = d.getElementById("avis-form");
 check("accueil : section #avis présente avec le formulaire #avis-form", !!sec && !!form && sec.contains(form));
 check("section : titre et textes en français ET en arabe (page arabe : ar/)", !!sec && /Votre avis/.test(sec.innerHTML)
-  && (/[؀-ۿ]/.test(sec.querySelector('[data-l="ar"]')?.textContent || "") || (existsSync(join(root, "ar/index.html")) && /id="avis"[\s\S]*رأيك/.test(lire("ar/index.html")))));
+  && (/[؀-ۿ]/.test(sec.querySelector('[data-l="ar"]')?.textContent || "") || (existsSync(join(root, "ar/" + PAGE_AVIS)) && /id="avis"[\s\S]*رأيك/.test(lire("ar/" + PAGE_AVIS)))));
 check("formulaire : action = " + FORMSPREE + ", méthode POST", form?.getAttribute("action") === FORMSPREE && /post/i.test(form?.getAttribute("method") || ""));
 const msg = form?.querySelector("textarea[name=message]"), mail = form?.querySelector("input[name=email]");
 check("message : obligatoire, 1000 caractères max", !!msg && msg.required && msg.maxLength === 1000);
@@ -149,8 +150,8 @@ const a = w.appels[0] || { opts: {} };
 const f = a.opts.body ? champs(a.opts.body) : {};
 const accept = a.opts.headers && (a.opts.headers.Accept || a.opts.headers.accept);
 check("envoi vers " + FORMSPREE + " en POST, Accept: application/json", a.url === FORMSPREE && a.opts.method === "POST" && accept === "application/json");
-check(`champs envoyés : site = « ${SITE} », page = adresse de l'accueil, message, note, email`,
-  f.site === SITE && f.page === BASE + "?lang=fr" && f.message === "Test du formulaire d'avis" && f.note === "🙂 Bien" && f.email === "lecteur@example.com");
+check(`champs envoyés : site = « ${SITE} », page = adresse de Mes échéances, message, note, email`,
+  f.site === SITE && f.page === BASE + "echeances/?lang=fr" && f.message === "Test du formulaire d'avis" && f.note === "🙂 Bien" && f.email === "lecteur@example.com");
 check("champ piège _gotcha envoyé vide (Formspree rejette les robots)", f._gotcha === "");
 check("après l'envoi : confirmation « Merci ! Votre avis a bien été envoyé » DANS la carte avec l'adresse de réponse, formulaire vidé et caché, bouton réactivé",
   (m => !!m && !m.hidden && sec.contains(m) && /Merci ! Votre avis a bien été envoyé/.test(m.textContent) && /lecteur@example\.com/.test(m.textContent))(d.getElementById("avis-merci"))
@@ -172,7 +173,7 @@ check("champ piège rempli (robot) : rien n'est envoyé", w.appels.length === av
 w.close();
 
 // en arabe
-w = await ouvrir("index.html", { lang: "ar" }); d = w.document;
+w = await ouvrir(PAGE_AVIS, { lang: "ar" }); d = w.document;
 const fa = d.getElementById("avis-form");
 check("arabe : placeholder en arabe", /[؀-ۿ]/.test(fa.querySelector("textarea").getAttribute("placeholder") || ""));
 w.__reseau = () => Promise.resolve({ ok: true, status: 200 });
@@ -190,12 +191,12 @@ for (const p of pages) {
   const pied = ww.document.getElementById("pied") || ww.document.querySelector("footer");
   const liens = pied ? [...pied.querySelectorAll("a[href]")] : [];
   const ok = liens.some(l => { const u = new URL(l.getAttribute("href"), ww.location.href);
-    return u.hash === "#avis" && [BASE, BASE + "ar/"].includes((u.origin + u.pathname).replace(/index\.html$/, "")) && /Votre avis|رأيك/.test(l.textContent); });
+    return u.hash === "#avis" && [BASE + "echeances/", BASE + "ar/echeances/"].includes((u.origin + u.pathname).replace(/index\.html$/, "")) && /Votre avis|رأيك/.test(l.textContent); });
   if (!ok) sansLien.push(p);
   if (ww.fautes.length) fautes.push(p + " : " + ww.fautes[0]);
   ww.close();
 }
-check(`pied de page : lien « Votre avis » vers l'accueil#avis sur les ${pages.length} pages` + (sansLien.length ? " — manque : " + sansLien.slice(0, 5).join(", ") : ""), !sansLien.length);
+check(`pied de page : lien « Votre avis » vers echeances/#avis sur les ${pages.length} pages` + (sansLien.length ? " — manque : " + sansLien.slice(0, 5).join(", ") : ""), !sansLien.length);
 check("aucune erreur JavaScript sur les pages" + (fautes.length ? " — " + fautes.slice(0, 3).join(" | ") : ""), !fautes.length);
 
 console.log(erreurs ? `\n${erreurs} ÉCHEC(S) sur ${total}` : `\nTout est vert (${total} vérifications).`);

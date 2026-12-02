@@ -7,6 +7,7 @@ import html as H
 import json
 import os
 import re
+from urllib.parse import quote
 import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -87,13 +88,54 @@ def carte(a):
 
 
 # ---------------------------------------------------------------- blocs
+ENERGIE_FR = {"essence": "essence", "diesel": "diesel", "hybride": "hybride", "electrique": "électrique", "essence+gpl": "essence + GPL"}
+ENERGIE_AR = {"essence": "بنزين", "diesel": "ديزل", "hybride": "هجينة", "electrique": "كهربائية", "essence+gpl": "بنزين + غاز"}
+BOITE_FR = {"manuelle": "manuelle", "automatique": "automatique"}
+BOITE_AR = {"manuelle": "يدوية", "automatique": "أوتوماتيك"}
+
+
+def le_plus_frequent(nom):
+    """Le modèle EXACT le plus proposé pour « Marque Modèle » (03/12/2026, Ahmed) : la génération écrite dans les titres (« Golf 7 »,
+    « Clio 4 ») si elle couvre au moins 20 % des annonces du modèle (et 5 annonces), sinon l'année la plus fréquente (5 annonces au moins).
+    Renvoie ("generation", "7", n) ou ("annee", 2021, n) ou None."""
+    mo = nom.split(" ", 1)[1] if " " in nom else nom
+    motif = re.compile(r"\b" + re.escape(mo.lower()) + r"\s?(\d{1,2}|i{1,3}|iv|vi{0,3})\b(?!\s?\d{3})")
+    gens, ans, total = {}, {}, 0
+    for a in lignes(charger("annonces.json")):
+        if a.get("tr") == "vente" and a.get("marque") and a.get("modele") and a["marque"] + " " + a["modele"] == nom:
+            total += 1
+            m = motif.search((a.get("titre") or "").lower())
+            if m:
+                gens[m.group(1).upper()] = gens.get(m.group(1).upper(), 0) + 1
+            if a.get("annee"):
+                ans[a["annee"]] = ans.get(a["annee"], 0) + 1
+    if gens:
+        g, n = max(gens.items(), key=lambda x: x[1])
+        if n >= 5 and n >= 0.2 * total:
+            return "generation", g, n
+    if ans:
+        an, n = max(ans.items(), key=lambda x: (x[1], x[0]))
+        if n >= 5:
+            return "annee", an, n
+    return None
+
+
 def bloc_phrase():
     m = charger("marche.json")
     if m and m.get("total") and not m.get("par_gouv") and m.get("top"):
-        t = m["top"][0]
-        nom_t = t.get("modele") if isinstance(t, dict) else t[0]
-        n_t = t.get("n") if isinstance(t, dict) else t[1]
-        return (f'<p class="phrase">{L(f"{nb(m["total"])} annonces lues cette nuit. Le modèle le plus proposé : {e(nom_t)} ({nb(n_t)} annonces).", f"{m["total"]} إعلان مقروء هذه الليلة. الطراز الأكثر عرضًا: {e(nom_t)} ({n_t} إعلان).")}</p>')
+        # 03/12/2026 (Ahmed) : sur deux lignes, et le modèle EXACT : la version la plus proposée (année, énergie, boîte) du modèle en tête
+        nom_t, n_t = m["top"][0][0], m["top"][0][1]
+        exact = le_plus_frequent(nom_t)
+        l2_fr = f"Le plus proposé : {lien_modele(nom_t)} ({nb(n_t)} annonces)"
+        l2_ar = f"الأكثر عرضًا: {lien_modele(nom_t)} ({n_t} إعلان)"
+        if exact and exact[0] == "generation":
+            l2_fr += f", surtout la {e(nom_t)} {e(exact[1])} ({nb(exact[2])} annonces)"
+            l2_ar += f"، خاصة {e(nom_t)} {e(exact[1])} ({exact[2]} إعلان)"
+        elif exact:
+            l2_fr += f", surtout de {exact[1]} ({nb(exact[2])} annonces)"
+            l2_ar += f"، خاصة سنة {exact[1]} ({exact[2]} إعلان)"
+        return (f'<p class="phrase">{L(f"{nb(m["total"])} annonces lues cette nuit.", f"{m["total"]} إعلان مقروء هذه الليلة.")}'
+                f'<br>{L(l2_fr + ".", l2_ar + ".")}</p>')
     if not m or not m.get("par_gouv"):
         return f'<p class="phrase">{L("Les prix du marché arrivent avec les premières annonces lues.", "أسعار السوق تصل مع أول الإعلانات.")}</p>'
     p = m["par_gouv"][0]
@@ -116,6 +158,14 @@ def bloc_chiffres():
             f' · {L("mis à jour le", "حُدّث في")} {date_fr(m.get("maj"))}</p>')
 
 
+VERS_ACCUEIL = ""    # dossier de l'accueil vu depuis la page en cours ("" ou "../"), donné par remplir()
+
+
+def lien_modele(n):
+    """03/12/2026 (Ahmed) : un clic sur un modèle ouvre ses annonces sur l'accueil (assets/annonces.js lit « ?modele= »)."""
+    return f'<a href="{VERS_ACCUEIL}?modele={quote(n)}">{e(n)}</a>'
+
+
 def bloc_top():
     m = charger("marche.json") or {}
     top = m.get("top") or []
@@ -123,7 +173,7 @@ def bloc_top():
         return f'<p class="vide">{L("Pas encore de données.", "لا توجد بيانات بعد.")}</p>'
     mx = top[0][1]
     return '<ol class="classement">' + "".join(
-        f'<li><span>{e(n)}</span><span class="b" style="width:{max(4, round(c / mx * 100))}%"></span><em>{nb(c)}</em></li>' for n, c in top[:10]) + "</ol>"
+        f'<li><span>{lien_modele(n)}</span><span class="b" style="width:{max(4, round(c / mx * 100))}%"></span><em>{nb(c)}</em></li>' for n, c in top[:10]) + "</ol>"
 
 
 def bloc_hausses():
@@ -134,11 +184,11 @@ def bloc_hausses():
     out = ""
     if h:
         out += '<ol class="classement">' + "".join(
-            f'<li><span>{e(x["modele"])}</span><span></span><em class="{"hausse" if v > 0 else "baisse"}">{"+" if v > 0 else "−" if v < 0 else ""}{str(abs(v)).replace(".", ",")}&nbsp;%</em></li>'
+            f'<li><span>{lien_modele(x["modele"])}</span><span></span><em class="{"hausse" if v > 0 else "baisse"}">{"+" if v > 0 else "−" if v < 0 else ""}{str(abs(v)).replace(".", ",")}&nbsp;%</em></li>'
             for x in h for k, v in [max(x["var"].items(), key=lambda kv: int(kv[0]))]) + "</ol>"
     if r:
         out += f'<h3 class="sous">{L("Les prix qui montent le plus vite", "الأسعار الأسرع ارتفاعاً")}</h3><ol class="classement">' + "".join(
-            f'<li><span>{e(x["modele"])}</span><span></span><em class="{"hausse" if x["pente"] > 0 else "baisse"}">{"+" if x["pente"] > 0 else "−"}{str(abs(x["pente"])).replace(".", ",")}&nbsp;% {L("par mois", "في الشهر")}</em></li>'
+            f'<li><span>{lien_modele(x["modele"])}</span><span></span><em class="{"hausse" if x["pente"] > 0 else "baisse"}">{"+" if x["pente"] > 0 else "−"}{str(abs(x["pente"])).replace(".", ",")}&nbsp;% {L("par mois", "في الشهر")}</em></li>'
             for x in r[:8]) + "</ol>"
     return out
 
@@ -235,5 +285,7 @@ BLOCS = {"phrase": bloc_phrase, "chiffres": bloc_chiffres, "top": bloc_top, "hau
          "bonnes": bloc_bonnes, "titre-liste": bloc_titre_liste, "ia": bloc_ia, "neuf": bloc_neuf, "pieces": bloc_pieces}
 
 
-def remplir(corps):
+def remplir(corps, racine=""):
+    global VERS_ACCUEIL
+    VERS_ACCUEIL = racine
     return re.sub(r"<!--BLOC:([a-z-]+)-->", lambda m: BLOCS[m.group(1)](), corps)

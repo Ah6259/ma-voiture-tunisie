@@ -15,7 +15,9 @@ catch (e) { ({ JSDOM, VirtualConsole } = createRequire(resolve(dirname(fileURLTo
 const root = process.argv[2] ? resolve(process.argv[2]) : join(dirname(fileURLToPath(import.meta.url)), "..");
 const lire = f => readFileSync(join(root, f), "utf8");
 // pages bilingues (sources) : tools/sources/index.html (accueil) et tools/modele-video.html (À propos, fabriquée par construire.py)
-const lireSource = f => f === "index.html" && existsSync(join(root, "tools/sources/index.html")) ? lire("tools/sources/index.html")
+// 03/12/2026 : « Mes échéances » (ancien accueil) est à echeances/ ; l'accueil est la page des annonces
+const ACC = "echeances/index.html";
+const lireSource = f => f === ACC && existsSync(join(root, "tools/sources/echeances.html")) ? lire("tools/sources/echeances.html")
   : f === "a-propos/index.html" && existsSync(join(root, "tools/modele-video.html")) ? lire("tools/modele-video.html") : lire(f);
 let erreurs = 0, total = 0;
 const check = (desc, ok) => { total++; if (ok) console.log("OK   " + desc); else { erreurs++; console.log("FAIL " + desc); } };
@@ -39,7 +41,7 @@ const PAGES = [];
 
 // charge une page comme un navigateur (scripts dans l'ordre), avec une horloge fixe et une mémoire de départ
 // UNE ADRESSE PAR LANGUE (21/11/2026) : lang "ar" = la page arabe ar/<chemin> (fabriquée par tools/construire.py) ; video/ garde ?lang=ar
-async function page(chemin = "index.html", { quand = AUJ, stockage = {}, lang, referrer, avant } = {}) {
+async function page(chemin = ACC, { quand = AUJ, stockage = {}, lang, referrer, avant } = {}) {
   if (lang === "ar" && !chemin.startsWith("ar/") && existsSync(join(root, "ar", chemin))) { chemin = "ar/" + chemin; lang = ""; }
   if (lang === "fr" && chemin.startsWith("ar/")) { chemin = chemin.slice(3); lang = ""; }
   const dossier = dirname(chemin);
@@ -69,7 +71,7 @@ const saisir = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("input
 
 // ---- 1. toutes les pages : sécurité, en-tête, liens
 check(`pages trouvées (${PAGES.length}) : accueil + vignette, visite technique, carburant, achat-vente, entretien, pass, conditions, à propos`,
-  ["index.html", "vignette/index.html", "visite-technique/index.html", "carburant/index.html", "achat-vente/index.html", "entretien/index.html", "pass/index.html", "pass/conditions/index.html", "a-propos/index.html"].every(p => PAGES.includes(p)));
+  ["index.html", ACC, "vignette/index.html", "visite-technique/index.html", "carburant/index.html", "achat-vente/index.html", "entretien/index.html", "pass/index.html", "pass/conditions/index.html", "a-propos/index.html"].every(p => PAGES.includes(p)));
 const versions = new Set();
 const problemes = [];
 for (const p of PAGES) {
@@ -151,11 +153,13 @@ check("LICENSE « tous droits réservés », .gitattributes eol=lf", /Tous droit
 // ---- 4. accueil : une voiture notée → échéances, rappels
 const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", energie: "essence", cv: 6, circulation: "2019-05-20", assurance: "2026-11-30", vidange: "2026-02-01", kmVidange: 80000, km: 86000, kmMois: 1000, vu: "2026-10-09" }]);
 {
-  const { w, d, js } = await page("index.html");
+  const { w, d, js } = await page(ACC);
   check("accueil vide : aucune erreur JavaScript, message d'invitation, bouton agenda désactivé, pas d'onglet « ajouter » avant la 1re voiture", js.length === 0 && /Remplissez au moins une date/.test(d.getElementById("liste-echeances").textContent)
     && d.getElementById("bouton-agenda").disabled && d.getElementById("voitures-onglets").hidden);
-  check("accueil : bouton Partager dans l'en-tête, menu avec Code de la route et Auto-écoles en premier", d.querySelectorAll("header .partager").length === 1
-    && /code\.clicvia\.com/.test(d.querySelector(".menu a").href) && /auto-ecoles\.clicvia\.com/.test(d.querySelectorAll(".menu a")[1].href));
+  // 03/12/2026 (Ahmed) : menu = Annonces (accueil) d'abord … Mes échéances ; nos autres sites ne sont PLUS dans la barre
+  check("échéances : bouton Partager dans l'en-tête, menu Annonces d'abord, sans Code de la route ni Auto-écoles (Ahmed : qui achète a déjà son permis)", d.querySelectorAll("header .partager").length === 1
+    && /Annonces/.test(d.querySelector(".menu a").textContent) && !d.querySelector('.menu a[href^="https:"]')
+    && d.querySelector('.menu a[aria-current="page"]')?.getAttribute("href") === "../echeances/");
   saisir(w, d.getElementById("v-cv"), "6");
   clic(d, '.choix[data-nom="groupe"] button[data-v="impair"]');
   saisir(w, d.getElementById("v-assurance"), "2026-12-01");
@@ -165,7 +169,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
     && /Assurance/.test(d.querySelector("#liste-echeances .ech h3").textContent) && /05\/04\/2027/.test(d.getElementById("liste-echeances").textContent) && /130,000 DT/.test(d.getElementById("liste-echeances").textContent));
 }
 {
-  const { w, d, js } = await page("index.html", { stockage: { "mv-voitures-v1": VOITURE } });
+  const { w, d, js } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE } });
   const ech = [...d.querySelectorAll("#liste-echeances .ech")];
   check("voiture notée : 4 échéances dans l'ordre (assurance, vignette, vidange, visite), aucune erreur", js.length === 0 && ech.length === 4
     && ech.map(e => e.querySelector("h3").textContent).join(",") === "Assurance,Vidange,Vignette,Visite technique");
@@ -178,13 +182,13 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
 
 // ---- 5. Pass : 2e voiture (plus d'essai gratuit depuis le 20/10/2026, décision d'Ahmed), ancien essai, Pass actif
 {
-  const { w, d } = await page("index.html", { stockage: { "mv-voitures-v1": VOITURE } });
+  const { w, d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE } });
   clic(d, "#ajouter-voiture");
   check("2e voiture sans Pass : AUCUN essai ne démarre, pas de 2e voiture, encart du Pass « Fonction du Pass Ma voiture »", JSON.parse(w.localStorage.getItem("mv-voitures-v1")).length === 1
     && !w.localStorage.getItem("mv-essai-v1") && /Fonction du Pass Ma voiture/.test(d.getElementById("encart-voitures").textContent) && !/essai/i.test(d.getElementById("encart-voitures").textContent));
 }
 {
-  const { w, d } = await page("index.html", { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": JSON.stringify({ debut: new Date(AUJ).getTime() - 5 * 864e5 }) } });
+  const { w, d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": JSON.stringify({ debut: new Date(AUJ).getTime() - 5 * 864e5 }) } });
   clic(d, "#ajouter-voiture");
   check("ancien essai déjà commencé : il va jusqu'à sa fin (2e voiture acceptée, note « Pass ouvert sur ce téléphone jusqu'au … », sans le mot essai)",
     JSON.parse(w.localStorage.getItem("mv-voitures-v1")).length === 2 && !d.getElementById("note-essai").hidden && /Pass ouvert sur ce téléphone jusqu'au/.test(d.getElementById("note-essai").textContent)
@@ -192,14 +196,14 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
 }
 {
   const vieux = new Date("2026-08-01T10:00:00").getTime();
-  const { w, d } = await page("index.html", { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": JSON.stringify({ debut: vieux }) } });
+  const { w, d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": JSON.stringify({ debut: vieux }) } });
   clic(d, "#ajouter-voiture");
   check("ancien essai fini : pas de 2e voiture, encart « Pass Ma voiture : 9 DT par an » avec bouton de paiement doré", JSON.parse(w.localStorage.getItem("mv-voitures-v1")).length === 1
     && /Fonction du Pass Ma voiture/.test(d.getElementById("encart-voitures").textContent) && d.querySelector("#encart-voitures .btn-pass-grand"));
   check("essai fini : la 1re voiture et ses rappels restent gratuits", !d.getElementById("bouton-agenda").disabled && d.querySelectorAll("#liste-echeances .ech").length === 4);
 }
 {
-  const { w, d } = await page("index.html", { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": JSON.stringify({ debut: new Date("2026-08-01T10:00:00").getTime() }),
+  const { w, d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": JSON.stringify({ debut: new Date("2026-08-01T10:00:00").getTime() }),
     "mv-pass-v1": JSON.stringify({ code: "ABCDEFGH", fin: "2027-10-09T10:00:00Z", verifie: new Date(AUJ).getTime() }) } });
   clic(d, "#ajouter-voiture");
   check("Pass actif : la 2e voiture est acceptée même après l'essai", JSON.parse(w.localStorage.getItem("mv-voitures-v1")).length === 2 && !d.querySelector("#encart-voitures .btn-pass-grand"));
@@ -236,11 +240,11 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   const garde = JSON.parse(w.localStorage.getItem("mv-pass-v1") || "{}");
   check("Pass : le code tapé REMPLACE l'ancien code gardé (nouveau code, nouvelle date de fin, Pass actif)", garde.code === "NEWC2345" && garde.fin === futur && w.eval("passActif()"));
   check("Pass : plus d'« essai gratuit » annoncé (décision d'Ahmed du 20/10/2026)", !/essai gratuit|تجربة مجانية/i.test(d.getElementById("offre").textContent));
-  const r = await page("index.html", { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": ETATS["essai fini"]["mv-essai-v1"], "mv-pass-v1": ETATS["un code expiré gardé"]["mv-pass-v1"] } });
+  const r = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": ETATS["essai fini"]["mv-essai-v1"], "mv-pass-v1": ETATS["un code expiré gardé"]["mv-pass-v1"] } });
   clic(r.d, "#ajouter-voiture");
   const enc = r.d.getElementById("encart-voitures");
   check("Pass payé terminé : encart « Votre Pass Ma voiture est terminé » (pas « essai terminé ») + lien « J'ai déjà un code »",
-    /Votre Pass Ma voiture est terminé/.test(enc.textContent) && !/essai gratuit/i.test(enc.querySelector("h2").textContent) && !!enc.querySelector('a[href="pass/#code-acces"]'));
+    /Votre Pass Ma voiture est terminé/.test(enc.textContent) && !/essai gratuit/i.test(enc.querySelector("h2").textContent) && !!enc.querySelector('a[href="../pass/#code-acces"]'));
 }
 // 20/10/2026 (décision d'Ahmed : « Enlève tous les essais gratuits ») : aucune page ni aucun script ne parle d'essai gratuit
 {
@@ -256,46 +260,46 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   const code = (finMs, extra = {}) => ({ "mv-pass-v1": JSON.stringify({ code: "ABCDEFGH", fin: new Date(finMs).toISOString(), verifie: t0 }), ...extra });
   const z = n => String(n).padStart(2, "0"), lisible = ms => { const x = new Date(ms); return z(x.getDate()) + "/" + z(x.getMonth() + 1) + "/" + x.getFullYear() + " à " + z(x.getHours()) + "h" + z(x.getMinutes()); };
   const tx = el => el ? el.textContent.replace(/[⁦-⁩  ]/g, " ").replace(/\s+/g, " ") : "";
-  let r = await page("index.html", { stockage: code(t0 + 20 * 864e5) });
+  let r = await page(ACC, { stockage: code(t0 + 20 * 864e5) });
   check("rappel du Pass : rien à J-20", !r.d.getElementById("rappel-pass") && r.js.length === 0);
-  r = await page("index.html", { stockage: code(t0 + 7 * 864e5) });
+  r = await page(ACC, { stockage: code(t0 + 7 * 864e5) });
   let b = r.d.getElementById("rappel-pass");
   check("rappel du Pass : bandeau à J-7 (merci, « se termine le JJ/MM/AAAA à HHhMM »)", !!b && r.js.length === 0 &&
     tx(b).includes("Merci pour votre inscription") && tx(b).includes("se termine le " + lisible(t0 + 7 * 864e5)));
   const ren = b && b.querySelector("a.rappel-renouveler"), av = b && b.querySelector("a.rappel-avis"), x = b && b.querySelector("button.rappel-fermer");
   check("rappel du Pass : vrai bouton « Renouveler mon Pass » (pass/#offre), lien « Donner mon avis » (#avis), croix",
-    !!ren && ren.getAttribute("href") === "pass/#offre" && !!r.d.getElementById("avis") && /id="offre"/.test(lire("pass/index.html")) && !!av && av.getAttribute("href") === "#avis" && !!x && x.type === "button");
+    !!ren && ren.getAttribute("href") === "../pass/#offre" && !!r.d.getElementById("avis") && /id="offre"/.test(lire("pass/index.html")) && !!av && av.getAttribute("href") === "../echeances/#avis" && !!x && x.type === "button");
   x.click();
   check("rappel du Pass : la croix ferme le bandeau", !r.d.getElementById("rappel-pass"));
   const memo = r.w.localStorage.getItem("mv-pass-rappel-v1");
-  r = await page("index.html", { stockage: code(t0 + 7 * 864e5, { "mv-pass-rappel-v1": memo }) });
+  r = await page(ACC, { stockage: code(t0 + 7 * 864e5, { "mv-pass-rappel-v1": memo }) });
   check("rappel du Pass : une fois par jour au plus", !r.d.getElementById("rappel-pass"));
-  r = await page("index.html", { stockage: code(t0 + 6 * 864e5, { "mv-pass-rappel-v1": JSON.stringify({ ...JSON.parse(memo), vu: "2000-01-01" }) }) });
+  r = await page(ACC, { stockage: code(t0 + 6 * 864e5, { "mv-pass-rappel-v1": JSON.stringify({ ...JSON.parse(memo), vu: "2000-01-01" }) }) });
   check("rappel du Pass : de nouveau affiché un autre jour", !!r.d.getElementById("rappel-pass"));
   r = await page("entretien/index.html", { stockage: code(t0 + 2 * 864e5) });
   b = r.d.getElementById("rappel-pass");
-  check("rappel du Pass : liens justes depuis entretien/ (../pass/#offre, ../#avis)", !!b && b.querySelector("a.rappel-renouveler").getAttribute("href") === "../pass/#offre" && b.querySelector("a.rappel-avis").getAttribute("href") === "../#avis");
-  r = await page("index.html", { stockage: code(t0 - 864e5) });
+  check("rappel du Pass : liens justes depuis entretien/ (../pass/#offre, ../echeances/#avis)", !!b && b.querySelector("a.rappel-renouveler").getAttribute("href") === "../pass/#offre" && b.querySelector("a.rappel-avis").getAttribute("href") === "../echeances/#avis");
+  r = await page(ACC, { stockage: code(t0 - 864e5) });
   b = r.d.getElementById("rappel-pass");
   check("rappel du Pass : après la fin, « Votre Pass Ma voiture est terminé — merci ! » avec Renouveler et Donner mon avis",
     !!b && tx(b).includes("est terminé — merci") && !!b.querySelector("a.rappel-renouveler") && !!b.querySelector("a.rappel-avis"));
-  r = await page("index.html", { stockage: { "mv-pass-rappel-v1": r.w.localStorage.getItem("mv-pass-rappel-v1") } });
+  r = await page(ACC, { stockage: { "mv-pass-rappel-v1": r.w.localStorage.getItem("mv-pass-rappel-v1") } });
   check("rappel du Pass : message de fin montré une seule fois", !r.d.getElementById("rappel-pass"));
-  r = await page("index.html", { stockage: { "mv-essai-v1": JSON.stringify({ debut: t0 - 27 * 864e5 }) } });
+  r = await page(ACC, { stockage: { "mv-essai-v1": JSON.stringify({ debut: t0 - 27 * 864e5 }) } });
   check("rappel du Pass : pas de bandeau pour un ancien essai (seuls les codes payés comptent)", !r.d.getElementById("rappel-pass"));
-  r = await page("index.html", { stockage: code(t0 + 3 * 864e5), lang: "ar" });
+  r = await page(ACC, { stockage: code(t0 + 3 * 864e5), lang: "ar" });
   b = r.d.getElementById("rappel-pass");
   check("rappel du Pass : en arabe (شكرًا على اشتراكك، جدّد باقتي)", !!b && tx(b).includes("شكرًا على اشتراكك") && tx(b).includes("جدّد باقتي"));
-  r = await page("index.html", { stockage: { "mv-pass-v1": "{abîmé", "mv-pass-rappel-v1": "{abîmé" } });
+  r = await page(ACC, { stockage: { "mv-pass-v1": "{abîmé", "mv-pass-rappel-v1": "{abîmé" } });
   check("rappel du Pass : stockage abîmé = pas de plantage, pas de bandeau", r.js.length === 0 && !r.d.getElementById("rappel-pass"));
 }
 {
-  const { w, d, js } = await page("index.html", { stockage: { "mv-voitures-v1": "pas du json", "langue": "en" } });
+  const { w, d, js } = await page(ACC, { stockage: { "mv-voitures-v1": "pas du json", "langue": "en" } });
   check("mémoire partagée invalide (« pas du json », langue « en ») : ignorée sans erreur, page en français, aucune voiture", js.length === 0 && w.document.documentElement.lang === "fr"
     && d.getElementById("voitures-onglets").hidden && /Remplissez au moins une date/.test(d.getElementById("liste-echeances").textContent));
 }
 {
-  const { d, js } = await page("index.html", { lang: "ar", stockage: { "mv-voitures-v1": VOITURE } });
+  const { d, js } = await page(ACC, { lang: "ar", stockage: { "mv-voitures-v1": VOITURE } });
   check("accueil en arabe : sens droite-gauche, échéances en arabe, nom « مواعيد سيارتك », aucune erreur", d.documentElement.dir === "rtl" && /التأمين/.test(d.getElementById("liste-echeances").textContent)
     && /مواعيد سيارتك/.test(d.querySelector(".logo-nom").textContent) && js.length === 0);
 }
@@ -318,7 +322,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
 }
 {
   const vieille = JSON.stringify([{ id: "vieux1234", nom: "Golf", groupe: "pair", energie: "essence", cv: 6, circulation: "2012-04-10", assurance: "2026-11-30" }]);
-  const { w, d, js } = await page("index.html", { stockage: { "mv-voitures-v1": vieille } });
+  const { w, d, js } = await page(ACC, { stockage: { "mv-voitures-v1": vieille } });
   const ech = [...d.querySelectorAll("#liste-echeances .ech")];
   const vt = ech.find(e => /Visite technique/.test(e.querySelector("h3").textContent));
   check("accueil (VS.3) : voiture de 2012 sans dernière visite → visite technique EN TÊTE, « Date inconnue : en retard ? », aucune date devinée", js.length === 0
@@ -426,7 +430,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
     const sp = scripts(lire("pass/index.html")), sa = scripts(lire("ar/pass/index.html"));
     check("module commun du Pass : pass/ et ar/pass/ chargent pass.js, puis pass-commun.js, puis pass-reglages.js (et seulement ces pages)",
       [sp, sa].every(x => x.indexOf("pass.js") >= 0 && x.indexOf("pass.js") < x.indexOf("pass-commun.js") && x.indexOf("pass-commun.js") === x.indexOf("pass-reglages.js") - 1)
-      && !/pass-commun\.js/.test(lire("index.html") + lire("entretien/index.html") + lire("pass/conditions/index.html"))
+      && !/pass-commun\.js/.test(lire("index.html") + lire(ACC) + lire("entretien/index.html") + lire("pass/conditions/index.html"))
       && !/brancherFormulairePass|nouveauCodeCommande|envoyerEmail/.test(lire("assets/pass.js")));
     const { w } = await page("pass/index.html");
     check(`module commun du Pass : branché sur le formulaire (version ${w.PassCommun && w.PassCommun.version}), réglage du site « voiture »`,
@@ -569,7 +573,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
     const { d } = await page(p);
     if (d.querySelectorAll("header .partager").length !== 1) manque.push(p + " partager");
     if (!d.querySelector('footer a[href$="#avis"]')) manque.push(p + " votre avis");
-    if (!d.querySelector('.menu a[href="https://auto-ecoles.clicvia.com/"]') || !d.querySelector('.menu a[href="https://code.clicvia.com/"]')) manque.push(p + " liens sites");
+    if (!d.querySelector('#pied a[href="https://auto-ecoles.clicvia.com/"]') || !d.querySelector('#pied a[href="https://code.clicvia.com/"]')) manque.push(p + " liens sites");   // 03/12/2026 : au pied, plus dans le menu
     // 17/11/2026 : liens vers les pages communes « Confidentialité » et « Conditions d'utilisation » de clicvia.com, dans la langue de la page
     const lien = (dd, u, t) => [...dd.querySelectorAll("footer nav a")].some(a => a.getAttribute("href") === u && a.textContent.trim() === t);
     if (!lien(d, "https://clicvia.com/confidentialite/", "Confidentialité") || !lien(d, "https://clicvia.com/conditions/", "Conditions d'utilisation")) manque.push(p + " confidentialité/conditions (fr)");
@@ -632,15 +636,15 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
   for (const lang of ["fr", "ar"]) { await essai("carburant/index.html", lang, "#encadre-btn", "pass-carburant"); await essai("achat-vente/index.html", lang, "#encadre-btn", "pass-achat-vente"); }
   await essai("carburant/index.html", "fr", '#pied a[data-clic="pass-pied"]', "pass-pied");
   await essai("entretien/index.html", "ar", "#carnet-encart .btn-pass-grand", "pass-entretien", { stockage: { "mv-voitures-v1": VOITURE } });
-  await essai("index.html", "fr", "#encart-voitures .btn-pass-grand", "pass-2e-voiture", { stockage: { "mv-voitures-v1": VOITURE }, avantClic: d => clic(d, "#ajouter-voiture") });
+  await essai(ACC, "fr", "#encart-voitures .btn-pass-grand", "pass-2e-voiture", { stockage: { "mv-voitures-v1": VOITURE }, avantClic: d => clic(d, "#ajouter-voiture") });
   check("rappel de fin du Pass : « Renouveler mon Pass » compté (« pass-rappel »)", /pass\/#offre" data-clic="pass-rappel">/.test(lire("assets/pass.js")));
 }
 // 25/10/2026 (RÈGLE d'Ahmed, règle commune § 44 : « la page Comment fonctionne le site doit être mise à jour chaque fois qu'on modifie le site ») :
 // chaque fonction visible du site (repère dans le code ou les pages) doit être expliquée dans a-propos/ (gabarit tools/gabarits/a-propos.html) ; nouvelle fonction = une ligne ici + son explication FR + AR
 { const brut = lireSource("a-propos/index.html"), ap = brut.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[\u00a0\u2066-\u2069]/g, " ").replace(/\s+/g, " ");
-  const acc = lireSource("index.html"), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
+  const acc = lireSource(ACC), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
   const FONCTIONS = [
-    ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(accueil\) : remplissez la fiche de votre voiture/],
+    ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
     ["rappels .ics dans l'agenda", /\.ics|text\/calendar/.test(js), /Rappels dans l'agenda : un fichier « \.ics »/],
     ["vignette", existsSync(join(root, "vignette/index.html")), /Vignette : le barème, la date limite/],
     ["visite technique + rendez-vous ATTT", /Prendre rendez-vous/.test(lire("visite-technique/index.html")), /Visite technique : le prix, la prochaine date et le bouton « Prendre rendez-vous »/],
@@ -754,7 +758,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
   const { d: dm, js: jm } = await page("achat-vente/index.html", { lang: "ar" });
   const { d: dmf } = await page("achat-vente/index.html");
   check("page arabe d'achat-vente : mêmes frais de mutation qu'en français, aucune erreur", jm.length === 0 && nombres(dm.querySelector("main")) === nombres(dmf.querySelector("main")) && /\d/.test(nombres(dm.querySelector("main"))));
-  const { w: wi, d: di, js: ji } = await page("index.html", { lang: "ar", stockage: { "mv-voitures-v1": VOITURE } });
+  const { w: wi, d: di, js: ji } = await page(ACC, { lang: "ar", stockage: { "mv-voitures-v1": VOITURE } });
   const ics = wi.fabriquerIcs ? wi.fabriquerIcs([{ id: "x", date: new wi.Date("2027-03-05T12:00:00"), titre: "معلوم الجولان", description: "اختبار" }]) : "";
   check("accueil arabe (ar/) : échéances calculées (vignette 05/03/2027), fichier agenda valide, liens « كل التفاصيل » vers ar/…", ji.length === 0 && /05\/03\/2027/.test(di.getElementById("liste-echeances").textContent)
     && /DTSTART;VALUE=DATE:20270305/.test(ics) && [...di.querySelectorAll("#liste-echeances a.lien-ech")].every(a => a.href.startsWith(BASE + "ar/")));
@@ -762,7 +766,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
 
 // VIS.3 point 4 (27/11/2026) : l'accueil (FR et AR) garde au moins 450 / 350 mots lisibles SANS JavaScript (hors en-tête, menu et pied) :
 // Google le classait « explorée, non indexée » ; section « Les échéances de votre voiture en Tunisie » (faits sourcés du site)
-for (const [f, min] of [["index.html", 450], ["ar/index.html", 350]]) {
+for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   const s = readFileSync(join(root, f), "utf8").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/g, " ")
     .replace(/<header[\s\S]*?<\/header>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const mots = s.split(" ").filter(Boolean).length;

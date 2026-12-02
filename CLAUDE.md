@@ -250,3 +250,14 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   s'il le permet, sinon catalogue spécialisé avec accord (`type_source` officiel / catalogue, nom du catalogue JAMAIS dans le texte visible) ; Google Trends
   ne donne aucun modèle de voiture en Tunisie -> recherches de modèles comptées sur NOTRE site (GoatCounter `recherche/<marque-modèle>`, assets/annonces.js) ;
   moins de 6 bonnes affaires -> la page montre « Dernières annonces » (`genre` de annonces-accueil.json).
+
+## 03/12/2026 — ACCUEIL = ANNONCES, « Mes échéances » à /echeances/ (décisions d'Ahmed)
+- Accueil `/` = page des annonces (gabarit `tools/gabarits/accueil.html`, maquette C) + encart « Mes échéances » ; JSON-LD WebSite/Clicvia
+  (`tools/gabarits/accueil-site.jsonld`) ajouté par `page()` sur l'accueil. L'ancienne page /annonces/ (publiée une heure) est supprimée.
+- « Mes échéances » (ancien accueil) = `tools/sources/echeances.html` -> `/echeances/` (+ ar/) ; « Votre avis » y est (`echeances/#avis`).
+- Menu : Annonces, Prix du marché, Voitures neuves, Location, Pièces et garages, Mes échéances. Code de la route et Auto-écoles RETIRÉS du menu
+  (Ahmed : « qui achète une voiture a déjà son permis ») : au pied de page (clics comptés) et dans l'encadré « Gratuit aussi » de Mes échéances.
+  Pages secondaires (vignette, visite, carburant, achat-vente, entretien, Pass) : pied de page et page Mes échéances.
+- Clic sur un modèle (classement, hausses, phrase) -> `/?modele=Marque Modèle` (assets/annonces.js lit le paramètre) ; phrase d'en-tête sur 2 lignes
+  avec le modèle EXACT (génération écrite dans les titres, ex. « Golf 7 », sinon l'année la plus fréquente : `le_plus_frequent()` de blocs_vo.py).
+- Tests : `ACC = "echeances/index.html"` dans test_site.mjs, `PAGE_AVIS` dans test_avis.mjs, scénarios du visiteur sur echeances/. VERSION 20261203a.

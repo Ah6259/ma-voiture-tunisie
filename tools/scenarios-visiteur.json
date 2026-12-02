@@ -607,8 +607,8 @@
   "lire": "#grand"
  },
  {
-  "page": "",
-  "nom": "accueil : fiche voiture -> échéances",
+  "page": "echeances/",
+  "nom": "Mes échéances : fiche voiture -> échéances",
   "etapes": [
    {
     "sel": ".choix[data-nom=\"groupe\"] button[data-v=\"pair\"]",
@@ -630,8 +630,8 @@
   "lire": "#liste-echeances"
  },
  {
-  "page": "ar/",
-  "nom": "accueil en arabe : fiche voiture -> échéances",
+  "page": "ar/echeances/",
+  "nom": "Mes échéances en arabe : fiche voiture -> échéances",
   "etapes": [
    {
     "sel": ".choix[data-nom=\"groupe\"] button[data-v=\"impair\"]",

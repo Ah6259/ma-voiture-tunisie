@@ -95,3 +95,6 @@
 @media (prefers-color-scheme:dark){.vo .cherche button,.panneau .pied button{color:#0E1222}}
 @media (min-width:900px){.panneau{inset:0 0 0 auto;width:440px;box-shadow:-8px 0 30px rgba(0,0,0,.2)}[dir=rtl] .panneau{inset:0 auto 0 0}}
 @media (max-width:380px){.vo .an{grid-template-columns:104px 1fr}}
+.vo .lien-echeances{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:52px;padding:8px 14px;border-radius:12px;border:1px solid var(--bord, rgba(127,127,127,.35));color:inherit;text-decoration:none;background:var(--carte, transparent)}
+.vo .lien-echeances>span:first-of-type{flex:1;line-height:1.35}
+.vo .lien-echeances .fl{font-size:1.4em;opacity:.7}
