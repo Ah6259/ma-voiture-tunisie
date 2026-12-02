@@ -150,7 +150,7 @@
       avis: +F("f-avis") || 0, amin: +F("f-amin") || 0, kmax: +F("f-kmax") || 0, gouv: F("f-gouv"), photo: $("f-photo") && $("f-photo").checked };
     const gouv = v.gouv || etat.moi;
     return (DONNEES || []).filter((a) => (!etat.cat || a.cat === etat.cat) && (!etat.etat || a.etat === etat.etat) && (!gouv || a.gouv === gouv)
-      && (!r.an || (a.annee && Math.abs(a.annee - r.an) <= 1)) && correspond(a, r)
+      && (!r.an || (a.annee && Math.abs(a.annee - r.an) <= 2)) && correspond(a, r)
       && (!v.marque || a.marque === v.marque) && (!v.modele || a.modele === v.modele) && (!v.energie || a.energie === v.energie) && (!v.boite || a.boite === v.boite)
       && (!v.pmin || (a.prix && a.prix >= v.pmin)) && (!v.pmax || (a.prix && a.prix <= v.pmax)) && (!v.avis || (a.n && a.n <= v.avis))
       && (!v.amin || (a.annee && a.annee >= v.amin)) && (!v.kmax || (a.km != null && a.km <= v.kmax)) && (!v.photo || a.photo));
@@ -186,20 +186,36 @@
     if (!top) return;
     const [marque, modele] = top[0].split("|");
     const km = +(sessionStorage.getItem("mv-km-estime") || 0) || null;
-    const semblables = DONNEES.filter((a) => a.tr === "vente" && a.marque === marque && a.modele === modele && a.prix && a.annee && Math.abs(a.annee - r.an) <= 1
-      && (etat.etat ? a.etat === etat.etat : a.etat === "occasion") && (km == null || (a.km != null && Math.abs(a.km - km) <= 9999)));
+    const semblables = DONNEES.filter((a) => a.tr === "vente" && a.marque === marque && a.modele === modele && a.prix && a.annee && Math.abs(a.annee - r.an) <= 2
+      && (etat.etat ? a.etat === etat.etat : a.etat === "occasion") && (km == null || (a.km != null && Math.abs(a.km - km) <= 29999)));
     const prix = semblables.map((a) => a.prix).sort((x, y) => x - y);
     const med = (p) => p.length % 2 ? p[(p.length - 1) / 2] : (p[p.length / 2 - 1] + p[p.length / 2]) / 2;
     let html;
-    if (prix.length >= 5) {
+    if (prix.length >= 3) {
       const m = med(prix), net = prix.filter((p) => p >= m / 2 && p <= m * 2), est = Math.round(med(net) / 100) * 100;
-      html = `<p>${T("Prix habituel d'une", "السعر المعتاد لـ")} ${esc(marque)} ${esc(modele)} ${r.an}${km != null ? T(` avec ${nb(km)} km`, ` بـ${km} كم`) : ""} :</p><strong>${nb(est)} ${T("DT", "د")}</strong><p class="note">${T(`d'après ${net.length} annonces semblables (même année ou un an d'écart${km != null ? ", moins de 10 000 km d'écart" : ""}).`, `حسب ${net.length} إعلانات مشابهة (نفس السنة أو فارق سنة${km != null ? "، فارق أقل من 10000 كم" : ""}).`)}${km == null ? " " + T("Ajoutez le kilométrage pour une estimation plus juste.", "أضف الكيلومترات لتقدير أدق.") : ""}</p>`;
+      html = `<p>${T("Prix habituel d'une", "السعر المعتاد لـ")} ${esc(marque)} ${esc(modele)} ${r.an}${km != null ? T(` avec ${nb(km)} km`, ` بـ${km} كم`) : ""} :</p><strong>${nb(est)} ${T("DT", "د")}</strong><p class="note">${T(`d'après ${net.length} annonces semblables (au plus deux ans d'écart${km != null ? ", moins de 30 000 km d'écart" : ""}).`, `حسب ${net.length} إعلانات مشابهة (فارق سنتين على الأكثر${km != null ? "، فارق أقل من 30000 كم" : ""}).`)}${km == null ? " " + T("Ajoutez le kilométrage pour une estimation plus juste.", "أضف الكيلومترات لتقدير أدق.") : ""}</p>`;
     } else {
-      html = `<p>${T(`Pas assez d'annonces semblables pour estimer une ${esc(marque)} ${esc(modele)} ${r.an} (il en faut au moins 5, il y en a ${prix.length}).`, `لا توجد إعلانات مشابهة كافية لتقدير ${esc(marque)} ${esc(modele)} ${r.an} (يلزم 5 على الأقل، يوجد ${prix.length}).`)}</p>`;
+      html = `<p>${T(`Pas assez d'annonces semblables pour estimer une ${esc(marque)} ${esc(modele)} ${r.an} (il en faut au moins 3, il y en a ${prix.length}).`, `لا توجد إعلانات مشابهة كافية لتقدير ${esc(marque)} ${esc(modele)} ${r.an} (يلزم 3 على الأقل، يوجد ${prix.length}).`)}</p>`;
     }
     html += `<div class="grille2"><label>${T("Kilométrage", "الكيلومترات")}<input id="km-estime" type="number" inputmode="numeric" min="0" step="1000" value="${km == null ? "" : km}"></label><button type="button" class="btn-principal" id="km-ok">${T("Estimer", "قدّر")}</button></div>`;
     $("resume").insertAdjacentHTML("beforebegin", `<div class="estimation" id="estimation" aria-live="polite">${html}</div>`);
     $("km-ok").addEventListener("click", () => { const v = $("km-estime").value; v ? sessionStorage.setItem("mv-km-estime", v) : sessionStorage.removeItem("mv-km-estime"); afficher(); });
+  }
+
+  // ---- « plus recherchés » (02/12/2026) : Google Trends ne publie aucun modèle de voiture pour la Tunisie (0 sur 696 tendances relevées) ;
+  // on compte donc les recherches faites ICI : un événement GoatCounter « recherche/<marque>-<modèle> » par recherche tapée (le modèle le plus
+  // présent dans les résultats), jamais le texte tapé lui-même. Rien si GoatCounter est bloqué.
+  let derniereRecherche = "";
+  function compterRecherche(liste) {
+    if (!etat.q || etat.q === derniereRecherche) return;
+    derniereRecherche = etat.q;
+    const n = {};
+    liste.forEach((a) => { if (a.marque && a.modele) n[a.marque + " " + a.modele] = (n[a.marque + " " + a.modele] || 0) + 1; });
+    const top = Object.entries(n).sort((x, y) => y[1] - x[1])[0];
+    if (!top) return;
+    const cle = top[0].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    try { if (window.goatcounter && typeof window.goatcounter.count === "function")
+      window.goatcounter.count({ path: "/ma-voiture-tunisie/recherche/" + cle, title: "Recherche : " + top[0], event: true }); } catch (x) { /* rien */ }
   }
 
   function afficher() {
@@ -209,6 +225,7 @@
     $("resume").textContent = liste.length ? T(`${nb(liste.length)} annonces`, `${liste.length} إعلان`) + (etat.moi ? T(` · ${NOM_GOUV[etat.moi]}`, ` · ${NOM_GOUV[etat.moi]}`) : "")
       : T("Aucune annonce ne correspond. Essayez moins de filtres ou toute la Tunisie.", "لا يوجد إعلان مطابق. جرّب تصفية أقل أو كل تونس.");
     estimation(liste, r);
+    compterRecherche(liste);
     $("liste").innerHTML = liste.slice(0, etat.montres).map(carte).join("");
     voirTout.hidden = liste.length <= etat.montres;
     voirTout.textContent = T(`Voir ${Math.min(PAR_PAGE, liste.length - etat.montres)} annonces de plus`, `عرض ${Math.min(PAR_PAGE, liste.length - etat.montres)} إعلانات أخرى`);

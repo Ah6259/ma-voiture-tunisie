@@ -5,8 +5,8 @@ Règles d'Ahmed (02/12/2026) pour dire que deux annonces sont « semblables » (
   - même catégorie, même marque ET même modèle, même état (neuf / occasion), vente seulement ;
   - mêmes caractéristiques : énergie, boîte et climatisation — quand les DEUX annonces les disent, elles doivent être égales
     (une voiture avec climatiseur n'est jamais comparée à une voiture « sans clim ») ;
-  - kilométrage : comparables si l'ÉCART entre les deux est de 0 à 9 999 km (pas des tranches) — les deux kilométrages doivent être connus ;
-  - année : même année ou un an d'écart (2019 avec 2020).
+  - kilométrage : comparables si l'ÉCART entre les deux est de 0 à 29 999 km (décision d'Ahmed du 02/12/2026, nuit ; avant : 9 999) (pas des tranches) — les deux kilométrages doivent être connus ;
+  - année : au plus deux ans d'écart (décision d'Ahmed du 02/12/2026, nuit ; avant : un an) ; au moins 3 semblables (avant : 5).
 Prix habituel = médiane des prix des annonces semblables (l'annonce elle-même jamais comptée), après retrait des prix aberrants
 (hors de la moitié au double de la première médiane). Pas d'étiquette sous MIN_COMPARABLES annonces semblables (règle § 18 : jamais un
 avis sans assez de faits). Niveaux (écart du prix demandé au prix habituel) :
@@ -17,9 +17,9 @@ estimées (chaque annonce est estimée SANS elle-même : c'est une vraie mesure,
 import bisect
 import statistics as ST
 
-MIN_COMPARABLES = 5
-ECART_KM = 9999
-ECART_ANNEE = 1
+MIN_COMPARABLES = 3
+ECART_KM = 29999
+ECART_ANNEE = 2
 SEUILS = [(-15, 1), (-5, 2), (5, 3), (15, 4)]      # écart en % -> niveau ; au-delà de +15 % : 5
 NOMS = {1: "Excellente affaire", 2: "Bonne affaire", 3: "Prix correct", 4: "Un peu cher", 5: "Trop cher"}
 NOMS_AR = {1: "صفقة ممتازة", 2: "صفقة جيدة", 3: "سعر معقول", 4: "غالٍ قليلاً", 5: "غالٍ جداً"}

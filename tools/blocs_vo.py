@@ -183,14 +183,31 @@ def bloc_neuf():
     par = {}
     for v in vs:
         par.setdefault(v["marque"], []).append(v)
+    # 02/12/2026 : marque sans source officielle utilisable -> catalogue spécialisé (accord de l'éditeur) ; son NOM n'est jamais
+    # affiché (dépôt public, test des noms concurrents) : lien dans le href seulement, texte « voir la source »
+    pages = {s.get("marque"): s.get("url") for s in d.get("sources") or [] if s.get("type_source") == "catalogue"}
     out = ""
     for mq in sorted(par):
-        rows = "".join(f'<tr><td>{e(v["modele"])} <small>{L("à partir de", "ابتداءً من")}</small></td><td>{dt_(v["prix"])}</td></tr>' for v in sorted(par[mq], key=lambda v: v["prix"]))
-        src = par[mq][0].get("source", "")
+        catalogue = par[mq][0].get("type_source") == "catalogue"
+
+        def nom(v):
+            if not v.get("version") or v["version"].startswith("à partir de"):
+                return f'{e(v["modele"])} <small>{L("à partir de", "ابتداءً من")}</small>'
+            return f'{e(v["modele"])} <small>{e(v["version"])}</small>'
+        rows = "".join(f'<tr><td>{nom(v)}</td><td>{dt_(v["prix"])}</td></tr>' for v in sorted(par[mq], key=lambda v: (v["prix"], v["modele"])))
+        if catalogue:
+            src = pages.get(mq) or par[mq][0].get("source", "")
+            note = (f'{L("Source : catalogue spécialisé des prix du neuf (avec son accord)", "المصدر: دليل متخصص لأسعار السيارات الجديدة (بموافقته)")} — '
+                    f'<a href="{e(src)}" target="_blank" rel="noopener nofollow">{L("voir la source", "عرض المصدر")}</a>, ')
+            entete = L("Prix neuf", "سعر الجديد")
+        else:
+            src = par[mq][0].get("source", "")
+            note = (f'{L("Source : site officiel de l’importateur", "المصدر: الموقع الرسمي للمورّد")} — <a href="{e(src)}" target="_blank" rel="noopener nofollow">'
+                    f'{e(re.sub(r"^https?://(www\.)?", "", src).split("/")[0])}</a>, ')
+            entete = L("Prix officiel", "السعر الرسمي")
         out += (f'<details class="repli"><summary>{e(mq)}<span>{len(par[mq])} {L("versions", "نسخ")}</span></summary><table class="bareme">'
-                f'<tr><th>{L("Modèle et version", "الطراز والنسخة")}</th><th>{L("Prix officiel", "السعر الرسمي")}</th></tr>{rows}</table>'
-                f'<p class="note">{L("Source : site officiel de l’importateur", "المصدر: الموقع الرسمي للمورّد")} — <a href="{e(src)}" target="_blank" rel="noopener nofollow">{e(re.sub(r"^https?://(www\.)?", "", src).split("/")[0])}</a>, '
-                f'{L("lu le", "قُرئ في")} {date_fr(par[mq][0].get("lu_le"))}</p></details>')
+                f'<tr><th>{L("Modèle et version", "الطراز والنسخة")}</th><th>{entete}</th></tr>{rows}</table>'
+                f'<p class="note">{note}{L("lu le", "قُرئ في")} {date_fr(par[mq][0].get("lu_le"))}</p></details>')
     return out
 
 

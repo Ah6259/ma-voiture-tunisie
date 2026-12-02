@@ -109,8 +109,8 @@ def ann(i, prix, km, an, **k):
 
 
 base = [ann(i, 40000 + i * 100, 100000 + i * 1000, 2019) for i in range(8)]
-check("semblables : écart de 9 999 km oui, 10 000 non", IA.semblables(ann(1, 1, 100000, 2019), ann(2, 1, 109999, 2019)) and not IA.semblables(ann(1, 1, 100000, 2019), ann(2, 1, 110000, 2019)))
-check("semblables : un an d'écart oui, deux non", IA.semblables(ann(1, 1, 1, 2019), ann(2, 1, 1, 2020)) and not IA.semblables(ann(1, 1, 1, 2019), ann(2, 1, 1, 2021)))
+check("semblables : écart de 29 999 km oui, 30 000 non (règle d'Ahmed 02/12 nuit)", IA.semblables(ann(1, 1, 100000, 2019), ann(2, 1, 129999, 2019)) and not IA.semblables(ann(1, 1, 100000, 2019), ann(2, 1, 130000, 2019)))
+check("semblables : deux ans d'écart oui, trois non", IA.semblables(ann(1, 1, 1, 2019), ann(2, 1, 1, 2021)) and not IA.semblables(ann(1, 1, 1, 2019), ann(2, 1, 1, 2022)))
 check("semblables : avec clim jamais comparée à « sans clim »", not IA.semblables(ann(1, 1, 1, 2019, clim=1), ann(2, 1, 1, 2019, clim=0)))
 check("semblables : clim non dite = comparable", IA.semblables(ann(1, 1, 1, 2019, clim=1), ann(2, 1, 1, 2019)))
 check("semblables : boîte différente non", not IA.semblables(ann(1, 1, 1, 2019, boite="automatique"), ann(2, 1, 1, 2019)))
@@ -119,7 +119,8 @@ pas_cher = ann(99, 30000, 103500, 2019)
 mesure = IA.estimer(base + [pas_cher])
 check("IA : prix bas -> Excellente affaire, annonce jamais comparée à elle-même", pas_cher.get("n") == 1 and pas_cher["nc"] == 8)
 check("IA : niveaux 5 (seuils)", [IA.niveau(x) for x in (-20, -10, 0, 10, 20)] == [1, 2, 3, 4, 5])
-check("IA : moins de 5 semblables = aucun avis", (lambda l: (IA.estimer(l), l[0].get("n"))[1] is None)([ann(i, 40000, 100000, 2019) for i in range(5)]))
+check("IA : moins de 3 semblables = aucun avis", (lambda l: (IA.estimer(l), l[0].get("n"))[1] is None)([ann(i, 40000, 100000, 2019) for i in range(3)]))
+check("IA : 3 semblables = un avis", (lambda l: (IA.estimer(l), l[0].get("n"))[1] is not None)([ann(i, 40000, 100000, 2019) for i in range(4)]))
 check("IA : mesure interne (erreur médiane) calculée", mesure["annonces_estimees"] >= 8 and mesure["erreur_mediane_pct"] is not None)
 
 # ---- observatoire : indice à échantillon constant
@@ -135,6 +136,106 @@ check("pente : +1 %/semaine ≈ +4,4 %/mois", abs(OB.pente_mensuelle([("a", 100)
 # ---- blocs des pages : jamais de chiffre inventé
 import blocs_vo as BV  # noqa: E402
 check("blocs : chaque bloc bilingue (data-l fr ET ar)", all('data-l="fr"' in BV.BLOCS[b]() and 'data-l="ar"' in BV.BLOCS[b]() for b in ("phrase", "hausses", "neuf", "pieces")))
+
+# ---- prix du neuf : catalogue spécialisé pour les marques sans source officielle (décision d'Ahmed, 02/12/2026)
+import neuf as N  # noqa: E402
+_CAT = N.CATALOGUE_INDEX
+
+
+def _carte(lien, nom, prix):
+    return (f'<span data-key="1">\n<div class="versions-item">\n    <a href="{lien}">\n        <picture><img src="x.png" alt="{nom}"></picture>\n'
+            f'        <h2>{nom}</h2>\n        <div class="price">\n  à partir de <span>{prix} <span class="suffix">DT</span></span>   </div>\n    </a>\n</div>\n</span>')
+
+
+def _logo(slug, nom):
+    return f'<a href="/fr/neuf/{slug}">\n<picture><source srcset="x.webp"><img src="x.png" alt="{nom}"></picture></a>'
+
+
+PAGES_NEUF = {
+    _CAT: _logo("kia", "KIA") + _logo("renault", "Renault") + _logo("great-wall", "GWM"),
+    _CAT + "/renault": (_carte("/fr/neuf/renault/kwid/1.0-l-outsider", "Renault Kwid Populaire", "30 209")
+                        + _carte("/fr/neuf/renault/clio", "Renault Clio", "66 950")
+                        + '<div class="similar-models-widget"><div class="versions-item"><a href="/fr/neuf/skoda/fabia/1.0"><h2>Skoda Fabia</h2>'
+                          '<div class="price">à partir de <span>70 000 DT</span></div></a></div></div>'),
+    _CAT + "/renault/clio": ('<table class="versions"><tbody><tr><td class="version"><a href="/fr/neuf/renault/clio/1.0-bvm">1.0 L TCe 100 BVM</a></td>'
+                             '<td class="specs"><a href="#specs"><span>Fiche technique</span></a></td><td class="price">66 950 <span class="suffix">DT</span></td></tr>'
+                             '<tr><td class="version"><a href="/fr/neuf/renault/clio/1.0-bva">1.0 L TCe 100 BVA</a></td>'
+                             '<td class="price">82 400 <span class="suffix">DT</span></td></tr></tbody></table>'),
+    _CAT + "/renault/kwid/1.0-l-outsider": (
+        '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Car","brand":{"@type":"Brand","name":"Renault"},'
+        '"fuelType":"Essence","model":"Renault Kwid","name":"Renault Kwid 1.0 L Outsider","offers":{"@type":"Offer","price":30209,"priceCurrency":"TND"}}</script>'
+        '<table><tr><th>Energie </th><td>Essence</td></tr><tr><th>Puissance fiscale</th><td>4 <span class="attribute-suffix">CV</span></td></tr>'
+        '<tr><th>Boîte</th><td>Manuelle</td></tr></table>'),
+    _CAT + "/great-wall": (_carte("/fr/neuf/great-wall/jolion/1.5", "GWM Haval Jolion", "79 900")
+                           + _carte("/fr/neuf/great-wall/poer/2.0-at", "GWM Poer AT", "120 000")),
+    _CAT + "/great-wall/poer/2.0-at": (
+        '<script type="application/ld+json">{"@type":"Car","model":"GWM Poer","name":"GWM Poer AT","offers":{"price":120000}}</script>'),
+}
+lues = []
+
+
+def _lire(url):
+    lues.append(url)
+    return PAGES_NEUF[url]
+
+
+cat, pages_cat = N.lire_catalogue(journal=lambda m: None, lire=_lire, permis=lambda u: True, pause=0)
+cles = {(v["marque"], v["modele"], v["version"]): v for v in cat}
+check("neuf catalogue : versions lues dans le tableau du modèle (nom + prix + boîte écrite)",
+      cles.get(("Renault", "Clio", "1.0 L TCe 100 BVA"), {}).get("prix") == 82400
+      and cles[("Renault", "Clio", "1.0 L TCe 100 BVM")]["boite"] == "manuelle")
+kw = cles.get(("Renault", "Kwid", "1.0 L Outsider"), {})
+check("neuf catalogue : page d'une version unique (prix, énergie, CV, boîte, populaire)",
+      (kw.get("prix"), kw.get("energie"), kw.get("cv"), kw.get("boite"), kw.get("populaire")) == (30209, "essence", 4, "manuelle", True))
+check("neuf catalogue : chaque version porte type_source = catalogue", cat and all(v["type_source"] == "catalogue" for v in cat))
+check("neuf catalogue : jamais les « modèles similaires » d'une autre marque", not any(v["modele"] == "Fabia" for v in cat))
+check("neuf : marque officielle (Kia) jamais lue dans le catalogue", not any("kia" in u for u in lues) and not any(v["marque"].lower() == "kia" for v in cat))
+check("neuf : modèle Haval rangé sous GWM jamais repris (Haval garde son site officiel)",
+      not any("jolion" in u for u in lues) and not any("haval" in (v["modele"] + v["version"]).lower() for v in cat)
+      and any(v["modele"] == "Poer AT" for v in cat))
+check("neuf : pages des marques lues gardées comme sources du catalogue", {p["marque"] for p in pages_cat} == {"Renault", "GWM"})
+lues.clear()
+cat2, _ = N.lire_catalogue(journal=lambda m: None, lire=_lire, permis=lambda u: True, pause=0, max_pages=3)
+check("neuf catalogue : arrêt à la limite de pages", len(lues) == 3)
+
+
+def _bloque(url):
+    if url.endswith("/clio"):
+        raise N.Bloque("HTTP 403")
+    return PAGES_NEUF[url]
+
+
+msgs = []
+N.lire_catalogue(journal=msgs.append, lire=_bloque, permis=lambda u: True, pause=0)
+check("neuf catalogue : arrêt net au premier blocage (403), dit dans le journal", any(m.startswith("ARRET catalogue") for m in msgs))
+check("neuf catalogue : robots.txt respecté (page interdite = pas lue)",
+      not any(v["marque"] == "Renault" for v in N.lire_catalogue(journal=lambda m: None, lire=_lire, permis=lambda u: not u.endswith("/renault"), pause=0)[0]))
+
+_off = [N.version("Kia", "Picanto", 45000, "https://www.kia.tn/acheter-une-kia", "2026-12-02")]
+_cat_kia = [dict(v, marque="Kia") for v in cat[:1]]
+_vrai_lire, _vrai_off = N.lire_catalogue, N.lire_officiels
+N.lire_officiels = lambda journal=print: list(_off)
+N.lire_catalogue = lambda journal=print: (_cat_kia + cat, pages_cat)
+_t, N.time.sleep = N.time.sleep, lambda s: None
+fusion, _ = N.lire_tout(journal=lambda m: None)
+N.lire_catalogue, N.lire_officiels, N.time.sleep = _vrai_lire, _vrai_off, _t
+check("neuf : une marque officielle n'est JAMAIS remplacée ni complétée par le catalogue",
+      [v["type_source"] for v in fusion if v["marque"] == "Kia"] == ["officiel"])
+
+_doc = N.document(fusion, pages_cat)
+_vrai_charger = BV.charger
+BV.charger = lambda nom: _doc if nom == "neuf.json" else _vrai_charger(nom)
+html_neuf = BV.bloc_neuf()
+BV.charger = _vrai_charger
+check("neuf (page) : note « catalogue spécialisé … (avec son accord) » FR + AR, lien « voir la source » / « عرض المصدر »",
+      "catalogue spécialisé des prix du neuf (avec son accord)" in html_neuf and "دليل متخصص لأسعار السيارات الجديدة (بموافقته)" in html_neuf
+      and "voir la source" in html_neuf and "عرض المصدر" in html_neuf)
+check("neuf (page) : note « site officiel de l’importateur » gardée pour une marque officielle", "Source : site officiel de l’importateur" in html_neuf)
+import re as _re  # noqa: E402
+_visible = _re.sub(r'\bhref="[^"]*"', "", html_neuf)
+check("neuf (page) : le nom du catalogue n'apparaît jamais dans le texte visible", "automobile" not in _visible.lower())
+check("neuf (page) : nom de la version lue affiché ; « à partir de » gardé pour les prix d'entrée",
+      "1.0 L TCe 100 BVA" in html_neuf and "à partir de" in html_neuf)
 
 print(f"{ok} ok, {ko} échec(s)")
 sys.exit(1 if ko else 0)

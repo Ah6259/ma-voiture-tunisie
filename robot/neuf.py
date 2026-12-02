@@ -2,7 +2,16 @@
 
 Seulement les sources jugees AUTORISEES dans l'etude
 « prix du neuf - etude 2026-12-02.md » (robots.txt ouvert, aucune condition
-ecrite qui interdit la reprise). Jamais de catalogue d'un concurrent.
+ecrite qui interdit la reprise).
+
+02/12/2026, decision d'Ahmed : pour une marque dont le site officiel n'est pas
+utilisable (NON, A DEMANDER, pas de prix, injoignable), les prix sont lus dans
+un CATALOGUE specialise des prix du neuf (accord de l'editeur declare par
+Ahmed, preuves hors du depot). Une marque lue en officiel garde SA source
+officielle : jamais les deux pour la meme marque. Chaque version porte
+"type_source" : "officiel" ou "catalogue". Seulement des FAITS (marque, modele,
+version, prix, energie, boite, CV si ecrits, adresse de la page) : jamais de
+texte descriptif, de photo ni d'avis. Au plus MAX_PAGES_CATALOGUE pages.
 
 - Python pur (bibliotheque standard).
 - Une fonction d'analyse par source : analyser_<marque>(html, url) -> liste
@@ -15,6 +24,7 @@ ecrite qui interdit la reprise). Jamais de catalogue d'un concurrent.
 
 Usage : python robot/neuf.py            -> affiche le JSON
         python robot/neuf.py --ecrire   -> ecrit donnees/neuf.json
+        --sans-catalogue                -> seulement les sites officiels
 """
 
 import datetime
@@ -26,6 +36,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import urllib.robotparser
 
 UA = "ClicviaVoitureBot/1.0 (+https://voiture.clicvia.com/a-propos/)"
 PAUSE = 2.0
@@ -37,6 +48,12 @@ SOURCES = [
     {"marque": "Haval", "url": "https://haval.tn/", "forme": "html"},
     {"marque": "DFSK", "url": "https://dfsk.tn/particuliers/", "forme": "html"},
 ]
+
+
+# catalogue specialise (accord de l'editeur declare par Ahmed le 02/12/2026)
+CATALOGUE = "https://www.automobile.tn"
+CATALOGUE_INDEX = CATALOGUE + "/fr/neuf"
+MAX_PAGES_CATALOGUE = 400
 
 
 class Bloque(Exception):
@@ -76,17 +93,22 @@ def energie_depuis(*mots):
     return None
 
 
-def version(marque, modele, prix, url, lu_le, energie=None, populaire=False):
+A_PARTIR_DE = "à partir de (version d'entrée)"
+
+
+def version(marque, modele, prix, url, lu_le, energie=None, populaire=False,
+            nom_version=None, boite=None, cv=None, type_source="officiel"):
     v = {
         "marque": marque,
         "modele": modele,
-        "version": "à partir de (version d'entrée)",
+        "version": nom_version or A_PARTIR_DE,
         "energie": energie,
-        "boite": None,
-        "cv": None,
+        "boite": boite,
+        "cv": cv,
         "prix": prix,
         "source": url,
         "lu_le": lu_le,
+        "type_source": type_source,
     }
     if populaire:
         v["populaire"] = True
@@ -94,14 +116,15 @@ def version(marque, modele, prix, url, lu_le, energie=None, populaire=False):
 
 
 def sans_conflit(versions):
-    """Ecarte un modele qui a plusieurs prix differents ; garde un exemplaire sinon."""
+    """Ecarte une version (modele + version) qui a plusieurs prix differents ; garde un exemplaire sinon."""
     vus = {}
     for v in versions:
-        vus.setdefault(v["modele"].lower(), []).append(v)
+        vus.setdefault((v["modele"].lower(), v["version"].lower()), []).append(v)
     propres, ecartes = [], []
     for liste in vus.values():
         if len({v["prix"] for v in liste}) > 1:
-            ecartes.append((liste[0]["modele"], sorted({v["prix"] for v in liste})))
+            nom = liste[0]["modele"] + ("" if liste[0]["version"] == A_PARTIR_DE else " " + liste[0]["version"])
+            ecartes.append((nom, sorted({v["prix"] for v in liste})))
         else:
             propres.append(liste[0])
     return propres, ecartes
@@ -191,6 +214,207 @@ def analyser_dfsk(page, url, lu_le=None):
     return out
 
 
+# ------------------------------------------- catalogue specialise (02/12/2026)
+class LimiteAtteinte(Exception):
+    """Plus de MAX_PAGES_CATALOGUE pages : on s'arrete et on le dit."""
+
+
+def officielle(nom):
+    """Vrai si le nom (marque ou modele) contient une marque lue en OFFICIEL (ex. « GWM Haval Jolion » -> Haval)."""
+    return any(re.search(r"(?<![\w-])" + re.escape(s["marque"]) + r"(?![\w-])", nom or "", re.I) for s in SOURCES)
+
+
+def analyser_catalogue_index(page):
+    """Page « prix du neuf » -> [(slug, nom affiche)] des marques."""
+    m = re.search(r"setOriginalAttributes\((\{.*?\})\)", page)
+    if m:
+        try:
+            marques = json.loads(m.group(1)).get("brand") or {}
+            return [(slug, re.sub(r"\s*\(\d+\)$", "", nom).strip()) for slug, nom in marques.items()]
+        except ValueError:
+            pass
+    # logos des marques : <a href="/fr/neuf/baic"><picture>...<img ... alt="BAIC"></picture>
+    logos = re.findall(r'<a href="/fr/neuf/([a-z0-9-]+)">\s*<picture>(?:(?!</picture>).)*?alt="([^"]+)"', page, re.S)
+    if logos:
+        vus = {}
+        for slug, nom in logos:
+            vus.setdefault(slug, texte(nom))
+        return list(vus.items())
+    slugs = sorted(set(re.findall(r'href="/fr/neuf/([a-z0-9-]+)"', page)) - {"comparateur", "concessionnaires", "electrique"})
+    return [(s, s.replace("-", " ").title()) for s in slugs]
+
+
+def analyser_catalogue_marque(page):
+    """Page d'une marque -> [{url, nom, prix}] : une carte par modele (lien vers la page du modele ou de sa version unique).
+    Seules les cartes de la liste (enveloppe <span data-key>) comptent, pas les « modeles similaires »."""
+    out = []
+    for lien, nom, prix in re.findall(
+            r'<span data-key="\d+">\s*<div class="versions-item">\s*<a href="(/fr/neuf/[^"#?]+)">.*?<h2>(.*?)</h2>\s*<div class="price">(.*?)</div>',
+            page, re.S):
+        out.append({"url": CATALOGUE + lien, "nom": texte(nom), "prix": prix_dt(texte(prix))})
+    return out
+
+
+def _modele_de(nom, marque):
+    """« Renault Kwid Populaire » -> ('Kwid', True)."""
+    m = re.sub(r"^" + re.escape(marque) + r"\s+", "", nom.strip(), flags=re.I)
+    populaire = bool(re.search(r"\bpopulaire\b", m, re.I))
+    m = re.sub(r"\s*\bpopulaire\b", "", m, flags=re.I).strip()
+    return m or nom.strip(), populaire
+
+
+def boite_depuis_nom(nom):
+    """Boite seulement si le nom de la version l'ecrit (BVA, BVM, DSG, AT, MT...)."""
+    t = " " + (nom or "").lower() + " "
+    if re.search(r"\b(bva\d*|automatique|at|dsg|dct|edc|cvt|e-cvt|s tronic|steptronic)\b", t):
+        return "automatique"
+    if re.search(r"\b(bvm\d*|manuelle|mt)\b", t):
+        return "manuelle"
+    return None
+
+
+def energie_catalogue(*mots):
+    e = energie_depuis(*mots)
+    if e:
+        return e
+    if re.search(r"\d\s*kwh\b", " ".join(m for m in mots if m).lower()):
+        return "électrique"
+    return None
+
+
+def _energie_ecrite(valeur):
+    v = (valeur or "").strip().lower().replace("electrique", "électrique")
+    return v or None
+
+
+def analyser_catalogue_modele(page, url, marque, modele, lu_le=None, populaire=False):
+    """Page d'un modele : tableau des versions (nom + prix). Boite et energie seulement si le NOM les ecrit."""
+    lu_le = lu_le or _aujourdhui()
+    out = []
+    tableau = re.search(r'<table class="versions">(.*?)</table>', page, re.S)
+    if not tableau:
+        return out
+    for nom, prix in re.findall(r'<td class="version">\s*<a href="[^"]*">(.*?)</a>.*?<td class="price">(.*?)</td>', tableau.group(1), re.S):
+        nom, p = texte(nom), prix_dt(texte(prix))
+        if p and nom:
+            out.append(version(marque, modele, p, url, lu_le, energie_catalogue(modele, nom), populaire,
+                               nom_version=nom, boite=boite_depuis_nom(nom), type_source="catalogue"))
+    return out
+
+
+def _case(page, titre):
+    m = re.search(r"<th>\s*" + titre + r"\s*</th>\s*<td>(.*?)</td>", page, re.S | re.I)
+    return texte(m.group(1)) if m else None
+
+
+def analyser_catalogue_version(page, url, marque, modele, lu_le=None, populaire=False):
+    """Page d'une version unique : donnees structurees (nom, prix) + fiche technique (energie, CV, boite)."""
+    lu_le = lu_le or _aujourdhui()
+    car = None
+    for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+        try:
+            d = json.loads(bloc)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("@type") == "Car":
+            car = d
+            break
+    if not car:
+        return []
+    p = prix_dt(str((car.get("offers") or {}).get("price") or ""))
+    if not p:
+        return []
+    nom = (car.get("name") or "").strip()
+    base = (car.get("model") or "").strip()
+    nom_version = nom[len(base):].strip() if base and nom.lower().startswith(base.lower()) else None
+    cv = re.sub(r"\D", "", _case(page, "Puissance fiscale") or "")
+    cv = int(cv) if cv and 1 <= int(cv) <= 60 else None
+    boite = (_case(page, "Boîte") or "").lower()
+    boite = boite if boite in ("manuelle", "automatique") else boite_depuis_nom(nom_version)
+    energie = _energie_ecrite(_case(page, "Energie") or car.get("fuelType"))
+    return [version(marque, modele, p, url, lu_le, energie, populaire, nom_version=nom_version or None,
+                    boite=boite, cv=cv, type_source="catalogue")]
+
+
+def robots_catalogue():
+    """robots.txt du catalogue lu avec NOTRE identifiant (comme permis() de robot/collecter.py)."""
+    rp = urllib.robotparser.RobotFileParser()
+    req = urllib.request.Request(CATALOGUE + "/robots.txt", headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            rp.parse(r.read().decode("utf-8", "replace").splitlines())
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 429, 503):
+            raise Bloque(f"robots.txt du catalogue : HTTP {e.code}")
+        rp.parse([])  # pas de robots.txt = tout permis
+    return lambda url: rp.can_fetch(UA, url)
+
+
+def lire_catalogue(journal=print, lire=None, permis=None, pause=PAUSE, max_pages=MAX_PAGES_CATALOGUE):
+    """Lit dans le catalogue les marques SANS source officielle. Renvoie (versions, pages des marques lues).
+    Arret net au premier blocage (on garde ce qui est deja lu, et on le dit) ; au-dela de max_pages : arret, et on le dit."""
+    lire = lire or telecharger
+    compte = [0]
+    toutes, pages_marques = [], []
+    lu_le = _aujourdhui()
+
+    def page_de(url):
+        if not permis(url):
+            journal(f"ROBOTS.TXT interdit {url} : page sautee")
+            return None
+        if compte[0] >= max_pages:
+            raise LimiteAtteinte()
+        if compte[0]:
+            time.sleep(pause)
+        compte[0] += 1
+        return lire(url)
+
+    try:
+        permis = permis or robots_catalogue()
+        index = page_de(CATALOGUE_INDEX)
+        for slug, nom_marque in analyser_catalogue_index(index or ""):
+            if officielle(slug.replace("-", " ")) or officielle(nom_marque):
+                continue  # la marque garde SA source officielle
+            url_m = f"{CATALOGUE_INDEX}/{slug}"
+            try:
+                page_m = page_de(url_m)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                journal(f"PANNE catalogue {nom_marque} : {e}")
+                continue
+            if not page_m:
+                continue
+            marque, lot = nom_marque, []
+            for carte in analyser_catalogue_marque(page_m):
+                if officielle(carte["nom"]):
+                    continue  # ex. un modele Haval range sous GWM : Haval garde sa source officielle
+                modele, populaire = _modele_de(carte["nom"], marque)
+                chemin = carte["url"][len(CATALOGUE_INDEX):].strip("/").split("/")
+                vs = []
+                try:
+                    page_v = page_de(carte["url"])
+                    if page_v:
+                        fonction = analyser_catalogue_version if len(chemin) >= 3 else analyser_catalogue_modele
+                        vs = fonction(page_v, carte["url"], marque, modele, lu_le, populaire)
+                except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                    journal(f"PANNE catalogue {marque} {modele} : {e}")
+                if not vs and carte["prix"]:  # page du modele illisible : le prix « a partir de » de la carte
+                    vs = [version(marque, modele, carte["prix"], url_m, lu_le, None, populaire, type_source="catalogue")]
+                lot.extend(vs)
+            propres, ecartes = sans_conflit(lot)
+            for nom, prix in ecartes:
+                journal(f"ECARTE {marque} {nom} : prix contradictoires {prix}")
+            if propres:
+                pages_marques.append({"marque": marque, "url": url_m, "forme": "html", "type_source": "catalogue"})
+            journal(f"{marque} (catalogue) : {len(propres)} prix")
+            toutes.extend(propres)
+    except Bloque as e:
+        journal(f"ARRET catalogue : {e} (rien n'est contourne ; {len(toutes)} prix deja lus gardes)")
+    except LimiteAtteinte:
+        journal(f"ARRET catalogue : limite de {max_pages} pages atteinte ({len(toutes)} prix lus, marques suivantes non lues)")
+    journal(f"catalogue : {compte[0]} pages lues")
+    return toutes, pages_marques
+
+
 ANALYSES = {
     "Kia": analyser_kia,
     "Hyundai": analyser_hyundai,
@@ -216,8 +440,8 @@ def telecharger(url):
     return page
 
 
-def lire_tout(journal=print):
-    """Lit toutes les sources autorisees. Renvoie la liste des versions."""
+def lire_officiels(journal=print):
+    """Lit toutes les sources officielles autorisees. Renvoie la liste des versions."""
     lu_le = _aujourdhui()
     toutes = []
     for i, s in enumerate(SOURCES):
@@ -240,17 +464,29 @@ def lire_tout(journal=print):
     return toutes
 
 
-def document(versions):
+def lire_tout(journal=print, catalogue=True):
+    """Officiels d'abord, puis le catalogue pour les marques sans source officielle. Renvoie (versions, sources du catalogue)."""
+    vs = lire_officiels(journal)
+    if not catalogue:
+        return vs, []
+    time.sleep(PAUSE)
+    cat, pages = lire_catalogue(journal)
+    deja = {v["marque"].lower() for v in vs} | {s["marque"].lower() for s in SOURCES}
+    cat = [v for v in cat if v["marque"].lower() not in deja]  # jamais les deux pour la meme marque
+    return vs + cat, pages
+
+
+def document(versions, pages_catalogue=()):
     return {
         "maj": _aujourdhui(),
         "versions": versions,
-        "sources": [dict(s) for s in SOURCES],
+        "sources": [dict(s, type_source="officiel") for s in SOURCES] + [dict(p) for p in pages_catalogue],
     }
 
 
 if __name__ == "__main__":
-    vs = lire_tout(journal=lambda m: print(m, file=sys.stderr))
-    doc = document(vs)
+    vs, pages = lire_tout(journal=lambda m: print(m, file=sys.stderr), catalogue="--sans-catalogue" not in sys.argv)
+    doc = document(vs, pages)
     if "--ecrire" in sys.argv:
         chemin = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "donnees", "neuf.json")
         with open(chemin, "w", encoding="utf-8", newline="\n") as f:
