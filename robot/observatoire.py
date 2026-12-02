@@ -112,7 +112,8 @@ def synthese(annonces, historique, jour):
             rapides.append({"modele": m, "pente": p})
     hausses.sort(key=lambda h: -max(h["var"].values()))
     rapides.sort(key=lambda h: -h["pente"])
-    # prix par gouvernorat : modèle + année les plus fréquents, kilométrage proche (écart <= 9 999 km autour de la médiane)
+    # prix par gouvernorat : modèle + année les plus fréquents, kilométrage proche (même écart que l'IA du prix, règle d'Ahmed du 02/12 nuit)
+    from prix_ia import ECART_KM
     groupes = {}
     for a in ventes:
         if a.get("prix") and a.get("annee") and a.get("km") is not None:
@@ -120,7 +121,7 @@ def synthese(annonces, historique, jour):
     par_gouv = []
     for (m, an), g in sorted(groupes.items(), key=lambda x: -len(x[1]))[:40]:
         kmed = ST.median([a["km"] for a in g])
-        proches = [a for a in g if abs(a["km"] - kmed) <= 9999]
+        proches = [a for a in g if abs(a["km"] - kmed) <= ECART_KM]
         pg = {}
         for a in proches:
             pg.setdefault(a["gouv"], []).append(a["prix"])

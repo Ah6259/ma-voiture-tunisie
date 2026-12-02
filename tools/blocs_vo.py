@@ -89,6 +89,11 @@ def carte(a):
 # ---------------------------------------------------------------- blocs
 def bloc_phrase():
     m = charger("marche.json")
+    if m and m.get("total") and not m.get("par_gouv") and m.get("top"):
+        t = m["top"][0]
+        nom_t = t.get("modele") if isinstance(t, dict) else t[0]
+        n_t = t.get("n") if isinstance(t, dict) else t[1]
+        return (f'<p class="phrase">{L(f"{nb(m["total"])} annonces lues cette nuit. Le modèle le plus proposé : {e(nom_t)} ({nb(n_t)} annonces).", f"{m["total"]} إعلان مقروء هذه الليلة. الطراز الأكثر عرضًا: {e(nom_t)} ({n_t} إعلان).")}</p>')
     if not m or not m.get("par_gouv"):
         return f'<p class="phrase">{L("Les prix du marché arrivent avec les premières annonces lues.", "أسعار السوق تصل مع أول الإعلانات.")}</p>'
     p = m["par_gouv"][0]
@@ -187,7 +192,7 @@ def bloc_neuf():
     # affiché (dépôt public, test des noms concurrents) : lien dans le href seulement, texte « voir la source »
     pages = {s.get("marque"): s.get("url") for s in d.get("sources") or [] if s.get("type_source") == "catalogue"}
     out = ""
-    for mq in sorted(par):
+    for mq in sorted(par, key=str.lower):
         catalogue = par[mq][0].get("type_source") == "catalogue"
 
         def nom(v):
