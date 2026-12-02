@@ -98,6 +98,16 @@
    "metier": "Concessionnaires",
    "url": "https://pros.clicvia.com/metier/concessionnaire/",
    "metier_ar": "الوكلاء"
+  },
+  {
+   "metier": "Stations-service",
+   "metier_ar": "محطات البنزين",
+   "url": "https://pros.clicvia.com/metier/station-service/"
+  },
+  {
+   "metier": "Motos et scooters (vente et réparation)",
+   "metier_ar": "الدراجات النارية (بيع وتصليح)",
+   "url": "https://pros.clicvia.com/metier/motos/"
   }
  ],
  "reparateurs_absents": [
