@@ -94,7 +94,9 @@ check("robots.txt : robots d'IA refusés + sitemap ; sitemap avec toutes les pag
   && ["", "vignette/", "visite-technique/", "carburant/", "achat-vente/", "entretien/", "a-propos/"].every(p => lire("sitemap.xml").includes(`<loc>${BASE}${p}</loc>`)));
 check("LICENSE « tous droits réservés », .gitattributes eol=lf", /Tous droits réservés/.test(lire("LICENSE")) && /eol=lf/.test(lire(".gitattributes")));
 {
-  const publics = PAGES.map(lire).join("\n") + ["assets/page.js", "assets/regles.js", "README.md", "CLAUDE.md"].filter(f => existsSync(join(root, f))).map(lire).join("\n");
+  // 02/12/2026 (annonces, VO.2) : le LIEN d'une annonce et l'adresse de sa photo pointent vers le site d'origine (« voir l'annonce ») ;
+  // seul le TEXTE visible ne doit jamais nommer un autre site -> valeurs href / src en https retirées avant de chercher
+  const publics = PAGES.map(lire).map(t => t.replace(/\b(href|src)="https?:[^"]*"/g, "").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/g, "")).join("\n") + ["assets/page.js", "assets/regles.js", "README.md", "CLAUDE.md"].filter(f => existsSync(join(root, f))).map(lire).join("\n");
   const noms = ["sayarti", "sayyara", "automobile.tn", "vehicle.tn", "khadamet", "tayara", "سيارتي تونس"].filter(n => publics.toLowerCase().includes(n.toLowerCase()));
   check(`aucun nom de site concurrent ni le nom arabe déjà pris (« سيارتي تونس ») ${noms.join(", ")}`, !noms.length);
 }
@@ -660,6 +662,10 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["vie privée", true, /Vos voitures, vos dates et vos dépenses sont gardées dans votre téléphone/],
     ["mises à jour automatiques", existsSync(join(root, "tools/surveillance.py")), /Un robot surveille chaque jour les annonces officielles/],
     ["site indépendant", true, /Ce site est indépendant/],
+    ["annonces de véhicules (VO.2, 02/12/2026)", existsSync(join(root, "annonces/index.html")), /Annonces de véhicules : voitures, motos[\s\S]*robots\.txt respecté/],
+    ["IA du prix en 5 niveaux (VO.3)", existsSync(join(root, "assets/annonces.js")), /Avis de prix \(IA du prix\) : chaque annonce est comparée à au moins 5 annonces[\s\S]*9 999 km/],
+    ["prix du marché (VO.6)", existsSync(join(root, "marche/index.html")), /Prix du marché : les modèles les plus présents/],
+    ["location, neuf, pièces (VO.5, VO.8, VO.10)", existsSync(join(root, "location/index.html")), /Location, prix du neuf, pièces et garages/],
     ["éditeur Clicvia (données pour Google, 22/11/2026)", /clicvia\.com\/#organisation/.test(acc), /Publié par Clicvia/]];
   const manque = FONCTIONS.filter(([, sur, re]) => sur && !re.test(ap)).map(([n]) => n);
   check(`page « Comment fonctionne le site ? » à jour : titre et chaque fonction du site expliquée (${FONCTIONS.length} fonctions)` + (manque.length ? " — manque : " + manque.join(", ") : ""),

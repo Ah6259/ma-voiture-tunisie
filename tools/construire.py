@@ -30,13 +30,14 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261130c"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261202a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
+import blocs_vo as BV  # noqa: E402  (annonces, marché, neuf, pièces : HTML lisible par Google, 02/12/2026)
 MEMOIRE = "donnees/lastmod.json"
 CSP = ("default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com; "
+       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://www.affare.tn; "
        "connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; "
        "form-action 'self' https://formspree.io")
 
@@ -120,7 +121,7 @@ def page(chemin_page, meta, corps):
 <meta property="og:url" content="{BASE}{chemin_page.rsplit('index.html', 1)[0]}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{r}assets/style.css?v={VERSION}">
+<link rel="stylesheet" href="{r}assets/style.css?v={VERSION}">{"".join(chr(10) + f'<link rel="stylesheet" href="{r}assets/{c.strip()}?v={VERSION}">' for c in meta.get("css", "").split(",") if c.strip())}
 {faq}{chr(10).join(f'<script src="{r}assets/{s}?v={VERSION}"></script>' for s in tete)}
 </head>
 <body{attr_corps}>
@@ -242,6 +243,9 @@ def versions(source, chemin, miroir, textes):
     ar = re.sub(r'\balt="[^"]*"([^>]*?\sdata-alt-ar="([^"]*)")', r'alt="\2"\1', ar)
     ar = re.sub(r'(<option\b[^>]*\sdata-ar="([^"]*)"[^>]*>)[^<]*(</option>)', r'\1\2\3', ar)
     ar = re.sub(r'(<(?:input|textarea)\b[^>]*\sdata-ph-ar="([^"]*)")', r'\1 placeholder="\2"', ar)
+    # 02/12/2026 (pages des annonces) : aria-label et placeholder arabes tirés de data-aria-ar / data-placeholder-ar
+    ar = re.sub(r'\baria-label="[^"]*"([^>]*?\sdata-aria-ar="([^"]*)")', r'aria-label="\2"\1', ar)
+    ar = re.sub(r'\bplaceholder="[^"]*"([^>]*?\sdata-placeholder-ar="([^"]*)")', r'placeholder="\2"\1', ar)
     for a, b in ATTRIBUTS_AR.items():
         ar = ar.replace(a, b)
     ar = ar.replace(m.group(0), f'<html lang="ar" dir="rtl" translate="no" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}">', 1)
@@ -272,6 +276,7 @@ def sources_bilingues():
     for nom in sorted(os.listdir(dossier)):
         if nom.endswith(".html"):
             meta, corps = lire_gabarit(os.path.join(dossier, nom))
+            corps = BV.remplir(corps)                           # blocs de données (VO, 02/12/2026 : tools/blocs_vo.py)
             chemin = nom[:-5].replace("__", "/") + "/"          # « pass__conditions.html » → pass/conditions/
             pages[chemin] = page(chemin + "index.html", meta, corps)
     return pages

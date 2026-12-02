@@ -1,0 +1,74 @@
+titre: Annonces voitures, motos, camions en Tunisie : le vrai prix
+description: Toutes les annonces de véhicules de Tunisie au même endroit, avec l'avis de l'IA sur le prix : bonne affaire ou trop cher. Voitures, motos, utilitaires, camions.
+og_titre: Combien vaut vraiment ce véhicule ?
+og_description: Les annonces de véhicules de toute la Tunisie, avec l'avis de l'IA sur chaque prix. Gratuit, en français et en arabe.
+css: annonces.css
+scripts: annonces.js
+---
+<main class="vo" data-mode="vente">
+  <section class="zone">
+    <p class="fil"><a href="../"><span data-l="fr">Accueil</span><span data-l="ar">الرئيسية</span></a> › <span data-l="fr">Annonces</span><span data-l="ar">إعلانات</span></p>
+    <h1><span data-l="fr">Combien vaut vraiment ce véhicule ?</span><span data-l="ar">كم تساوي هذه العربة حقاً؟</span></h1>
+    <!--BLOC:phrase-->
+    <form class="cherche" id="estimer" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-label="Marque, modèle, année" data-aria-ar="الماركة، الطراز، السنة" placeholder="Ex. Clio 2020" data-placeholder-ar="مثال: Clio 2020">
+      <button type="submit"><span data-l="fr">Chercher</span><span data-l="ar">ابحث</span></button>
+    </form>
+    <div class="categories" id="cats" role="group" aria-label="Catégorie" data-aria-ar="الصنف"></div>
+    <div class="etat" id="etat" role="group" aria-label="Neuf ou occasion" data-aria-ar="جديد أو مستعمل">
+      <button type="button" data-etat="neuf" aria-pressed="false"><span data-l="fr">Neuf</span><span data-l="ar">جديد</span></button><button type="button" data-etat="occasion" aria-pressed="false"><span data-l="fr">Occasion</span><span data-l="ar">مستعمل</span></button><button type="button" data-etat="" aria-pressed="true"><span data-l="fr">Les deux</span><span data-l="ar">الاثنان</span></button>
+    </div>
+    <label class="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Près de chez moi</span><span data-l="ar">قريب مني</span>
+      <select id="moi" aria-label="Mon gouvernorat" data-aria-ar="ولايتي"><option value="" data-ar="كل تونس">Toute la Tunisie</option></select></label>
+    <!--BLOC:chiffres-->
+  </section>
+
+  <section class="liste-repli">
+    <details class="repli" open><summary><span data-l="fr">Les modèles qui ont le plus d’annonces</span><span data-l="ar">الطرازات الأكثر إعلانات</span><span class="n"><span data-l="fr">ce mois</span><span data-l="ar">هذا الشهر</span></span></summary><!--BLOC:top--></details>
+    <details class="repli"><summary><span data-l="fr">Plus fortes hausses de prix</span><span data-l="ar">أكبر ارتفاعات الأسعار</span><span class="n"><span data-l="fr">à âge égal</span><span data-l="ar">بنفس السنة</span></span></summary><div class="zone-in"><!--BLOC:hausses--></div></details>
+    <details class="repli"><summary><span data-l="fr">Prix par gouvernorat</span><span data-l="ar">الأسعار حسب الولاية</span><span class="n"><span data-l="fr">mêmes voitures</span><span data-l="ar">نفس السيارات</span></span></summary><div class="zone-in"><!--BLOC:par-gouv--><p class="note"><a href="../marche/"><span data-l="fr">Tout l’observatoire du marché</span><span data-l="ar">كل مرصد السوق</span></a></p></div></details>
+  </section>
+
+  <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Bonnes affaires du jour</span><span data-l="ar">صفقات اليوم الجيدة</span></h2>
+    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span></button></div>
+  <p class="resume" id="resume" aria-live="polite"></p>
+  <div class="liste" id="liste"><!--BLOC:bonnes--></div>
+  <div class="plus"><button type="button" id="voir-tout" class="btn-principal"><span data-l="fr">Voir toutes les annonces</span><span data-l="ar">عرض كل الإعلانات</span></button></div>
+
+  <section class="zone explications">
+    <details class="repli"><summary><span data-l="fr">Comment l’IA juge un prix ?</span><span data-l="ar">كيف يحكم الذكاء الاصطناعي على السعر؟</span></summary>
+      <div class="zone-in">
+        <p><span data-l="fr">Pour chaque annonce, l’IA cherche les annonces <strong>semblables</strong> : même marque et même modèle, même état (neuf ou occasion), même énergie, même boîte et même climatisation quand les deux annonces le disent, un kilométrage qui ne diffère pas de plus de 9 999 km, et la même année ou un an d’écart. Le prix habituel est le prix du milieu de ces annonces. Il faut au moins 5 annonces semblables, sinon l’IA ne donne pas d’avis.</span><span data-l="ar">لكل إعلان، يبحث الذكاء الاصطناعي عن الإعلانات <strong>المشابهة</strong>: نفس الماركة ونفس الطراز، نفس الحالة (جديدة أو مستعملة)، نفس الطاقة ونفس علبة السرعة ونفس المكيف إذا ذكرهما الإعلانان، فارق في الكيلومترات لا يتجاوز 9999 كم، ونفس السنة أو فارق سنة واحدة. السعر المعتاد هو السعر الأوسط لهذه الإعلانات. يجب وجود 5 إعلانات مشابهة على الأقل، وإلا فلا رأي.</span></p>
+        <!--BLOC:ia-->
+        <p class="note"><span data-l="fr">Les annonces viennent des sites d’annonces de Tunisie (le bouton ouvre l’annonce chez eux). Nous ne gardons ni le texte, ni le téléphone, ni le nom du vendeur. Annonces de moins de 60 jours.</span><span data-l="ar">تأتي الإعلانات من مواقع الإعلانات في تونس (الزر يفتح الإعلان عندهم). لا نحتفظ لا بالنص ولا بالهاتف ولا باسم البائع. إعلانات عمرها أقل من 60 يوماً.</span></p>
+      </div></details>
+  </section>
+</main>
+
+<div class="panneau" id="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-filtres" hidden>
+  <header><button type="button" data-ferme><span data-l="fr">Fermer</span><span data-l="ar">إغلاق</span></button><h2 id="titre-filtres"><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span></h2><button type="button" id="effacer"><span data-l="fr">Tout effacer</span><span data-l="ar">مسح الكل</span></button></header>
+  <div class="corps">
+    <details class="repli" open><summary><span data-l="fr">Le véhicule</span><span data-l="ar">العربة</span></summary><div class="grille">
+      <label><span data-l="fr">Marque</span><span data-l="ar">الماركة</span><select id="f-marque"></select></label>
+      <label><span data-l="fr">Modèle</span><span data-l="ar">الطراز</span><select id="f-modele"></select></label>
+      <label><span data-l="fr">Énergie</span><span data-l="ar">الطاقة</span><select id="f-energie"><option value="" data-ar="الكل">Toutes</option><option value="essence" data-ar="بنزين">Essence</option><option value="diesel" data-ar="ديزل">Diesel</option><option value="hybride" data-ar="هجينة">Hybride</option><option value="electrique" data-ar="كهربائية">Électrique</option><option value="essence+gpl" data-ar="بنزين + غاز">Essence + GPL</option></select></label>
+      <label><span data-l="fr">Boîte</span><span data-l="ar">علبة السرعة</span><select id="f-boite"><option value="" data-ar="الكل">Toutes</option><option value="manuelle" data-ar="يدوية">Manuelle</option><option value="automatique" data-ar="أوتوماتيك">Automatique</option></select></label>
+    </div></details>
+    <details class="repli" open><summary><span data-l="fr">Prix et avis de l’IA</span><span data-l="ar">السعر ورأي الذكاء الاصطناعي</span></summary><div class="grille">
+      <label><span data-l="fr">Prix minimum (DT)</span><span data-l="ar">أدنى سعر (د)</span><input id="f-pmin" type="number" inputmode="numeric" min="0" step="500"></label>
+      <label><span data-l="fr">Prix maximum (DT)</span><span data-l="ar">أعلى سعر (د)</span><input id="f-pmax" type="number" inputmode="numeric" min="0" step="500"></label>
+      <label class="large"><span data-l="fr">Avis de l’IA</span><span data-l="ar">رأي الذكاء الاصطناعي</span><select id="f-avis"><option value="" data-ar="الكل">Tous</option><option value="1" data-ar="صفقة ممتازة">Excellente affaire</option><option value="2" data-ar="صفقة جيدة أو أفضل">Bonne affaire ou mieux</option><option value="3" data-ar="سعر معقول أو أفضل">Prix correct ou mieux</option></select></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="fr">Âge et kilométrage</span><span data-l="ar">العمر والكيلومترات</span></summary><div class="grille">
+      <label><span data-l="fr">Année minimum</span><span data-l="ar">أدنى سنة</span><input id="f-amin" type="number" inputmode="numeric" min="1980" max="2027"></label>
+      <label><span data-l="fr">Kilométrage maximum</span><span data-l="ar">أقصى كيلومترات</span><input id="f-kmax" type="number" inputmode="numeric" min="0" step="10000"></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="fr">Lieu et tri</span><span data-l="ar">المكان والترتيب</span></summary><div class="grille">
+      <label><span data-l="fr">Gouvernorat</span><span data-l="ar">الولاية</span><select id="f-gouv"></select></label>
+      <label><span data-l="fr">Trier par</span><span data-l="ar">ترتيب حسب</span><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option></select></label>
+      <label class="case"><input id="f-photo" type="checkbox"><span data-l="fr">Avec photo</span><span data-l="ar">مع صورة</span></label>
+    </div></details>
+  </div>
+  <div class="pied"><button type="button" data-ferme id="voir-n"><span data-l="fr">Voir les annonces</span><span data-l="ar">عرض الإعلانات</span></button></div>
+</div>

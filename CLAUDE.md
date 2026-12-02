@@ -226,3 +226,23 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   Améliorer l'étape = le module (projets-ahmed), puis `synchroniser.py`, reconstruire, tests, envoyer (robot `pass-commun.yml`).
 - Gabarit `tools/gabarits/pass.html` : chaque `<div class="paie" data-paie="…">` est REFAIT d'après le module par `construire.py`
   (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » du gabarit sont gardés. VERSION 20261130c.
+
+## 02/12/2026 — GRAND SITE DES VÉHICULES (VO.2 à VO.10, branche `vo-grand-site`, PAS encore publié : décision d'Ahmed attendue)
+- **Robot `annonces.yml`** (chaque nuit 1h47) : `robot/collecter.py` lit les pages de LISTE des sites d'annonces autorisés (`robot/sources.py` ;
+  identifiant `ClicviaVoitureBot/1.0`, 2 s entre deux pages, robots.txt lu avec NOTRE identifiant, arrêt au moindre 401/403/429/503/protection),
+  garde seulement des faits (marque, modèle, année, km, énergie, boîte, CV, clim, gouvernorat, prix, date, lien, photo = adresse chez la source ;
+  jamais texte, téléphone ni nom). Lecture des faits : `robot/vehicules.py` (10 catégories de véhicules). Source en panne : anciennes annonces gardées
+  (≤ 60 jours), rouge après 2 jours (§ 51). Fichiers : `donnees/annonces.json` (compact cols + a, chargé au 1er geste, § 60), `annonces-accueil.json`
+  (30 bonnes affaires écrites dans la page), `annonces-location.json`, `marche.json`, `historique-modeles.json` (jamais effacé), `ia-mesure.json`,
+  `sources-etat.json`. `python robot/collecter.py --hors-ligne` refait IA + observatoire sans réseau.
+- **IA du prix** (`robot/prix_ia.py`, règles d'Ahmed) : semblables = même catégorie, marque, modèle, état ; écart de km 0 à 9 999 (les deux connus) ;
+  un an d'écart au plus ; énergie / boîte / clim égales quand les deux sont dites (avec clim jamais comparée à sans) ; ≥ 5 semblables sinon aucun avis ;
+  médiane sans les prix aberrants ; 5 niveaux (≤ -15 %, ≤ -5 %, < +5 %, < +15 %, au-delà). Mesure interne (erreur médiane) dans ia-mesure.json.
+- **Observatoire** (`robot/observatoire.py`) : relevé hebdomadaire modèle × année, indice à échantillon constant, variations 1/3/6/12 mois, pente %/mois,
+  prix par gouvernorat (même modèle + année, ≥ 3 annonces). Historique depuis le 02/12/2026.
+- **Pages** (gabarits bilingues, maquette C « marché d'abord ») : `annonces/`, `marche/`, `location/`, `neuf/`, `pieces-reparateurs/` ; blocs
+  `<!--BLOC:nom-->` remplis par `tools/blocs_vo.py` à la construction (HTML en clair pour Google) ; `assets/annonces.css|js`. CSP img-src élargie aux
+  photos des sources. Prix du neuf : `robot/neuf.py` (lancé à la main, sites officiels AUTORISÉS seulement : étude `../prix du neuf - etude 2026-12-02.md`)
+  -> `donnees/neuf.json` ; pièces et réparateurs : `donnees/pieces.json` (liens simples, FR + AR, réparateurs = pros.clicvia.com).
+- Tests : `python tools/test_annonces.py` (hors ligne) + lignes FONCTIONS (a-propos FR + AR) ; le test des noms concurrents de test_site.mjs ignore les
+  `href`/`src` et la CSP (liens et photos vers l'annonce d'origine), jamais le texte visible.

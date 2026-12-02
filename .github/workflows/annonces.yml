@@ -1,0 +1,69 @@
+# Annonces de véhicules (VO, 02/12/2026) : chaque nuit, lecture des sites d'annonces (robot/collecter.py, 2 s entre deux pages,
+# robots.txt respecté, arrêt au moindre blocage), IA du prix, observatoire du marché, puis pages refaites et publiées.
+# Dépôt PUBLIC : minutes GitHub gratuites. Les annonces lues sont enregistrées AVANT les tests des pages (un test rouge n'efface
+# jamais un relevé : il bloque seulement la publication des pages). Rouge seulement si une source est en panne depuis plus de
+# 2 jours (règle § 51) ou si les tests échouent.
+name: Annonces de vehicules
+on:
+  schedule:
+    - cron: "47 0 * * *"      # chaque nuit, 1h47 à Tunis
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+env:
+  TZ: Africa/Tunis
+  PYTHONIOENCODING: utf-8
+  PYTHONUTF8: "1"
+concurrency:
+  group: robot
+  cancel-in-progress: false
+jobs:
+  annonces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Lire les annonces et estimer les prix
+        id: collecte
+        run: python robot/collecter.py
+      - name: Enregistrer les annonces lues
+        run: |
+          git config user.name "robot-ma-voiture"
+          git config user.email "robot-ma-voiture@users.noreply.github.com"
+          git add donnees/annonces.json donnees/annonces-accueil.json donnees/annonces-location.json donnees/marche.json \
+                  donnees/historique-modeles.json donnees/ia-mesure.json donnees/sources-etat.json
+          git diff --cached --quiet || git commit -q -m "Annonces du $(date +%d/%m/%Y)"
+          git pull -q --rebase --autostash -X theirs
+          git push -q
+      - run: npm install --no-save --no-package-lock jsdom
+      - name: Refaire les pages et tester
+        id: pages
+        run: |
+          python tools/test_annonces.py
+          python tools/construire.py
+          node tools/test_site.mjs
+          echo "ok=oui" >> "$GITHUB_OUTPUT"
+      - name: Publier les pages
+        if: steps.pages.outputs.ok == 'oui'
+        run: |
+          git add -A annonces marche neuf location pieces-reparateurs ar sitemap.xml donnees/lastmod.json
+          git diff --cached --quiet || git commit -q -m "Pages des annonces du $(date +%d/%m/%Y)"
+          git pull -q --rebase --autostash -X theirs
+          git push -q
+      - name: Source en panne depuis plus de 2 jours
+        if: steps.collecte.outputs.panne_longue == 'oui'
+        run: |
+          cat donnees/sources-etat.json
+          exit 1
+      - name: Alerte
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh label create alerte-robot --color B60205 --force >/dev/null 2>&1 || true
+          gh issue create --label alerte-robot --title "Robot des annonces de vehicules en echec" \
+            --body "Journal : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

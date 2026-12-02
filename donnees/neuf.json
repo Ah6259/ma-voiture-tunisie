@@ -1,0 +1,407 @@
+{
+ "maj": "2026-12-02",
+ "versions": [
+  {
+   "marque": "Kia",
+   "modele": "Stonic",
+   "version": "à partir de (version d'entrée)",
+   "energie": "essence",
+   "boite": null,
+   "cv": null,
+   "prix": 79980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "Sportage restylé",
+   "version": "à partir de (version d'entrée)",
+   "energie": "essence",
+   "boite": null,
+   "cv": null,
+   "prix": 149980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "Sportage Hybride rechargeable",
+   "version": "à partir de (version d'entrée)",
+   "energie": "hybride rechargeable",
+   "boite": null,
+   "cv": null,
+   "prix": 149980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "EV3",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 104980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "EV9",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 299980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "Picanto",
+   "version": "à partir de (version d'entrée)",
+   "energie": "essence",
+   "boite": null,
+   "cv": null,
+   "prix": 53480,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "Sonet",
+   "version": "à partir de (version d'entrée)",
+   "energie": "essence",
+   "boite": null,
+   "cv": null,
+   "prix": 89480,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "Seltos",
+   "version": "à partir de (version d'entrée)",
+   "energie": "essence",
+   "boite": null,
+   "cv": null,
+   "prix": 120980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "Niro Hybride",
+   "version": "à partir de (version d'entrée)",
+   "energie": "hybride",
+   "boite": null,
+   "cv": null,
+   "prix": 129980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Kia",
+   "modele": "Sorento",
+   "version": "à partir de (version d'entrée)",
+   "energie": "hybride",
+   "boite": null,
+   "cv": null,
+   "prix": 249980,
+   "source": "https://www.kia.tn/acheter-une-kia",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Grand i10 populaire",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 33495,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02",
+   "populaire": true
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Grand i10 Sedan",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 56950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "New Grand i10",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 51950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "i20 Nouvelle Génération",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 66950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "i30 Fastback",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 94950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Bayon",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 79950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Kona",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 137000,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Kona Electric",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 123900,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Nouveau Creta",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 114950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Nouveau SUV Hyundai Venue",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 90000,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Nouveau Tucson",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 170000,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Tucson Hybrid",
+   "version": "à partir de (version d'entrée)",
+   "energie": "hybride",
+   "boite": null,
+   "cv": null,
+   "prix": 159950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "Staria",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 159600,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "IONIQ 5",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 168950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "IONIQ 5 N",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 249950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Hyundai",
+   "modele": "IONIQ 6",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 199950,
+   "source": "https://hyundai.com.tn/gamme/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "BYD",
+   "modele": "Dolphin Surf",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 51900,
+   "source": "https://byd.tn/gamme-voiture-byd",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "BYD",
+   "modele": "Tang",
+   "version": "à partir de (version d'entrée)",
+   "energie": "électrique",
+   "boite": null,
+   "cv": null,
+   "prix": 189900,
+   "source": "https://byd.tn/gamme-voiture-byd",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "BYD",
+   "modele": "Song Plus DM-i",
+   "version": "à partir de (version d'entrée)",
+   "energie": "hybride",
+   "boite": null,
+   "cv": null,
+   "prix": 115990,
+   "source": "https://byd.tn/gamme-voiture-byd",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Haval",
+   "modele": "H6 HEV",
+   "version": "à partir de (version d'entrée)",
+   "energie": "hybride",
+   "boite": null,
+   "cv": null,
+   "prix": 129900,
+   "source": "https://haval.tn/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "Haval",
+   "modele": "Jolion",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 95900,
+   "source": "https://haval.tn/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "DFSK",
+   "modele": "E5",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 76900,
+   "source": "https://dfsk.tn/particuliers/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "DFSK",
+   "modele": "Glory 500",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 69900,
+   "source": "https://dfsk.tn/particuliers/",
+   "lu_le": "2026-12-02"
+  },
+  {
+   "marque": "DFSK",
+   "modele": "Glory 580",
+   "version": "à partir de (version d'entrée)",
+   "energie": null,
+   "boite": null,
+   "cv": null,
+   "prix": 99900,
+   "source": "https://dfsk.tn/particuliers/",
+   "lu_le": "2026-12-02"
+  }
+ ],
+ "sources": [
+  {
+   "marque": "Kia",
+   "url": "https://www.kia.tn/acheter-une-kia",
+   "forme": "html"
+  },
+  {
+   "marque": "Hyundai",
+   "url": "https://hyundai.com.tn/gamme/",
+   "forme": "html"
+  },
+  {
+   "marque": "BYD",
+   "url": "https://byd.tn/gamme-voiture-byd",
+   "forme": "html"
+  },
+  {
+   "marque": "Haval",
+   "url": "https://haval.tn/",
+   "forme": "html"
+  },
+  {
+   "marque": "DFSK",
+   "url": "https://dfsk.tn/particuliers/",
+   "forme": "html"
+  }
+ ]
+}
