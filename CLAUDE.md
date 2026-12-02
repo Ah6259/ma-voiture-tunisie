@@ -227,7 +227,7 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - Gabarit `tools/gabarits/pass.html` : chaque `<div class="paie" data-paie="…">` est REFAIT d'après le module par `construire.py`
   (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » du gabarit sont gardés. VERSION 20261130c.
 
-## 02/12/2026 — GRAND SITE DES VÉHICULES (VO.2 à VO.10, branche `vo-grand-site`, PAS encore publié : décision d'Ahmed attendue)
+## 02-03/12/2026 — GRAND SITE DES VÉHICULES (VO.2 à VO.10, PUBLIÉ le 03/12/2026, contrôle complet ANOMALIES 0)
 - **Robot `annonces.yml`** (chaque nuit 1h47) : `robot/collecter.py` lit les pages de LISTE des sites d'annonces autorisés (`robot/sources.py` ;
   identifiant `ClicviaVoitureBot/1.0`, 2 s entre deux pages, robots.txt lu avec NOTRE identifiant, arrêt au moindre 401/403/429/503/protection),
   garde seulement des faits (marque, modèle, année, km, énergie, boîte, CV, clim, gouvernorat, prix, date, lien, photo = adresse chez la source ;
@@ -246,3 +246,7 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   -> `donnees/neuf.json` ; pièces et réparateurs : `donnees/pieces.json` (liens simples, FR + AR, réparateurs = pros.clicvia.com).
 - Tests : `python tools/test_annonces.py` (hors ligne) + lignes FONCTIONS (a-propos FR + AR) ; le test des noms concurrents de test_site.mjs ignore les
   `href`/`src` et la CSP (liens et photos vers l'annonce d'origine), jamais le texte visible.
+- 03/12/2026 (décisions d'Ahmed) : IA = 3 semblables, km 0 à 29 999, deux ans d'écart (prix par gouvernorat au même écart) ; prix du neuf = site officiel
+  s'il le permet, sinon catalogue spécialisé avec accord (`type_source` officiel / catalogue, nom du catalogue JAMAIS dans le texte visible) ; Google Trends
+  ne donne aucun modèle de voiture en Tunisie -> recherches de modèles comptées sur NOTRE site (GoatCounter `recherche/<marque-modèle>`, assets/annonces.js) ;
+  moins de 6 bonnes affaires -> la page montre « Dernières annonces » (`genre` de annonces-accueil.json).
