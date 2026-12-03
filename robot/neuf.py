@@ -13,6 +13,39 @@ officielle : jamais les deux pour la meme marque. Chaque version porte
 version, prix, energie, boite, CV si ecrits, adresse de la page) : jamais de
 texte descriptif, de photo ni d'avis. Au plus MAX_PAGES_CATALOGUE pages.
 
+03/12/2026 : chaque version du catalogue porte aussi "fiche" = les FAITS de
+la fiche technique de SA page de version (une page lue en plus par version
+d'un tableau de modele). Seulement ce qui est ECRIT dans la fiche, jamais
+devine ; une cle absente = pas ecrite (aucune cle vide gardee, poids de la
+page). Les officiels n'ont pas de fiche (leurs pages de gamme n'en ont pas).
+Cles de "fiche" (nombres entiers sauf mention) :
+  ch          puissance (ch DIN)          nm        couple (Nm)
+  cm3         cylindree (cm3)             cv        puissance fiscale (CV)
+  boite       "manuelle" / "automatique"  rapports  nombre de rapports
+  energie     telle qu'ecrite, en minuscules (essence, diesel, electrique...)
+  transmission "traction" / "propulsion" / "integrale" / "4x4" (accents gardes)
+  conso       consommation mixte, L/100 km (decimal)
+  kwh100      consommation electrique, kWh/100 km (decimal)
+  autonomie   autonomie electrique (km)   batt      batterie (kWh, decimal)
+  co2         emissions de CO2 (g/km)     reservoir reservoir (L)
+  places, portes                          carrosserie telle qu'ecrite (SUV, Berline...)
+  long, larg, haut  dimensions (mm)       coffre    volume du coffre (L)
+  vmax        vitesse maxi (km/h)         acc       0-100 km/h (s, decimal)
+  gar_ans, gar_km   garantie du vehicule  gar_bat_ans, gar_bat_km  garantie batterie
+  ecran_po    taille de l'ecran central (pouces, decimal)
+  jantes_po   taille des jantes (pouces)
+  eq          liste de codes courts d'equipements LISTES dans la fiche :
+              abs esp isofix clim clim_auto ecran gps carplay android_auto
+              bluetooth camera camera360 radar_ar radar_av regulateur
+              regulateur_adaptatif limiteur maintien_voie angle_mort
+              freinage_auto phares_led jantes_alu cuir toit_pano toit_ouvrant
+              sieges_chauffants sans_cle start_stop frein_elec compteur_num
+              vitres_elec retro_elec
+Lecture complete (03/12/2026) : 682 pages du catalogue + 5 officielles, 28 min (2 s entre deux pages).
+Le modele ne repete jamais la marque (sans_marque : « Avantier Avantier C » -> « C »).
+Le catalogue ecrit « ai-train=no, use=reference » dans son robots.txt : ces
+fiches ne servent QU'A la page du neuf, jamais a l'IA du prix.
+
 - Python pur (bibliotheque standard).
 - Une fonction d'analyse par source : analyser_<marque>(html, url) -> liste
   de versions. Elles se testent hors ligne sur une page enregistree.
@@ -53,7 +86,7 @@ SOURCES = [
 # catalogue specialise (accord de l'editeur declare par Ahmed le 02/12/2026)
 CATALOGUE = "https://www.automobile.tn"
 CATALOGUE_INDEX = CATALOGUE + "/fr/neuf"
-MAX_PAGES_CATALOGUE = 400
+MAX_PAGES_CATALOGUE = 800  # lecture complete du 03/12/2026 : ~690 pages (marques + modeles + versions)
 
 
 class Bloque(Exception):
@@ -96,11 +129,25 @@ def energie_depuis(*mots):
 A_PARTIR_DE = "à partir de (version d'entrée)"
 
 
+def sans_marque(modele, marque):
+    """« Avantier Avantier C » / « Avantier C » (marque Avantier) -> « C » : la marque n'est jamais repetee au debut du modele
+    (toutes marques, autant de fois qu'elle y est). Un modele qui ne serait QUE le nom de la marque est garde tel quel."""
+    m = (modele or "").strip()
+    if not marque:
+        return m
+    motif = re.compile(r"^" + re.escape(marque.strip()) + r"(?:\s+|$)", re.I)
+    while True:
+        reste = motif.sub("", m, count=1).strip()
+        if reste == m or not reste:
+            return m
+        m = reste
+
+
 def version(marque, modele, prix, url, lu_le, energie=None, populaire=False,
             nom_version=None, boite=None, cv=None, type_source="officiel"):
     v = {
         "marque": marque,
-        "modele": modele,
+        "modele": sans_marque(modele, marque),
         "version": nom_version or A_PARTIR_DE,
         "energie": energie,
         "boite": boite,
@@ -288,18 +335,192 @@ def _energie_ecrite(valeur):
 
 
 def analyser_catalogue_modele(page, url, marque, modele, lu_le=None, populaire=False):
-    """Page d'un modele : tableau des versions (nom + prix). Boite et energie seulement si le NOM les ecrit."""
+    """Page d'un modele : tableau des versions (nom + prix). Boite et energie seulement si le NOM les ecrit.
+    Chaque version garde dans "_page" l'adresse de SA page (fiche technique), retiree par lire_catalogue()."""
     lu_le = lu_le or _aujourdhui()
     out = []
     tableau = re.search(r'<table class="versions">(.*?)</table>', page, re.S)
     if not tableau:
         return out
-    for nom, prix in re.findall(r'<td class="version">\s*<a href="[^"]*">(.*?)</a>.*?<td class="price">(.*?)</td>', tableau.group(1), re.S):
+    for lien, nom, prix in re.findall(r'<td class="version">\s*<a href="([^"]*)">(.*?)</a>.*?<td class="price">(.*?)</td>', tableau.group(1), re.S):
         nom, p = texte(nom), prix_dt(texte(prix))
         if p and nom:
-            out.append(version(marque, modele, p, url, lu_le, energie_catalogue(modele, nom), populaire,
-                               nom_version=nom, boite=boite_depuis_nom(nom), type_source="catalogue"))
+            v = version(marque, modele, p, url, lu_le, energie_catalogue(modele, nom), populaire,
+                        nom_version=nom, boite=boite_depuis_nom(nom), type_source="catalogue")
+            if re.match(r"^/fr/neuf/[^/\s]+/[^/\s]+/[^/\s#?]+$", lien):
+                v["_page"] = CATALOGUE + lien
+            out.append(v)
     return out
+
+
+# ------------------------------------------------- fiche technique (03/12/2026)
+def _nombre(valeur, decimal=False, milliers=False):
+    """Premier nombre ecrit : '1332 CM³' -> 1332 ; '8.9 s' -> 8.9 ; '100.000 km' (milliers=True) -> 100000."""
+    v = valeur or ""
+    if milliers:
+        v = re.sub(r"(?<=\d)[.\s](?=\d{3}\b)", "", v)
+    m = re.search(r"\d+(?:[.,]\d+)?", v)
+    if not m:
+        return None
+    n = float(m.group(0).replace(",", "."))
+    if decimal:
+        return round(n, 2)
+    return int(n) if n == int(n) else None
+
+
+def _dans(n, bas, haut):
+    return n if n is not None and bas <= n <= haut else None
+
+
+def _lignes_fiche(page):
+    """Bloc « Fiche technique » -> [(intitule, valeur)] ; valeur '' = equipement coche sans detail."""
+    debut = page.find('class="technical-details"')
+    if debut < 0:
+        return []
+    bloc = page[debut:]
+    fin = re.search(r'similar-models|<h\d[^>]*>\s*Mod[eè]les similaires|id="comments"', bloc)
+    bloc = bloc[:fin.start()] if fin else bloc[:60000]
+    return [(texte(t), texte(v)) for t, v in re.findall(r"<th>(.*?)</th>\s*<td>(.*?)</td>", bloc, re.S)]
+
+
+EQUIPEMENTS = [  # (code, intitule (regex), valeur (regex) ou None = la ligne suffit)
+    ("abs", r"^abs$", None),
+    ("esp", r"stabilit|^esp$", None),
+    ("esp", r"anti-patinage", r"\besp\b"),
+    ("isofix", r"isofix", None),
+    ("clim_auto", r"^climatisation", r"automatique"),
+    ("clim", r"^climatisation", None),
+    ("ecran", r"^[ée]cran central", None),
+    ("gps", r"navigation|gps", None),
+    ("gps", r"connectivit|[ée]cran central|autoradio", r"navigation|gps"),
+    ("carplay", r"connectivit", r"carplay"),
+    ("android_auto", r"connectivit", r"android auto"),
+    ("bluetooth", r"connectivit", r"bluetooth"),
+    ("camera360", r"cam[ée]ra.*360", None),
+    ("camera360", r"stationnement|cam[ée]ra", r"360"),
+    ("camera", r"cam[ée]ra", None),
+    ("camera", r"stationnement", r"cam[ée]ra"),
+    ("radar_ar", r"stationnement|radar", r"radar de recul|radar arri"),
+    ("radar_av", r"stationnement|radar", r"radar avant"),
+    ("regulateur_adaptatif", r"r[ée]gulateur", r"adaptatif"),
+    ("regulateur_adaptatif", r"r[ée]gulateur.*adaptatif", None),
+    ("regulateur", r"r[ée]gulateur de vitesse", None),
+    ("limiteur", r"limiteur de vitesse", None),
+    ("maintien_voie", r"maintien dans la voie", None),
+    ("angle_mort", r"angle mort", None),
+    ("angle_mort", r"surveillance|d[ée]tecteur", r"angle mort|bsd|bsm"),
+    ("freinage_auto", r"freinage", r"automatique|aeb|anti-collision"),
+    ("freinage_auto", r"freinage (automatique|d'urgence)", None),
+    ("phares_led", r"^phares", r"led"),
+    ("jantes_alu", r"^jantes", r"alumin|alliage"),
+    ("cuir", r"^sellerie", r"(?<!simili)cuir"),
+    ("toit_pano", r"^toit", r"panoramique"),
+    ("toit_ouvrant", r"^toit", r"ouvrant"),
+    ("toit_ouvrant", r"toit ouvrant", None),
+    ("sieges_chauffants", r"^si[èe]ges", r"chauffant"),
+    ("sieges_chauffants", r"si[èe]ges chauffants", None),
+    ("sans_cle", r"sans cl[ée]|mains libres|keyless|cl[ée] intelligente|^bouton start", None),
+    ("sans_cle", r"d[ée]marrage|acc[èe]s|fermeture", r"sans cl[ée]|mains libres|keyless|bouton"),
+    ("start_stop", r"^syst[èe]me start\s*(&|et)\s*stop", None),  # « Bouton Start & Stop » = demarrage sans cle, pas ce systeme
+    ("frein_elec", r"frein de stationnement", r"[ée]l[ée]?ctrique"),
+    ("compteur_num", r"instrumentation digitale|combin[ée] (digital|num[ée]rique)", None),
+    ("vitres_elec", r"vitres [ée]lectriques", None),
+    ("retro_elec", r"r[ée]troviseurs ext[ée]rieurs", r"[ée]lectrique"),
+]
+
+
+def analyser_fiche(page):
+    """Fiche technique d'une page de version -> dict compact de FAITS (cles du docstring du module).
+    Rien n'est devine : intitule inconnu = ignore ; valeur illisible = cle absente."""
+    f, eq = {}, []
+    for titre, valeur in _lignes_fiche(page):
+        t, v = titre.lower().strip(), valeur.strip()
+        vb = v.lower()
+
+        def mettre(cle, n):
+            if n is not None and cle not in f:
+                f[cle] = n
+        if t.startswith("puissance (ch") or t == "puissance":
+            mettre("ch", _dans(_nombre(v), 20, 2000))
+        elif t == "puissance fiscale":
+            mettre("cv", _dans(_nombre(v), 1, 60))
+        elif t == "couple":
+            mettre("nm", _dans(_nombre(v), 30, 3000))
+        elif t.startswith("cylindr"):
+            mettre("cm3", _dans(_nombre(v, milliers=True), 500, 8500))
+        elif t == "boîte" or t == "boite":
+            mettre("boite", vb if vb in ("manuelle", "automatique") else None)
+        elif t == "nombre de rapports":
+            mettre("rapports", _dans(_nombre(v), 1, 12))
+        elif t == "energie" or t == "énergie":
+            mettre("energie", _energie_ecrite(v))
+        elif t == "transmission":
+            mettre("transmission", {"traction": "traction", "propulsion": "propulsion", "intégrale": "intégrale",
+                                    "integrale": "intégrale", "4x4": "4x4", "4wd": "4x4", "awd": "intégrale"}.get(vb))
+        elif t == "consommation mixte":
+            mettre("conso", _dans(_nombre(v, decimal=True), 0.5, 30) if "kwh" not in vb else None)
+            if "kwh" in vb:
+                mettre("kwh100", _dans(_nombre(v, decimal=True), 5, 60))
+        elif t.startswith("consommation électrique") or t.startswith("consommation electrique"):
+            mettre("kwh100", _dans(_nombre(v, decimal=True), 5, 60))
+        elif t.startswith("autonomie"):
+            mettre("autonomie", _dans(_nombre(v), 10, 1500))
+        elif t == "batterie":
+            mettre("batt", _dans(_nombre(v, decimal=True), 1, 250) if "kwh" in vb else None)
+        elif "co2" in t or "co₂" in t:
+            n = _nombre(v, decimal=True)
+            mettre("co2", _dans(int(round(n)), 0, 600) if n is not None else None)
+        elif "réservoir" in t or "reservoir" in t:
+            mettre("reservoir", _dans(_nombre(v), 10, 200))
+        elif t == "nombre de places":
+            mettre("places", _dans(_nombre(v), 1, 60))
+        elif t == "nombre de portes":
+            mettre("portes", _dans(_nombre(v), 1, 6))
+        elif t == "carrosserie":
+            mettre("carrosserie", v if 0 < len(v) <= 30 else None)
+        elif t == "longueur":
+            mettre("long", _dans(_nombre(v, milliers=True), 2000, 13000))
+        elif t == "largeur":
+            mettre("larg", _dans(_nombre(v, milliers=True), 1200, 2800))
+        elif t == "hauteur":
+            mettre("haut", _dans(_nombre(v, milliers=True), 1000, 4000))
+        elif t.startswith("volume du coffre"):
+            mettre("coffre", _dans(_nombre(v, milliers=True), 10, 5000))
+        elif t.startswith("vitesse maxi"):
+            mettre("vmax", _dans(_nombre(v), 40, 450))
+        elif t.startswith("0-100"):
+            mettre("acc", _dans(_nombre(v, decimal=True), 1.5, 40))
+        elif t == "garantie":
+            vehicule = re.search(r"(\d+)\s*ans?\s*(?:ou\s*([\d.\s]+)\s*km)?", re.split(r"\|", vb)[0])
+            if vehicule and "batterie" not in re.split(r"\|", vb)[0]:
+                mettre("gar_ans", _dans(int(vehicule.group(1)), 1, 15))
+                mettre("gar_km", _dans(_nombre(vehicule.group(2), milliers=True), 10000, 2000000) if vehicule.group(2) else None)
+            bat = re.search(r"batterie[^|]*?(\d+)\s*ans?\s*(?:ou\s*([\d.\s]+)\s*km)?", vb)
+            if bat:
+                mettre("gar_bat_ans", _dans(int(bat.group(1)), 1, 20))
+                mettre("gar_bat_km", _dans(_nombre(bat.group(2), milliers=True), 10000, 3000000) if bat.group(2) else None)
+        elif t.startswith("écran central") or t.startswith("ecran central"):
+            m = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:pouces|\"|'')", v)
+            mettre("ecran_po", _dans(float(m.group(1).replace(",", ".")), 3, 40) if m else None)
+        if t == "jantes":
+            m = re.search(r"(\d{2})\s*(?:''|\"|pouces)", v)
+            mettre("jantes_po", _dans(int(m.group(1)), 12, 24) if m else None)
+        for code, re_titre, re_valeur in EQUIPEMENTS:
+            if code in eq or not re.search(re_titre, t):
+                continue
+            if re_valeur is None or re.search(re_valeur, vb):
+                if code == "clim" and "clim_auto" in eq:
+                    continue
+                if code == "camera" and "camera360" in eq:
+                    continue
+                eq.append(code)
+    eq = [c for c in [e[0] for e in EQUIPEMENTS] if c in eq]
+    eq = list(dict.fromkeys(eq))
+    if "regulateur_adaptatif" in eq and "regulateur" in eq:
+        eq.remove("regulateur")
+    if eq:
+        f["eq"] = eq
+    return f
 
 
 def _case(page, titre):
@@ -332,8 +553,12 @@ def analyser_catalogue_version(page, url, marque, modele, lu_le=None, populaire=
     boite = (_case(page, "Boîte") or "").lower()
     boite = boite if boite in ("manuelle", "automatique") else boite_depuis_nom(nom_version)
     energie = _energie_ecrite(_case(page, "Energie") or car.get("fuelType"))
-    return [version(marque, modele, p, url, lu_le, energie, populaire, nom_version=nom_version or None,
-                    boite=boite, cv=cv, type_source="catalogue")]
+    v = version(marque, modele, p, url, lu_le, energie, populaire, nom_version=nom_version or None,
+                boite=boite, cv=cv, type_source="catalogue")
+    fiche = analyser_fiche(page)
+    if fiche:
+        v["fiche"] = fiche
+    return [v]
 
 
 def robots_catalogue():
@@ -348,6 +573,34 @@ def robots_catalogue():
             raise Bloque(f"robots.txt du catalogue : HTTP {e.code}")
         rp.parse([])  # pas de robots.txt = tout permis
     return lambda url: rp.can_fetch(UA, url)
+
+
+def completer_par_sa_page(v, page_de, journal=print):
+    """Version lue dans le tableau d'un modele : lit SA page pour la fiche technique.
+    Meme prix sur les deux pages -> fiche + energie/boite/CV ecrits, source = page de la version.
+    Prix different -> on garde le tableau SANS fiche, et on le dit (on ne choisit pas). Panne -> tableau seul."""
+    lien = v.pop("_page", None)
+    if not lien:
+        return v
+    try:
+        page = page_de(lien)
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        journal(f"PANNE fiche {v['marque']} {v['modele']} {v['version']} : {e}")
+        return v
+    lue = analyser_catalogue_version(page or "", lien, v["marque"], v["modele"], v["lu_le"], v.get("populaire", False))
+    if not lue:
+        return v
+    lue = lue[0]
+    if lue["prix"] != v["prix"]:
+        journal(f"ECART {v['marque']} {v['modele']} {v['version']} : tableau {v['prix']} / page {lue['prix']} -> fiche non reprise")
+        return v
+    for cle in ("energie", "boite", "cv"):
+        if v.get(cle) is None and lue.get(cle) is not None:
+            v[cle] = lue[cle]
+    if lue.get("fiche"):
+        v["fiche"] = lue["fiche"]
+        v["source"] = lien
+    return v
 
 
 def lire_catalogue(journal=print, lire=None, permis=None, pause=PAUSE, max_pages=MAX_PAGES_CATALOGUE):
@@ -397,6 +650,7 @@ def lire_catalogue(journal=print, lire=None, permis=None, pause=PAUSE, max_pages
                         vs = fonction(page_v, carte["url"], marque, modele, lu_le, populaire)
                 except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                     journal(f"PANNE catalogue {marque} {modele} : {e}")
+                vs = [completer_par_sa_page(v, page_de, journal) for v in vs]
                 if not vs and carte["prix"]:  # page du modele illisible : le prix « a partir de » de la carte
                     vs = [version(marque, modele, carte["prix"], url_m, lu_le, None, populaire, type_source="catalogue")]
                 lot.extend(vs)
