@@ -493,5 +493,142 @@ if os.path.exists(_ec):
           not [a for a in _toutes if V.raison_aberrante(a, int(_d["maj"][:4]))])
     check("données : marche.json compte les écartées", "ecartees" in json.load(open(os.path.join(RACINE, "donnees", "marche.json"), encoding="utf-8")))
 
+# ---- 03/12/2026 (décision d'Ahmed) : PHOTOS des voitures neuves (robot/neuf_photos.py) — catalogue d'abord, Wikimedia sinon, logo sinon
+import neuf_photos as NP  # noqa: E402
+_IMG = NP.IMAGES_CATALOGUE + "/max/2026/11/"
+
+
+def _carte_ph(lien, nom, num):
+    return (f'<span data-key="{num}">\n<div class="versions-item">\n<a href="{lien}"><picture><source type="image/webp" srcset="{_IMG}{num}.webp?t=1">'
+            f'<img class="img-fluid" src="{_IMG}{num}.png?t=1" alt="{nom}"></picture><h2>{nom}</h2><div class="price">à partir de 1</div></a></div></span>')
+
+
+_pm = _carte_ph("/fr/neuf/kia/stonic", "KIA Stonic", 1) + _carte_ph("/fr/neuf/kia/niro", "KIA Niro Hybride", 2) \
+    + _carte_ph("/fr/neuf/kia/sportage", "KIA Sportage", 3) + _carte_ph("/fr/neuf/kia/picanto-populaire/1.0", "KIA Picanto Populaire", 4) \
+    + _carte_ph("/fr/neuf/kia/picanto", "KIA Picanto", 5)
+_cartes = NP.analyser_cartes(_pm + '<div class="similar-models-widget"><div class="versions-item"><a href="/fr/neuf/x"><img src="y"><h2>Autre</h2>')
+check("photos neuf : une photo webp par carte de la liste, sans ?t=, jamais les « similaires »",
+      len(_cartes) == 5 and _cartes[0] == ("KIA Stonic", _IMG + "1.webp"))
+_pr = _carte_ph("/fr/neuf/renault/clio", "Renault Clio", 10) + _carte_ph("/fr/neuf/renault/kwid", "Renault Kwid Populaire", 11) \
+    + _carte_ph("/fr/neuf/renault/x", "Renault Austral", 12).replace("12.webp", "11.webp")
+_idx = '<a href="/fr/neuf/kia"><picture><img alt="Kia"></picture></a><a href="/fr/neuf/renault"><picture><img alt="Renault"></picture></a>'
+
+
+class _FauxLecteur:
+    def __init__(self, pages):
+        self.pages, self.lues = pages, []
+
+    def page(self, url, groupe, limite):
+        self.lues.append(url)
+        return self.pages.get(url)
+
+
+_vs_ph = [N.version("Kia", m, 50000, "u", "2026-12-03") for m in ("Stonic", "Niro Hybride", "Sportage Hybride rechargeable", "Picanto")] \
+    + [N.version("Renault", m, 50000, "u", "2026-12-03", type_source="catalogue") for m in ("Clio", "Kwid", "Austral")]
+_fl = _FauxLecteur({NP.CATALOGUE_INDEX: _idx, NP.CATALOGUE_INDEX + "/kia": _pm, NP.CATALOGUE_INDEX + "/renault": _pr})
+_ph = NP.photos_catalogue(_vs_ph, _fl, journal=lambda m: None)
+check("photos neuf : marque officielle = mêmes mots (Stonic, Niro Hybride ; Picanto pas celle de Picanto Populaire)",
+      _ph.get("Kia|Stonic") == _IMG + "1.webp" and _ph.get("Kia|Niro Hybride") == _IMG + "2.webp" and _ph.get("Kia|Picanto") == _IMG + "5.webp")
+check("photos neuf : « Sportage Hybride rechargeable » ne prend PAS la photo du « Sportage » (autres mots)", "Kia|Sportage Hybride rechargeable" not in _ph)
+check("photos neuf : marque du catalogue = même calcul du modèle que neuf.py (« Kwid Populaire » -> Kwid)",
+      _ph.get("Renault|Clio") == _IMG + "10.webp")
+_pg = _carte_ph("/fr/neuf/great-wall/jolion", "GWM Haval Jolion", 20) + _carte_ph("/fr/neuf/great-wall/poer", "GWM Poer AT", 21)
+_fl2 = _FauxLecteur({NP.CATALOGUE_INDEX: '<a href="/fr/neuf/great-wall"><picture><img alt="GWM"></picture></a>', NP.CATALOGUE_INDEX + "/great-wall": _pg})
+_ph2 = NP.photos_catalogue([N.version("Haval", "Jolion", 1, "u", "d"), N.version("GWM", "Poer AT", 1, "u", "d", type_source="catalogue")], _fl2,
+                           journal=lambda m: None)
+check("photos neuf : modèle d'une marque officielle rangé sous une autre marque du catalogue (Haval sous GWM) trouvé",
+      _ph2 == {"Haval|Jolion": _IMG + "20.webp", "GWM|Poer AT": _IMG + "21.webp"})
+check("photos neuf : une même image pour deux modèles différents = image par défaut, écartée",
+      "Renault|Kwid" not in _ph and "Renault|Austral" not in _ph)
+
+_cat_wiki = ('<li class="gallerybox"><a href="/wiki/File:2017_Kia_Stonic_Interior.jpg"><img src="https://thumb.wikimedia.org/a/120px-i.jpg" data-file-width="3000" data-file-height="2000"></a></li>'
+             '<li class="gallerybox"><a href="/wiki/File:2018_Kia_Stonic_Front.jpg"><img src="https://thumb.wikimedia.org/a/120px-f18.jpg" data-file-width="3000" data-file-height="2000"></a></li>'
+             '<li class="gallerybox"><a href="/wiki/File:2024_Kia_Stonic_Front.jpg"><img src="https://thumb.wikimedia.org/a/120px-f24.jpg?utm=x" data-file-width="3000" data-file-height="2000"></a></li>'
+             '<li class="gallerybox"><a href="/wiki/File:2025_Kia_Stonic_Rear.jpg"><img src="https://thumb.wikimedia.org/a/120px-r.jpg" data-file-width="3000" data-file-height="2000"></a></li>'
+             '<li class="gallerybox"><a href="/wiki/File:2025_Kia_Sportage.jpg"><img src="https://thumb.wikimedia.org/a/120px-s.jpg" data-file-width="3000" data-file-height="2000"></a></li>'
+             '<li class="gallerybox"><a href="/wiki/File:2026_Kia_Stonic_portrait.jpg"><img src="https://thumb.wikimedia.org/a/120px-p.jpg" data-file-width="1000" data-file-height="1500"></a></li>')
+_cw = NP.candidats_categorie(_cat_wiki, NP.jetons("Stonic"))
+check("photos Wikimedia : la plus récente vue de face, jamais intérieur / arrière / autre modèle / portrait ; vignette 500 px",
+      _cw and _cw[0][1] == "File:2024_Kia_Stonic_Front.jpg" and _cw[0][2] == "https://thumb.wikimedia.org/a/500px-f24.jpg" and len(_cw) == 2)
+_fichier = ('<td id="fileinfotpl&#95;aut" class="fileinfo-paramfield">Author</td> <td> <a href="/wiki/User:X">Jean Photo</a></td>'
+            '<span class="licensetpl&#95;link" style="display:none;">https://creativecommons.org/licenses/by-sa/4.0</span>'
+            '<span class="licensetpl&#95;short" style="display:none;">CC BY-SA 4.0 </span>')
+_cr = NP.credit_fichier(_fichier, "File:2024 Kia Stonic Front.jpg")
+check("photos Wikimedia : crédit = auteur, licence, lien de la licence, page du fichier",
+      _cr == {"auteur": "Jean Photo", "licence": "CC BY-SA 4.0", "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+              "lien": "https://commons.wikimedia.org/wiki/File:2024_Kia_Stonic_Front.jpg"})
+check("photos Wikimedia : licence non libre ou sans auteur = pas de photo",
+      NP.credit_fichier(_fichier.replace("CC BY-SA 4.0 <", "CC BY-NC 4.0 <"), "File:a.jpg") is None
+      and NP.credit_fichier(_fichier.replace("Jean Photo", ""), "File:a.jpg") is None
+      and NP.credit_fichier(_fichier.replace("CC BY-SA 4.0 <", "Fair use<"), "File:a.jpg") is None)
+
+
+class _Rep:
+    def __init__(self, typ="image/webp", poids=10000, status=200):
+        self.headers, self.status = {"Content-Type": typ, "Content-Length": str(poids)}, status
+
+    def read(self):
+        return b"User-agent: *\nDisallow: /prive/\n"
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def _ouvrir_ph(req, timeout=30):
+    u = req.full_url
+    if "bloque" in u:
+        raise NP.urllib.error.HTTPError(u, 403, "x", {}, None)
+    return _Rep(poids=500 if "icone" in u else 10000, typ="text/html" if "html" in u else "image/webp")
+
+
+_lec = NP.Lecteur(journal=lambda m: None, pause=0, ouvrir=_ouvrir_ph)
+check("photos : adresse vérifiée (image assez lourde OK ; icône, page HTML, dossier interdit par robots.txt refusés)",
+      _lec.verifier_image("https://i.ex/a.webp")[0] and not _lec.verifier_image("https://i.ex/icone.webp")[0]
+      and not _lec.verifier_image("https://i.ex/html.webp")[0] and not _lec.verifier_image("https://i.ex/prive/a.webp")[0])
+_longue = "<html>" + "wbHCaptchaPrivacyPolicyHtml " + "x" * 40000
+_lec2 = NP.Lecteur(journal=lambda m: None, pause=0,
+                   ouvrir=lambda req, timeout=30: type("R", (_Rep,), {"read": lambda s: (b"" if "robots" in req.full_url else
+                                                                                         (_longue if "longue" in req.full_url else "<p>captcha</p>").encode())})())
+try:
+    _ok_longue = _lec2.page("https://c.ex/longue", "t", 9) is not None
+    _lec2.page("https://c.ex/courte", "t", 9)
+    _bloque_court = False
+except NP.Bloque:
+    _bloque_court = True
+check("photos : « captcha » cité dans les réglages d'une vraie page longue n'arrête pas ; vraie page de contrôle = arrêt", _ok_longue and _bloque_court)
+_msgs = []
+_docb ={"versions": [N.version("Kia", "Stonic", 1, "u", "d")]}
+NP.ajouter_photos(_docb, journal=_msgs.append, lect=NP.Lecteur(journal=_msgs.append, pause=0,
+                  ouvrir=lambda req, timeout=30: _ouvrir_ph(req) if "robots" in req.full_url else _ouvrir_ph(type("R", (), {"full_url": "bloque"})())))
+check("photos : blocage (403) = arrêt net, dit dans le journal, rien de contourné", any(m.startswith("ARRET photos") for m in _msgs) and not NP.lues(_docb))
+_docp = {"versions": [N.version("Kia", "EV3", 1, "u", "d"), N.version("Kia", "EV3", 2, "u", "d", nom_version="GT"), N.version("Kia", "EV9", 3, "u", "d")]}
+NP.poser(_docp, {"Kia|EV3": {"photo": "https://x/a.webp"}, "Kia|EV9": {"photo": "https://thumb.wikimedia.org/b.jpg", "photo_credit": {"auteur": "A"}}})
+check("photos : « photo » sur chaque version du modèle, « photo_credit » seulement pour Wikimedia",
+      [v.get("photo") for v in _docp["versions"]] == ["https://x/a.webp", "https://x/a.webp", "https://thumb.wikimedia.org/b.jpg"]
+      and "photo_credit" not in _docp["versions"][0] and _docp["versions"][2]["photo_credit"] == {"auteur": "A"})
+check("photos : jamais l'API de Commons (interdite aux robots par son robots.txt)", "api.php" not in open(NP.__file__, encoding="utf-8").read().replace("/w/api.php est", ""))
+
+# fichier réel donnees/neuf.json
+_nj = json.load(open(os.path.join(RACINE, "donnees", "neuf.json"), encoding="utf-8"))
+_mods = {f'{v["marque"]}|{v["modele"]}' for v in _nj["versions"]}
+_phs = NP.lues(_nj)
+_wk = {k: x for k, x in _phs.items() if "wikimedia.org" in x["photo"]}
+check("neuf.json : photo posée sur CHAQUE version du modèle (la page lit « photo » d'une version), même photo pour tout le modèle",
+      all(v.get("photo") == (_phs.get(f'{v["marque"]}|{v["modele"]}') or {}).get("photo") for v in _nj["versions"]) and "photos" not in _nj)
+check("neuf.json : photo pour au moins 80 % des modèles", len(set(_phs) & _mods) >= 0.8 * len(_mods))
+check("neuf.json : chaque photo est un modèle de la liste, par son LIEN https (jamais copiée dans le dépôt)",
+      set(_phs) <= _mods and all(p["photo"].startswith(("https://catalogue.automobile.tn/", "https://thumb.wikimedia.org/", "https://upload.wikimedia.org/"))
+                                 for p in _phs.values()))
+check("neuf.json : aucune photo Wikimedia sans crédit complet (auteur, licence, page du fichier)",
+      all(p.get("photo_credit", {}).get("auteur") and p["photo_credit"].get("licence") and p["photo_credit"].get("lien", "").startswith("https://commons.wikimedia.org/wiki/File:")
+          for p in _wk.values()))
+check("neuf.json : crédit seulement pour Wikimedia ; le nom du catalogue n'est jamais dans un texte (crédit) qui sera affiché",
+      all(("photo_credit" in p) == (k in _wk) for k, p in _phs.items())
+      and "automobile" not in json.dumps([p.get("photo_credit", {}).get("auteur", "") + p.get("photo_credit", {}).get("licence", "") for p in _phs.values()]).lower())
+check("neuf.json : une même image jamais pour deux modèles", len({p["photo"] for p in _phs.values()}) == len(_phs))
+
 print(f"{ok} ok, {ko} échec(s)")
 sys.exit(1 if ko else 0)

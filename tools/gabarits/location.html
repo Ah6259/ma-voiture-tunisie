@@ -16,13 +16,13 @@ scripts: annonces.js
     </form>
     <div class="categories" id="cats" role="group" aria-label="Catégorie" data-aria-ar="الصنف"></div>
     <label class="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Près de chez moi</span><span data-l="ar">قريب مني</span><select id="moi" aria-label="Mon gouvernorat" data-aria-ar="ولايتي"><option value="" data-ar="كل تونس">Toute la Tunisie</option></select></label>
+    <!--BLOC:panneau-->
     <p class="note"><span data-l="fr">Le prix est celui écrit par l’annonceur (par jour ou par mois selon l’annonce) : vérifiez-le sur l’annonce.</span><span data-l="ar">السعر هو الذي كتبه صاحب الإعلان (باليوم أو بالشهر حسب الإعلان): تحقق منه في الإعلان.</span></p>
   </section>
   <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Véhicules à louer</span><span data-l="ar">عربات للكراء</span></h2>
-    <div class="outils-liste"><div class="tri"><label for="f-tri"><span data-l="fr">Trier</span><span data-l="ar">ترتيب</span></label><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option><option value="annee" data-ar="الأحدث سنةً">Année la plus récente</option></select></div><button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span><b class="nf" id="nf" hidden></b></button></div></div>
+    <div class="outils-liste"><div class="tri"><label for="f-tri"><span data-l="fr">Trier</span><span data-l="ar">ترتيب</span></label><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option><option value="annee" data-ar="الأحدث سنةً">Année la plus récente</option></select></div></div></div>
   <div class="puces" id="puces" role="group" aria-label="Filtres actifs" data-aria-ar="التصفية المختارة" hidden></div>
   <p class="resume" id="resume" aria-live="polite"></p>
   <div class="liste" id="liste"></div>
   <div class="plus"><button type="button" id="voir-tout" class="btn-principal" hidden><span data-l="fr">Voir plus</span><span data-l="ar">المزيد</span></button></div>
 </main>
-<!--BLOC:panneau-->

@@ -58,6 +58,12 @@ fiches ne servent QU'A la page du neuf, jamais a l'IA du prix.
 Usage : python robot/neuf.py            -> affiche le JSON
         python robot/neuf.py --ecrire   -> ecrit donnees/neuf.json
         --sans-catalogue                -> seulement les sites officiels
+        --photos                        -> seulement les photos, sur le neuf.json existant
+        --sans-photos                   -> sans l'etape des photos
+        --photos --photos-commons       -> photos du catalogue gardees, seul Wikimedia Commons est lu
+Photos (03/12/2026, decision d'Ahmed) : robot/neuf_photos.py -> champs de chaque version de neuf.json :
+  "photo" (url chez la source) et "photo_credit" {auteur, licence, licence_url, lien} SEULEMENT pour Wikimedia Commons.
+  Une photo par modele (la meme sur toutes ses versions), affichee par son lien, jamais copiee.
 """
 
 import datetime
@@ -739,10 +745,24 @@ def document(versions, pages_catalogue=()):
 
 
 if __name__ == "__main__":
-    vs, pages = lire_tout(journal=lambda m: print(m, file=sys.stderr), catalogue="--sans-catalogue" not in sys.argv)
-    doc = document(vs, pages)
+    import neuf_photos  # photos des modeles (decision d'Ahmed du 03/12/2026), module voisin
+    _err = lambda m: print(m, file=sys.stderr)  # noqa: E731
+    chemin = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "donnees", "neuf.json")
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            _ancien = json.load(f)
+    except (OSError, ValueError):
+        _ancien = {}
+    if "--photos" in sys.argv or "--photos-commons" in sys.argv:  # seulement les photos, sur le neuf.json existant (prix et fiches inchanges)
+        doc = _ancien
+        vs = doc.get("versions") or []
+    else:
+        vs, pages = lire_tout(journal=_err, catalogue="--sans-catalogue" not in sys.argv)
+        doc = document(vs, pages)
+    if "--sans-photos" not in sys.argv:
+        neuf_photos.ajouter_photos(doc, journal=_err, anciennes=_ancien,
+                                   catalogue="--photos-commons" not in sys.argv)
     if "--ecrire" in sys.argv:
-        chemin = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "donnees", "neuf.json")
         with open(chemin, "w", encoding="utf-8", newline="\n") as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
             f.write("\n")

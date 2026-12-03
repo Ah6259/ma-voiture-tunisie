@@ -90,8 +90,8 @@ for (const p of PAGES) {
 check(`toutes les pages : CSP, noai, pas de traduction auto, aucun script en ligne, iPhone ${problemes.join(" | ")}`, !problemes.length);
 check(`une seule version ?v= pour tout le site (${[...versions].join(", ")})`, versions.size === 1);
 check("installation : manifeste (id unique), icônes, service worker, image d'aperçu < 250 Ko", (() => { const m = JSON.parse(lire("manifest.webmanifest"));
-  return m.id === "/" && ["assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/icon-maskable-512.png", "assets/apple-touch-icon.png", "sw.js", "favicon.ico", "assets/og-image-v3.jpg"].every(f => existsSync(join(root, f)))
-    && statSync(join(root, "assets/og-image-v3.jpg")).size < 250 * 1024; })());
+  return m.id === "/" && ["assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/icon-maskable-512.png", "assets/apple-touch-icon.png", "sw.js", "favicon.ico", "assets/og-image-v4.jpg"].every(f => existsSync(join(root, f)))
+    && statSync(join(root, "assets/og-image-v4.jpg")).size < 250 * 1024; })());
 check("robots.txt : robots d'IA refusés + sitemap ; sitemap avec toutes les pages publiques", /GPTBot/.test(lire("robots.txt")) && /Sitemap: https:\/\/voiture\.clicvia\.com\/sitemap\.xml/.test(lire("robots.txt"))
   && ["", "vignette/", "visite-technique/", "carburant/", "achat-vente/", "entretien/", "a-propos/"].every(p => lire("sitemap.xml").includes(`<loc>${BASE}${p}</loc>`)));
 check("LICENSE « tous droits réservés », .gitattributes eol=lf", /Tous droits réservés/.test(lire("LICENSE")) && /eol=lf/.test(lire(".gitattributes")));
@@ -672,7 +672,8 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["annonces à prix aberrant écartées (décision d'Ahmed, 03/12/2026)", existsSync(join(root, "donnees/annonces-ecartees.json")), /Annonces à prix impossible écartées : une annonce dont le prix ne peut pas être celui du véhicule[\s\S]*bouche-trou[\s\S]*leasing, acompte ou mensualité/],
     ["prix du marché (VO.6)", existsSync(join(root, "marche/index.html")), /Prix du marché : les modèles les plus présents/],
     ["location, neuf, pièces (VO.5, VO.8, VO.10)", existsSync(join(root, "location/index.html")), /Location, prix du neuf, pièces et garages/],
-    ["prix du neuf : logos, recherche, budget (03/12/2026)", existsSync(join(root, "assets/neuf.js")), /logos des marques, recherche par modèle, budget et énergie/],
+    ["prix du neuf : logos, mêmes filtres sur place que les annonces, photo sinon logo (03/12/2026)", existsSync(join(root, "assets/neuf.js")), /logos des marques[\s\S]{0,200}photo du modèle quand il y en a une, sinon le logo\) avec les mêmes filtres sur place que les annonces[\s\S]*autonomie des électriques, garantie et équipements[\s\S]*« Voir les N versions »/],
+    ["filtres sur place comme l'Immobilier, sans fenêtre (03/12/2026)", /plus-filtres/.test(readFileSync(join(root, "index.html"), "utf8")), /Filtres sur place, comme sur notre site Immobilier[\s\S]*« \+ Plus de filtres » qui s'ouvre dans la page[\s\S]*aucune fenêtre ne s'ouvre/],
     ["exemple animé dans la barre de recherche + mot de catégorie (03/12/2026)", existsSync(join(root, "assets/recherche-exemples.js")), /une phrase d'exemple s'écrit toute seule[\s\S]{0,200}un mot de catégorie tapé/],
     ["classements, hausses et prix par gouvernorat PAR CATÉGORIE (03/12/2026)", /class="bloc-cat" data-cat="piece"/.test(readFileSync(join(root, "index.html"), "utf8")), /Ces trois parties suivent la catégorie choisie[\s\S]*pour Pièces, les types de pièces qui ont le plus d'annonces[\s\S]*jamais un chiffre inventé/],
     ["éditeur Clicvia (données pour Google, 22/11/2026)", /clicvia\.com\/#organisation/.test(acc), /Publié par Clicvia/]];
@@ -797,7 +798,12 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   for (const lang of ["fr", "ar"]) {
     const { w, d, js } = await page("index.html", { lang, avant });
     const vu = (id) => { const e = d.getElementById(id); return !!e && !e.closest("[hidden]:not(#panneau)"); };
-    clic(d, "#ouvre-filtres"); await attendre();
+    // 03/12/2026 (Ahmed : « pourquoi le filtre ouvre une nouvelle fenêtre ? ») : filtres SUR PLACE comme l'Immobilier
+    check(`filtres sur place ${lang} : pas de fenêtre, marque / modèle / prix visibles, le reste dans « + Plus de filtres », « Voir les annonces » dessous`,
+      !d.querySelector('[role="dialog"]') && !d.getElementById("ouvre-filtres") && !d.getElementById("ouvre-filtres-haut") && !d.getElementById("f-marque").closest("details")
+      && !d.getElementById("f-pmax").closest("details") && !!d.getElementById("f-places").closest("details#plus-filtres")
+      && !!(d.getElementById("voir-n").compareDocumentPosition(d.getElementById("plus-filtres")) & 2) && d.getElementById("f-marque").options.length > 1);
+    d.getElementById("panneau").dispatchEvent(new w.Event("focusin", { bubbles: true })); await attendre();
     const avantN = d.getElementById("voir-n").textContent;
     saisir(w, d.getElementById("f-places"), "7"); await attendre(5);
     const apresN = d.getElementById("voir-n").textContent;
@@ -831,7 +837,10 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     d.getElementById("f-1main").checked = true; d.getElementById("f-1main").dispatchEvent(new w.Event("change", { bubbles: true }));
     saisir(w, d.getElementById("f-date"), "7"); clic(d, "#voir-n"); await attendre();
     check(`panneau des filtres ${lang} : première main + annonce de moins d'une semaine + Tunis -> la Lodgy seule, 3 puces, aucune erreur`,
-      d.querySelectorAll("#liste article.an").length === 1 && d.querySelectorAll("#puces button").length === 3 && js.length === 0);
+      d.querySelectorAll("#liste article.an").length === 1 && d.querySelectorAll('#puces button:not([data-retire="*"])').length === 3 && js.length === 0);
+    clic(d, '#puces button[data-retire="*"]'); await attendre();
+    check(`filtres sur place ${lang} : la puce « Tout effacer » retire tout (3 voitures, aucune puce, champs vides)`,
+      d.querySelectorAll("#liste article.an").length === 3 && d.getElementById("puces").hidden && d.getElementById("f-1main").checked === false && d.getElementById("f-gouv").value === "");
   }
 }
 

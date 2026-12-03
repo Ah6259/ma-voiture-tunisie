@@ -289,6 +289,18 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - En-tête téléphone : nom ENTIER à 17 px (jamais coupé, vérifié à 360 px FR/AR, pages du Pass comprises), logo 32 px (34 px sur PC).
 - Logo : roue + pastille dorée avec moteur (icônes Tabler MIT, crédit a-propos + `assets/marques/LICENCES.md` + `LICENCE-tabler-icons.txt`),
   fabriqué par `python tools/icone.py` : `assets/logo.svg` (tuile #121A33) et `assets/logo-sombre.svg` (tuile blanche, `<picture>` en mode sombre),
-  icônes PNG, apple-touch-icon, favicon.ico. Image d'aperçu : `assets/og-image-v3.jpg` (source `tools/_icone/og.html`, photo du parking créditée).
+  icônes PNG, apple-touch-icon, favicon.ico. Image d'aperçu : `assets/og-image-v4.jpg` depuis le 03/12/2026 (source `tools/og-image-v4.html` ; og:image + twitter:image de toutes les pages
+  par `page()` de construire.py et `tools/sources/echeances.html` ; v3 supprimée). og:title de l'accueil : « Auto Moto Tunisie : annonces de voitures,
+  motos, camions et pièces, avec le vrai prix » (AR dans textes-ar.json) — l'ancien « Combien vaut vraiment ce véhicule ? » est retiré (demande d'Ahmed).
 - Grille de design (règles vérifiables seulement) : zones à toucher ≥ 44 px (zones invisibles `::after` dans l'en-tête et le menu, filtres 44 px),
   contour clavier visible, recherche avec contour au focus, « Accueil » du fil d'Ariane invisible sur marche/ et neuf/ corrigé. VERSION 20261203n.
+
+## 03/12/2026 — FILTRES SUR PLACE comme l'Immobilier (Ahmed : « pourquoi le filtre ouvre une nouvelle fenêtre ? ») — PAS ENCORE ENVOYÉ
+- Plus de panneau plein écran (accueil, location, neuf) : bloc commun `coquille_filtres()` de `tools/blocs_vo.py` = essentiels visibles (marque, modèle,
+  prix min / max) + `<details class="plus-filtres" id="plus-filtres">` « + Plus de filtres » (nombre `#nf` des choix faits dedans, « Tout effacer » `#effacer`)
+  + bouton `#voir-n` « Voir les N annonces / versions » DESSOUS. Annonces : `tools/panneau-filtres.html` (essentiels avant `<!--PLUS-->`, groupes `fieldset.groupe-f`
+  après ; marques écrites dès le serveur). Neuf : `bloc_filtres_neuf()` (critères = clés de la fiche de neuf.json, un choix seulement si une version l'a ;
+  libellés des équipements = `EQ_NEUF`, repris par neuf.js pour les fiches). Puces retirables + puce « Tout effacer » (2 filtres ou plus), « Trier » au-dessus
+  de la liste ; données au 1er geste dans le bloc (§ 60). Neuf : lignes des modèles à UN span (3 800 -> 2 900 éléments). Photo du modèle si neuf.json a
+  `photo` (+ `photo_credit` texte ou {auteur, licence, lien}), lazy / no-referrer, sinon logo ; image qui ne charge pas -> logo.
+  Tests : test_neuf.mjs (48), bloc « filtres sur place » de test_site.mjs, FONCTIONS. VERSION 20261203q.

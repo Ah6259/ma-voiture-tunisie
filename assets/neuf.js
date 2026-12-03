@@ -1,17 +1,22 @@
-/* Page « Voitures neuves » (03/12/2026, demandes d'Ahmed) : une marque à la fois (toucher un logo) ; recherche + filtres en boutons
-   (budget, énergie, carrosserie, boîte, places, transmission, équipements) avec le nombre de modèles sur chaque bouton ; tri ;
-   chaque version et sa fiche technique (faits écrits par la source seulement).
-   Règle § 60 : la page ne contient qu'UNE ligne par modèle ; versions et fiches sont écrites ici depuis donnees/neuf.json
-   au premier geste (toucher un logo, un bouton, la recherche). Sans ce script, les lignes des modèles restent lisibles. */
+/* Page « Voitures neuves » (03/12/2026, demandes d'Ahmed) : une marque à la fois (toucher un logo) ; MÊMES filtres que les annonces
+   (« pourquoi ce n'est pas le même filtre que les voitures d'occasion ? », puis « pourquoi le filtre ouvre une nouvelle fenêtre ? ») :
+   barre de recherche, filtres essentiels visibles (marque, modèle, prix) + « + Plus de filtres » SUR PLACE (comme l'Immobilier), bouton
+   « Voir les N versions » en dessous, « Trier » au-dessus des résultats, puces des filtres actifs retirables, « Tout effacer ».
+   Bloc écrit par tools/blocs_vo.py (coquille_filtres + bloc_filtres_neuf) : un choix n'existe que si au moins une version l'a.
+   Chaque version et sa fiche technique (faits écrits par la source seulement) ; photo du modèle si donnees/neuf.json en donne une
+   (champ « photo », crédit « photo_credit »), sinon le logo de la marque.
+   Règle § 60 : la page ne contient qu'UNE ligne par modèle ; versions, fiches et photos sont écrites ici depuis donnees/neuf.json
+   au premier geste (toucher un logo, le bloc des filtres, la recherche). Sans ce script, les lignes des modèles restent lisibles. */
 (function () {
   var fiches = document.getElementById("fiches-marques");
   if (!fiches) return;
   var $ = function (id) { return document.getElementById(id); };
-  var q = $("neuf-q"), nEl = $("neuf-n"), tri = $("neuf-tri"), eff = $("neuf-effacer"), res = $("neuf-resultats"), acc = $("neuf-accueil");
+  var q = $("neuf-q"), nEl = $("neuf-n"), tri = $("neuf-tri"), res = $("neuf-resultats"), acc = $("neuf-accueil");
+  var panneau = $("panneau"), puces = $("puces"), voir = $("voir-n");
   var html = document.documentElement, ar = html.lang === "ar", racine = html.dataset.racine || "";
   html.classList.add("js-neuf");
   var sections = [].slice.call(fiches.querySelectorAll(".fiche-marque"));
-  var cartes = [], choix = {}, chargement = null, pret = false;
+  var cartes = [], chargement = null, pret = false, applique = [], tout = false;
 
   function T(fr, a) { return ar ? a : fr; }
   function nb(n) { return ar ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
@@ -36,16 +41,13 @@
   }
   function boite(v) { var t = (((v.fiche || {}).boite) || v.boite || "").toLowerCase(); return t.indexOf("auto") >= 0 ? "a" : t.indexOf("manu") >= 0 ? "m" : ""; }
 
-  var EQ = { camera: ["Caméra de recul", "كاميرا خلفية"], camera360: ["Caméra 360°", "كاميرا 360°"], carplay: ["Apple CarPlay", "Apple CarPlay"],
-    android_auto: ["Android Auto", "Android Auto"], gps: ["GPS", "GPS"], clim: ["Climatisation", "مكيف"], clim_auto: ["Clim automatique", "مكيف أوتوماتيكي"],
-    regulateur: ["Régulateur de vitesse", "مثبت السرعة"], regulateur_adaptatif: ["Régulateur adaptatif", "مثبت سرعة تكيفي"], limiteur: ["Limiteur", "محدد السرعة"],
-    toit_pano: ["Toit panoramique", "سقف بانورامي"], toit_ouvrant: ["Toit ouvrant", "سقف متحرك"], cuir: ["Sièges cuir", "مقاعد جلد"],
-    sieges_chauffants: ["Sièges chauffants", "مقاعد مدفأة"], sans_cle: ["Démarrage sans clé", "تشغيل بدون مفتاح"], freinage_auto: ["Freinage d’urgence auto", "فرملة طوارئ آلية"],
-    angle_mort: ["Angle mort", "مراقبة النقطة العمياء"], maintien_voie: ["Maintien de voie", "المحافظة على المسار"], radar_ar: ["Radar de recul", "رادار خلفي"],
-    radar_av: ["Radar avant", "رادار أمامي"], phares_led: ["Phares LED", "أضواء LED"], jantes_alu: ["Jantes alu", "جنوط ألمنيوم"], bluetooth: ["Bluetooth", "Bluetooth"],
-    ecran: ["Écran tactile", "شاشة لمس"], isofix: ["Isofix", "Isofix"], abs: ["ABS", "ABS"], esp: ["ESP", "ESP"], start_stop: ["Start & Stop", "Start & Stop"],
-    frein_elec: ["Frein de parking électrique", "فرامل يد كهربائية"], compteur_num: ["Compteur numérique", "عداد رقمي"], vitres_elec: ["Vitres électriques", "نوافذ كهربائية"],
-    retro_elec: ["Rétros électriques", "مرايا كهربائية"] };
+
+  // libellés des équipements : ceux des cases du bloc des filtres (dans la langue de la page, une seule liste : tools/blocs_vo.py EQ_NEUF)
+  var EQ = {};
+  [].forEach.call(document.querySelectorAll("input[data-eq]"), function (c) { var l = c.closest("label"); EQ[c.dataset.eq] = l ? l.textContent.trim() : c.dataset.eq; });
+  // modèles de chaque marque, lus dans la page (liste « Modèle » utilisable avant le chargement des données)
+  var MODELES = {};
+  sections.forEach(function (s) { MODELES[s.id.replace("marque-", "")] = [].map.call(s.querySelectorAll(".resume-mq li[data-mo]"), function (li) { return li.dataset.mo; }); });
 
   function ficheHtml(f) {
     var dl = el("dl", "fiche-v");
@@ -69,9 +71,33 @@
     if (f.ecran_po) ajoute(T("Écran central", "الشاشة المركزية"), dec(f.ecran_po) + T(" pouces", " بوصة"));
     if (f.gar_ans) ajoute(T("Garantie", "الضمان"), f.gar_ans + T(" ans", " سنوات") + (f.gar_km ? T(" ou ", " أو ") + nb(f.gar_km) + T(" km", " كم") : ""));
     if (f.gar_bat_ans) ajoute(T("Garantie batterie", "ضمان البطارية"), f.gar_bat_ans + T(" ans", " سنوات") + (f.gar_bat_km ? T(" ou ", " أو ") + nb(f.gar_bat_km) + T(" km", " كم") : ""));
-    var eq = (f.eq || []).filter(function (c) { return EQ[c]; }).map(function (c) { return EQ[c][ar ? 1 : 0]; });
+    var eq = (f.eq || []).filter(function (c) { return EQ[c]; }).map(function (c) { return EQ[c]; });
     if (eq.length) { var d = el("div", "large"); d.appendChild(el("dt", null, T("Équipements", "التجهيزات"))); d.appendChild(el("dd", null, eq.join(ar ? "، " : ", "))); dl.appendChild(d); }
     return dl.children.length ? dl : null;
+  }
+
+  // photo du modèle (03/12/2026, Ahmed : « les voitures neuves auront des photos ») : champ « photo » d'une version du modèle (lien de
+  // l'image, jamais copiée), crédit « photo_credit » (texte, ou {auteur, licence, lien}) ; image qui ne charge pas -> logo de la marque
+  function photoModele(vs, logo) {
+    var v = vs.filter(function (x) { return x.photo; })[0];
+    var fig = el("figure", "ph-neuf");
+    if (!v) { fig.classList.add("sans-photo"); if (logo) fig.appendChild(logo.cloneNode(true)); return fig; }
+    var img = el("img");
+    [["alt", ""], ["loading", "lazy"], ["decoding", "async"], ["referrerpolicy", "no-referrer"], ["width", "320"], ["height", "180"]].forEach(function (a) { img.setAttribute(a[0], a[1]); });
+    img.addEventListener("error", function () { img.remove(); fig.classList.add("sans-photo"); if (logo) fig.insertBefore(logo.cloneNode(true), fig.firstChild); });
+    img.src = v.photo;
+    fig.appendChild(img);
+    var c = v.photo_credit;
+    if (c) {
+      var cap = el("figcaption", "credit-ph");
+      if (typeof c === "string") cap.textContent = T("Photo : ", "الصورة: ") + c;
+      else {
+        cap.appendChild(document.createTextNode(T("Photo : ", "الصورة: ") + [c.auteur, c.licence].filter(Boolean).join(", ")));
+        if (c.lien) { var a = el("a", null, T(" (source)", " (المصدر)")); a.href = c.lien; a.target = "_blank"; a.rel = "noopener nofollow"; cap.appendChild(a); }
+      }
+      fig.appendChild(cap);
+    }
+    return fig;
   }
 
   function construire(d) {
@@ -84,17 +110,20 @@
       [].forEach.call(ul.querySelectorAll("li"), function (li) {
         var m = li.dataset.mo, vs = (par[mq][m] || []).slice().sort(function (a, b) { return a.prix - b.prix; });
         if (!vs.length) return;
-        var c = el("article", "modele-neuf"); c.dataset.q = (nomMq + " " + m).toLowerCase();
-        var pm = el("p", "mq-carte"); if (logo) pm.appendChild(logo.cloneNode(true)); pm.appendChild(document.createTextNode(nomMq)); c.appendChild(pm);
+        var nom = vs[0].marque || nomMq;   // 03/12 : nom de la marque depuis les données (le 1er <span> du titre est la pastille « B » des marques sans logo)
+        var c = el("article", "modele-neuf"); c.dataset.q = (nom + " " + m).toLowerCase();
+        c.appendChild(photoModele(vs, logo));
+        var pm = el("p", "mq-carte"); if (logo) pm.appendChild(logo.cloneNode(true)); pm.appendChild(document.createTextNode(nom)); c.appendChild(pm);
         c.appendChild(el("h3", null, m));
         var pp = el("p", "des-prix"); pp.appendChild(document.createTextNode(T("à partir de ", "ابتداءً من "))); pp.appendChild(el("b", null, dt(vs[0].prix)));
         pp.appendChild(el("small", null, " · " + vs.length + " " + (vs.length > 1 ? T("versions", "نسخ") : T("version", "نسخة")))); c.appendChild(pp);
         var liste = el("ul", "versions");
         vs.forEach(function (v) {
-          var f = v.fiche || {}, l = el("li");
-          l.dataset.p = v.prix; l.dataset.en = energie(v); l.dataset.ca = carro(v, li.dataset.ca); l.dataset.bo = boite(v);
-          l.dataset.pl = f.places || ""; l.dataset.tr = /int[ée]grale|4x4/.test(f.transmission || "") ? "4" : ""; l.dataset.eq = (f.eq || []).join(" ");
-          l.dataset.ch = f.ch || ""; l.dataset.co = f.conso || "";
+          var f = v.fiche || {}, l = el("li"), D = l.dataset;
+          D.p = v.prix; D.en = energie(v); D.ca = carro(v, li.dataset.ca); D.bo = boite(v); D.mq = mq; D.mo = m;
+          D.pl = f.places || ""; D.po = f.portes || ""; D.cv = f.cv || v.cv || ""; D.ch = f.ch || ""; D.co = f.conso || ""; D.au = f.autonomie || ""; D.ga = f.gar_ans || "";
+          D.tr = f.transmission === "traction" ? "t" : f.transmission === "propulsion" ? "p" : /int[ée]grale|4x4/.test(f.transmission || "") ? "i" : "";
+          D.eq = (f.eq || []).join(" ");
           var nom = v.version && v.version.indexOf("à partir de") !== 0 ? v.version : T("version d’entrée", "النسخة الأساسية");
           var fh = ficheHtml(f), tete = el("span", null, nom);
           var court = [f.ch ? f.ch + T(" ch", " حصان") : "", f.boite ? (f.boite.indexOf("auto") >= 0 ? T("auto", "أوتوماتيك") : T("manuelle", "يدوية")) : "",
@@ -116,45 +145,74 @@
     if (!chargement) {
       nEl.textContent = T("Chargement des versions…", "تحميل النسخ…");
       chargement = fetch(racine + "donnees/neuf.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
-        .then(function (d) { construire(d); nEl.textContent = ""; })
+        .then(function (d) { construire(d); nEl.textContent = ""; majBouton(); })
         .catch(function () { nEl.textContent = T("Versions indisponibles pour le moment : réessayez.", "النسخ غير متاحة حالياً: أعد المحاولة."); chargement = null; });
     }
     return chargement;
   }
 
-  function versionOk(li) {
-    var d = li.dataset;
-    for (var g in choix) {
-      var vals = choix[g]; if (!vals || !vals.length) continue;
-      var ok;
-      if (g === "eq") ok = vals.every(function (v) { return (" " + d.eq + " ").indexOf(" " + v + " ") >= 0; });
-      else ok = vals.some(function (v) {
-        if (g === "budget") { var b = v.split("-"), p = +d.p; return p >= +b[0] && (!+b[1] || p <= +b[1]); }
-        if (g === "pl") { var r = v.split("-"), n = +d.pl; return !!n && n >= +r[0] && n <= +(r[1] || r[0]); }
-        return d[g] === v;
-      });
-      if (!ok) return false;
-    }
-    return true;
-  }
-  function carteOk(c) {
+  // ---- filtres : chaque contrôle « n-… » du bloc a son test sur les données d'une version (li.dataset)
+  var TESTS = {
+    "n-marque": function (d, v) { return d.mq === v; }, "n-modele": function (d, v) { return d.mo === v; },
+    "n-pmin": function (d, v) { return +d.p >= +v; }, "n-pmax": function (d, v) { return +d.p <= +v; },
+    "n-energie": function (d, v) { return d.en === v; }, "n-carro": function (d, v) { return d.ca === v; },
+    "n-boite": function (d, v) { return d.bo === v; }, "n-tr": function (d, v) { return d.tr === v; },
+    "n-places": function (d, v) { return !!d.pl && (+v >= 9 ? +d.pl >= 9 : +d.pl === +v); },
+    "n-portes": function (d, v) { return +d.po === +v; },
+    "n-cv": function (d, v) { var c = +d.cv; return !!c && (+v <= 4 ? c <= 4 : +v >= 10 ? c >= 10 : c === +v); },
+    "n-ch": function (d, v) { return +d.ch >= +v; }, "n-conso": function (d, v) { return !!d.co && +d.co <= +v; },
+    "n-auto": function (d, v) { return +d.au >= +v; }, "n-gar": function (d, v) { return +d.ga >= +v; }
+  };
+  [].forEach.call(document.querySelectorAll("input[data-eq]"), function (c) {
+    TESTS[c.id] = function (d) { return (" " + d.eq + " ").indexOf(" " + c.dataset.eq + " ") >= 0; };
+  });
+  function F(id) { var x = $(id); return !x ? "" : x.type === "checkbox" ? (x.checked ? "1" : "") : x.value; }
+  function vider(x) { if (x.type === "checkbox") x.checked = false; else if (x.tagName === "SELECT") x.selectedIndex = 0; else x.value = ""; }
+  // filtres choisis dans le bloc : [id, valeur]
+  function choisis() { return Object.keys(TESTS).filter(function (id) { return $(id) && F(id) !== ""; }).map(function (id) { return [id, F(id)]; }); }
+  function versionOk(li, liste) { return liste.every(function (x) { return TESTS[x[0]](li.dataset, x[1]); }); }
+  function carteOk(c, liste) {
     var t = norm(q.value);
     if (t && norm(c.dataset.q).indexOf(t) < 0) return false;
-    return [].some.call(c.querySelectorAll(".versions li"), versionOk);
+    return [].some.call(c.querySelectorAll(".versions li"), function (li) { return versionOk(li, liste); });
   }
-  function actif() { return !!norm(q.value) || Object.keys(choix).some(function (g) { return choix[g].length; }); }
-  function compter() {
-    if (!pret) return;
-    document.querySelectorAll("#outils-neuf .choix").forEach(function (bloc) {
-      var g = bloc.dataset.f;
-      bloc.querySelectorAll("button").forEach(function (bt) {
-        var sauve = choix[g]; choix[g] = [bt.dataset.v];
-        var n = cartes.filter(carteOk).length;
-        if (sauve) choix[g] = sauve; else delete choix[g];
-        bt.querySelector(".cpt").textContent = nb(n);
-        bt.disabled = !n && bt.getAttribute("aria-pressed") !== "true";
-      });
+  function compterVersions(liste) {
+    var n = 0, t = norm(q.value);
+    cartes.forEach(function (c) {
+      if (t && norm(c.dataset.q).indexOf(t) < 0) return;
+      [].forEach.call(c.querySelectorAll(".versions li"), function (li) { if (versionOk(li, liste)) n++; });
     });
+    return n;
+  }
+  // nombre sur « + Plus de filtres » (choix faits DANS ce repli) et sur « Voir les N versions » (à chaque choix)
+  function majBouton() {
+    var plus = $("plus-filtres"), nf = $("nf");
+    var k = plus ? [].filter.call(plus.querySelectorAll("select,input"), function (x) { return TESTS[x.id] && F(x.id) !== ""; }).length : 0;
+    if (nf) { nf.textContent = k ? String(k) : ""; nf.hidden = !k; }
+    if (!pret || !voir) return;
+    var n = compterVersions(choisis());
+    voir.textContent = n ? (ar ? "عرض " + n + " نسخة" : "Voir " + nb(n) + (n > 1 ? " versions" : " version")) : T("Aucune version : retirez un filtre", "لا توجد نسخة: احذف تصفية");
+  }
+  function libelle(id) {
+    var x = $(id), l = x && x.closest("label");
+    if (!l) return id;
+    if (x.type === "checkbox") return l.textContent.trim();
+    var s = l.firstElementChild && l.firstElementChild.tagName === "SPAN" ? l.firstElementChild.textContent.trim() : "";
+    var v = x.tagName === "SELECT" ? x.options[x.selectedIndex].textContent.replace(/ \(\d+\)$/, "").trim() : (ar ? x.value : nb(x.value));
+    return s ? s + T(" : ", ": ") + v : v;
+  }
+  function majPuces() {
+    var p = [];
+    if (norm(q.value)) p.push(["q", "« " + q.value.trim() + " »"]);
+    applique.forEach(function (x) { if ($(x[0])) p.push([x[0], libelle(x[0])]); });
+    puces.innerHTML = "";
+    p.forEach(function (x) {
+      var b = el("button", "puce", x[1]); b.type = "button"; b.dataset.retire = x[0];
+      b.setAttribute("aria-label", T("Retirer le filtre ", "حذف التصفية ") + x[1]);
+      var s = el("span", null, "×"); s.setAttribute("aria-hidden", "true"); b.appendChild(s); puces.appendChild(b);
+    });
+    if (p.length > 1) { var t = el("button", "puce tout-effacer", T("Tout effacer", "مسح الكل")); t.type = "button"; t.dataset.retire = "*"; puces.appendChild(t); }
+    puces.hidden = !p.length;
   }
   function valeurTri(c) {
     var lis = [].filter.call(c.querySelectorAll(".versions li"), function (li) { return !li.hidden; }), k = tri.value;
@@ -167,58 +225,77 @@
     var lis = [].filter.call(c.querySelectorAll(".versions li"), function (li) { return !li.hidden; });
     c.querySelector(".des-prix b").textContent = dt(Math.min.apply(null, lis.map(function (li) { return +li.dataset.p; })));
   }
+  function actif() { return tout || !!norm(q.value) || applique.length > 0; }
   function filtrer() {
     if (!pret) return;
     cartes.forEach(function (c) { c._chez.appendChild(c); c.querySelectorAll(".versions li").forEach(function (li) { li.hidden = false; }); majPrix(c); });
     var on = actif();
-    res.hidden = !on; acc.hidden = on; tri.hidden = !on; eff.hidden = !on;
-    var nplus = ["bo", "pl", "tr", "eq"].reduce(function (s, g) { return s + ((choix[g] || []).length); }, 0);
-    $("neuf-nplus").textContent = nplus || ""; $("neuf-nplus").hidden = !nplus;
-    compter();
+    res.hidden = !on; acc.hidden = on;
+    majPuces(); majBouton();
     sections.forEach(function (s) { s.classList.remove("vue"); });
     if (!on) {
       nEl.textContent = "";
       if (location.hash.indexOf("#marque-") === 0) choisir(location.hash.slice(8));
       return;
     }
-    var ok = cartes.filter(carteOk);
-    ok.forEach(function (c) { c.querySelectorAll(".versions li").forEach(function (li) { li.hidden = !versionOk(li); }); majPrix(c); });
+    var ok = cartes.filter(function (c) { return carteOk(c, applique); }), nv = 0;
+    ok.forEach(function (c) { c.querySelectorAll(".versions li").forEach(function (li) { li.hidden = !versionOk(li, applique); if (!li.hidden) nv++; }); majPrix(c); });
     ok.sort(function (a, b) { return valeurTri(a) - valeurTri(b); }).forEach(function (c) { res.appendChild(c); });
-    nEl.textContent = ok.length ? (ar ? ok.length + " طراز" : nb(ok.length) + (ok.length > 1 ? " modèles" : " modèle")) : T("Aucun modèle : retirez un critère.", "لا شيء: احذف معياراً");
+    nEl.textContent = ok.length ? (ar ? nv + " نسخة · " + ok.length + " طراز" : nb(nv) + (nv > 1 ? " versions" : " version") + " · " + nb(ok.length) + (ok.length > 1 ? " modèles" : " modèle"))
+      : T("Aucune voiture neuve ne correspond : retirez un filtre.", "لا توجد سيارة مطابقة: احذف تصفية.");
   }
+  function versResultats() { var t = $("neuf-titre"); if (t && t.scrollIntoView) setTimeout(function () { t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
   function choisir(s, defiler) {
     sections.forEach(function (x) { x.classList.toggle("vue", x.id === "marque-" + s); });
     document.querySelectorAll(".tuile,.mini").forEach(function (t) { t.classList.toggle("choisie", t.dataset.marque === s); });
     var x = $("marque-" + s);
     if (x && defiler) x.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  function remplirModeles() {
+    var s = $("n-modele"), m = F("n-marque"), avant = s.value;
+    s.length = 1;
+    (MODELES[m] || []).slice().sort().forEach(function (x) { var o = el("option", null, x); o.value = x; s.appendChild(o); });
+    s.value = (MODELES[m] || []).indexOf(avant) >= 0 ? avant : "";
+  }
   function toutEffacer() {
-    choix = {}; q.value = "";
-    document.querySelectorAll("#outils-neuf .choix button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    q.value = ""; tout = false; applique = [];
+    if (panneau) [].forEach.call(panneau.querySelectorAll("select,input"), vider);
+    remplirModeles();
   }
   document.addEventListener("click", function (ev) {
     var a = ev.target.closest && ev.target.closest("a[data-marque]");
-    if (a) {
-      ev.preventDefault(); toutEffacer();
-      history.replaceState(null, "", "#marque-" + a.dataset.marque);
-      choisir(a.dataset.marque, true);
-      charger().then(filtrer); return;
-    }
-    var bt = ev.target.closest && ev.target.closest("#outils-neuf .choix button");
-    if (bt) {
-      var bloc = bt.parentNode, g = bloc.dataset.f, v = bt.dataset.v, l = choix[g] || [], deja = l.indexOf(v) >= 0;
-      if (bloc.hasAttribute("data-multi")) l = deja ? l.filter(function (x) { return x !== v; }) : l.concat([v]);
-      else l = deja ? [] : [v];
-      choix[g] = l;
-      bloc.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", l.indexOf(b.dataset.v) >= 0 ? "true" : "false"); });
-      charger().then(filtrer);
-    }
+    if (!a) return;
+    ev.preventDefault(); toutEffacer();
+    history.replaceState(null, "", "#marque-" + a.dataset.marque);
+    choisir(a.dataset.marque, true);
+    charger().then(filtrer);
   });
-  eff.addEventListener("click", function () { toutEffacer(); filtrer(); });
+  if (panneau) {
+    var premier = function () { charger(); };
+    panneau.addEventListener("focusin", premier);
+    panneau.addEventListener("pointerdown", premier);
+    $("plus-filtres").addEventListener("toggle", premier);
+    panneau.addEventListener("change", function (ev) { if (ev.target.id === "n-marque") remplirModeles(); majBouton(); });
+    panneau.addEventListener("input", majBouton);
+    $("effacer").addEventListener("click", function () { [].forEach.call(panneau.querySelectorAll("select,input"), vider); remplirModeles(); majBouton(); });
+    voir.addEventListener("click", function () {
+      charger().then(function () { applique = choisis(); tout = true; filtrer(); versResultats(); });
+    });
+  }
+  puces.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-retire]");
+    if (!b) return;
+    var id = b.dataset.retire;
+    if (id === "*") toutEffacer();
+    else if (id === "q") q.value = "";
+    else { if ($(id)) vider($(id)); if (id === "n-marque") remplirModeles(); applique = choisis(); }
+    if (!applique.length && !norm(q.value)) tout = false;
+    filtrer();
+  });
+  $("neuf-cherche").addEventListener("submit", function (ev) { ev.preventDefault(); charger().then(function () { filtrer(); versResultats(); }); });
   q.addEventListener("focus", charger);
   q.addEventListener("input", function () { charger().then(filtrer); });
-  tri.addEventListener("change", filtrer);
-  document.querySelector(".plus-f") && document.querySelector(".plus-f").addEventListener("toggle", charger);
+  tri.addEventListener("change", function () { tout = true; charger().then(filtrer); });
   if (location.hash.indexOf("#marque-") === 0) { choisir(location.hash.slice(8), true); charger().then(filtrer); }
   window.chargerNeuf = charger; // crochet des tests
 })();

@@ -1,8 +1,8 @@
 /* Pages des annonces, du marché, de la location, du neuf et des pièces (VO, 02/12/2026) — maquette C choisie par Ahmed
    (« marché d'abord », maquettes VO.7/v2.html) : couleurs du site + UN accent jaune « marquage routier » ; élément fort = la jauge de prix. */
 .vo{--jaune:#F2B705;--j1:#1E7B4C;--j2:#4F8A2E;--j3:#6B7280;--j4:#A85F0F;--j5:#B42318;max-width:780px;margin:0 auto;padding-bottom:40px}
-@media (prefers-color-scheme:dark){.vo,.panneau{--j1:#4CC487;--j2:#9BCB6B;--j3:#A3A9B5;--j4:#EDA557;--j5:#F0857A}}
-.vo svg.i,.panneau svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+@media (prefers-color-scheme:dark){.vo{--j1:#4CC487;--j2:#9BCB6B;--j3:#A3A9B5;--j4:#EDA557;--j5:#F0857A}}
+.vo svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .vo .zone{padding:16px}
 .vo h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:4px 0 14px;letter-spacing:-.01em}
 .vo .fil{margin:0 0 6px;font-size:14px;color:var(--doux)}
@@ -10,7 +10,7 @@
 .vo .chiffres{font-size:14px;color:var(--doux);margin:12px 0 0}
 .vo .cherche{display:flex;align-items:center;gap:10px;background:var(--carte);border:1.5px solid var(--ligne);border-radius:14px;padding:0 6px 0 14px}
 .vo .cherche input{flex:1;min-width:0;min-height:52px;border:0;background:none;outline:none;color:var(--texte);font:inherit;font-size:17px}
-.vo .cherche button,.panneau .pied button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--vert);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.vo .cherche button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--vert);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .vo .categories{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px 4px}
 .vo .categories button{flex:0 0 auto;width:76px;min-height:76px;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;color:var(--doux);cursor:pointer}
 .vo .categories button svg{width:30px;height:30px}
@@ -23,13 +23,13 @@
 .vo .pres{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:52px;padding:0 6px 0 14px;border-radius:12px;background:var(--jaune);color:#1F2329;font-weight:700}
 .vo .pres select{flex:1}
 .vo .pres select{min-height:40px;min-width:0;border:0;border-radius:8px;background:#fff;color:#1F2329;font:inherit;font-weight:600;padding:0 8px}
-.vo details.repli,.panneau details.repli{border-top:1px solid var(--ligne);background:var(--carte)}
+.vo details.repli{border-top:1px solid var(--ligne);background:var(--carte)}
 .vo .liste-repli{border-bottom:1px solid var(--ligne)}
-.vo details.repli>summary,.panneau details.repli>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;list-style:none;cursor:pointer;font-weight:700}
-.vo details.repli>summary::-webkit-details-marker,.panneau details.repli>summary::-webkit-details-marker{display:none}
+.vo details.repli>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;list-style:none;cursor:pointer;font-weight:700}
+.vo details.repli>summary::-webkit-details-marker{display:none}
 .vo details.repli>summary .n{margin-inline-start:auto;font-weight:400;color:var(--doux);font-size:14px}
-.vo details.repli>summary::after,.panneau details.repli>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--doux);border-bottom:2px solid var(--doux);transform:rotate(45deg);margin:0 4px 4px 6px}
-.vo details.repli[open]>summary::after,.panneau details.repli[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.vo details.repli>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--doux);border-bottom:2px solid var(--doux);transform:rotate(45deg);margin:0 4px 4px 6px}
+.vo details.repli[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .vo .zone-in{padding:0 16px 14px}
 .vo .classement{list-style:none;margin:0;padding:0 16px 12px}
 .vo .zone-in .classement{padding:0}
@@ -45,7 +45,6 @@
 .vo table.bareme th,.vo table.bareme td{padding:8px 6px;border-bottom:1px solid var(--ligne);text-align:start}
 .vo .entete-liste{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:20px 16px 8px}.vo .outils-liste{display:flex;align-items:center;gap:8px;margin-inline-start:auto;max-width:100%}.vo .tri{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--doux,inherit);min-width:0}.vo .tri select{min-height:44px;padding:0 10px;border:1.5px solid var(--ligne);border-radius:10px;background:var(--carte);color:var(--texte);font:inherit;font-size:15px;max-width:52vw;text-overflow:ellipsis}
 .vo .entete-liste h2{margin:0;font-size:21px}
-.vo .filtres-btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--ligne);border-radius:10px;background:var(--carte);color:var(--texte);font:inherit;font-weight:600;cursor:pointer}
 .vo .resume{margin:0;padding:0 16px 8px;color:var(--doux);font-size:14px}
 .vo .liste{background:var(--carte);border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne)}
 .vo .an{display:grid;grid-template-columns:128px 1fr;gap:12px;padding:14px 16px}
@@ -77,32 +76,13 @@
 .vo .estimation input{min-height:44px;border:1.5px solid var(--ligne);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--texte);font:inherit;width:100%}
 .vo ul.liens{padding-inline-start:20px}.vo ul.liens li{margin:8px 0}.vo ul.liens a{color:var(--vert);font-weight:700}
 .vo .explications{padding-top:24px}
-/* panneau des filtres : plein écran sur téléphone */
-.panneau{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;color:var(--texte)}
-.panneau[hidden]{display:none}
-.panneau header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--carte);border-bottom:1px solid var(--ligne)}
-.panneau header h2{margin:0 auto;font-size:19px}
-.panneau header button{min-height:44px;min-width:44px;border:0;background:none;color:var(--vert);font:inherit;font-weight:600;cursor:pointer}
-.panneau .corps{flex:1;overflow:auto}
-.panneau .pied{padding:12px 16px;background:var(--carte);border-top:1px solid var(--ligne)}
-.panneau .pied button{width:100%;min-height:52px;font-size:18px}
-.panneau .grille{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 14px}
-.panneau .grille label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--doux)}
-.panneau .grille label.large{grid-column:1/-1}
-.panneau .grille label.case{flex-direction:row;align-items:center;gap:8px;color:var(--texte)}
-.panneau .grille label.case input{width:22px;height:22px}
-.panneau select,.panneau input[type=number]{min-height:44px;border:1.5px solid var(--ligne);border-radius:10px;padding:0 10px;background:var(--carte);color:var(--texte);font:inherit;width:100%}
-@media (prefers-color-scheme:dark){.vo .cherche button,.panneau .pied button{color:#0E1222}}
-@media (min-width:900px){.panneau{inset:0 0 0 auto;width:440px;box-shadow:-8px 0 30px rgba(0,0,0,.2)}[dir=rtl] .panneau{inset:0 auto 0 0}}
+@media (prefers-color-scheme:dark){.vo .cherche button,.vo .btn-voir{color:#0E1222}}
 @media (max-width:380px){.vo .an{grid-template-columns:104px 1fr}}
 .vo .lien-echeances{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:52px;padding:8px 14px;border-radius:12px;border:1px solid var(--bord, rgba(127,127,127,.35));color:inherit;text-decoration:none;background:var(--carte, transparent)}
 .vo .lien-echeances>span:first-of-type{flex:1;line-height:1.35}
 .vo .lien-echeances .fl{font-size:1.4em;opacity:.7}
 /* 03/12/2026 : panneau complet de l'étude — critères masqués selon la catégorie, puces des filtres actifs, nombre de filtres sur le bouton */
-.panneau [hidden],.vo .puces[hidden],.vo .nf[hidden]{display:none!important}
-.panneau details.repli>summary .n{margin-inline-start:auto;min-width:22px;text-align:center;border-radius:11px;background:var(--jaune,#F2B705);color:#1F2329;font-size:13px;line-height:22px}
-.panneau details.repli>summary .n:empty{display:none}
-.panneau .grille label.case{min-height:44px}
+.vo .filtres-en-ligne [hidden],.vo .puces[hidden],.vo .nf[hidden]{display:none!important}
 .vo .nf{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--jaune);color:#1F2329;font-size:13px;line-height:22px;text-align:center}
 .vo .puces{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
 .vo .puce{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1.5px solid var(--ligne);border-radius:22px;background:var(--carte);color:var(--texte);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -115,10 +95,6 @@
 .tm a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph-mo{flex:none;width:56px;height:42px;border-radius:6px;object-fit:cover;background:var(--ligne)}
 .vo .classement li{align-items:center}
-.outils-neuf{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
-.outils-neuf input{flex:1 1 100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte);color:inherit;font:inherit}
-.outils-neuf select{flex:1 1 40%;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;padding:0 8px}
-.n-neuf{flex:1 1 100%;margin:0;color:var(--doux);font-size:14px}
 .vo h2.sous{font-size:17px;margin:18px 16px 8px}
 .cartes-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:0 16px}
 .mini{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--ligne);border-radius:12px;background:var(--carte);color:inherit;text-decoration:none}
@@ -143,21 +119,6 @@
 .js-neuf .fiche-marque{display:none}.js-neuf .fiche-marque.vue{display:block}
 .js-neuf .modele-neuf.cache{display:none}
 .vo button.filtres-haut{width:100%;font:inherit;color:inherit;text-align:start;cursor:pointer;background:var(--carte)}
-/* 03/12/2026 : filtres du neuf en boutons, résultats triés, fiche technique de chaque version */
-.titre-f{flex:1 1 100%;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--doux)}
-.choix{flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
-.choix::-webkit-scrollbar{display:none}
-.choix button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
-.choix button[aria-pressed=true]{background:var(--jaune,#F2B705);border-color:var(--jaune,#F2B705);color:#1F2329;font-weight:700}
-.choix button:disabled{opacity:.4;cursor:default}
-.choix .cpt{font-size:12px;opacity:.75}
-.plus-f{flex:1 1 100%;border:1px solid var(--ligne);border-radius:12px;padding:0 12px;background:var(--carte)}
-.plus-f>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
-.plus-f .nf{min-width:22px;text-align:center;border-radius:11px;background:var(--jaune,#F2B705);color:#1F2329;font-size:13px;line-height:22px}
-.barre-res{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.barre-res .n-neuf{flex:1 1 auto;font-weight:700;color:inherit}
-.barre-res select{min-height:40px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;padding:0 8px}
-.barre-res .effacer{min-height:40px;border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .cartes-neuf.resultats{padding:0 16px 16px}
 .mq-carte{display:none;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;color:var(--doux)}
 .mq-carte .logo-mq{width:22px;height:22px;padding:2px}
@@ -187,7 +148,40 @@
 /* 03/12/2026 — grille de design (règles vérifiables) : zones à toucher >= 44 px, contour clavier de la recherche */
 .vo .cherche:focus-within{border-color:var(--vert);box-shadow:0 0 0 3px var(--vert-clair)}
 .vo .pres select{min-height:44px}
-.choix button{min-height:44px;min-width:44px;justify-content:center}
 .vo a.tm{min-height:44px}
 .vo .an h3 a{display:inline-block;padding:12px 0;margin:-12px 0}
 .vo .fil a{color:var(--vert)}  /* « Accueil » du fil était blanc sur fond clair (contraste 1,1 : invisible) sur marche/ et neuf/ */
+/* 03/12/2026 (Ahmed : « pourquoi le filtre ouvre une nouvelle fenêtre ? ») : filtres SUR PLACE comme l'Immobilier, commun aux annonces,
+   à la location et au neuf (tools/blocs_vo.py coquille_filtres) : essentiels visibles, « + Plus de filtres » repliable, « Voir les N … » dessous */
+.vo .filtres-en-ligne{margin-top:12px;padding:12px;border:1.5px solid var(--ligne);border-radius:14px;background:var(--carte)}
+.vo .filtres-en-ligne .grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.vo .filtres-en-ligne .grille{grid-template-columns:repeat(4,minmax(0,1fr))}.vo .plus-filtres .grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.vo .filtres-en-ligne .grille label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:14px;color:var(--doux)}
+.vo .filtres-en-ligne .grille label.case{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--texte)}
+.vo .filtres-en-ligne .grille label.case input{flex:none;width:22px;height:22px;margin:0}
+.vo .filtres-en-ligne select,.vo .filtres-en-ligne input[type=number]{width:100%;min-height:44px;border:1.5px solid var(--ligne);border-radius:10px;padding:0 10px;background:var(--carte);color:var(--texte);font:inherit;font-size:15px}
+.vo .plus-filtres{margin-top:10px;border-top:1px dashed var(--ligne);padding-top:4px}
+.vo .plus-filtres>summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;font-weight:700;color:var(--vert)}
+.vo .plus-filtres>summary::-webkit-details-marker{display:none}
+.vo .plus-filtres>summary::before{content:"+";font-size:20px;line-height:1}
+.vo .plus-filtres[open]>summary::before{content:"−"}
+.vo .groupe-f{margin:10px 0 0;padding:0;border:0;min-width:0}
+.vo .groupe-f legend{padding:0;margin-bottom:6px;font-weight:700;font-size:15px;color:var(--texte)}
+.vo .actions-filtres{display:flex;justify-content:flex-end;margin:8px 0 0}
+.vo .actions-filtres button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--vert);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.vo .btn-voir{display:block;width:100%;margin-top:12px;min-height:52px;border:0;border-radius:12px;background:var(--vert);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.vo .puce.tout-effacer{border-style:dashed;color:var(--vert)}
+.vo .zone-f{padding:12px 16px 0}
+/* photo du modèle neuf (champ « photo » de donnees/neuf.json), sinon logo de la marque sur fond neutre */
+.ph-neuf{margin:-12px -12px 10px;border-radius:12px 12px 0 0;overflow:hidden;background:var(--ligne)}
+.ph-neuf img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.ph-neuf.sans-photo{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;max-height:96px;background:rgba(127,127,127,.1)}
+.ph-neuf.sans-photo .logo-mq{width:56px;height:56px;padding:6px}
+.ph-neuf .credit-ph{padding:4px 8px;font-size:12px;color:var(--doux);background:var(--carte)}
+.ph-neuf .credit-ph a{color:var(--vert)}
+.vo .filtres-en-ligne input:focus-visible{outline:3px solid var(--vert);outline-offset:2px}  /* grille de design : contour clavier aussi sur les cases et les prix */
+.vo .plus-filtres>summary::after,.versions details>summary::after{content:none}   /* pas de 2e signe (« ＋ » commun de style.css) */
+.vo .filtres-en-ligne label.case{white-space:normal;line-height:1.25;font-weight:600;min-width:0;padding:6px 10px}
+.ph-neuf.sans-photo{aspect-ratio:auto;max-height:none;height:76px}
+@media (prefers-color-scheme:dark){.vo .btn-voir{color:#0E1222}}   /* mode sombre (§ 65) : texte foncé sur le vert clair, déclaré APRÈS .btn-voir */
+.vo #titre-liste,.vo #neuf-titre{scroll-margin-top:118px}   /* titre + « Trier » jamais caché sous l'en-tête et le menu collants après « Voir les N … » */

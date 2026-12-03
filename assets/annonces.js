@@ -181,7 +181,7 @@
     etat.montres += PAR_PAGE; afficher();
   });
 
-  // ---- filtres (panneau plein écran, tools/panneau-filtres.html) : chaque contrôle « f-… » a son test ; critère sans objet pour la
+  // ---- filtres (sur place, tools/panneau-filtres.html) : chaque contrôle « f-… » a son test ; critère sans objet pour la
   // catégorie choisie (data-cats) ou pour « Neuf » (data-sans-neuf) = masqué ET remis à zéro ; puces des filtres actifs ; « Voir N annonces »
   const panneau = $("panneau");
   const F = (id) => $(id) ? ($(id).type === "checkbox" ? ($(id).checked ? "1" : "") : $(id).value) : "";
@@ -228,20 +228,19 @@
   function majBouton() {
     if (!panneau) return;
     const act = new Set(actifs().map((x) => x[0]));
-    panneau.querySelectorAll("details.repli").forEach((d) => {
-      const n = [...d.querySelectorAll("select[id^=f-],input[id^=f-]")].filter((el) => act.has(el.id) || (el.id === "f-gouv" && el.value)).length;
-      const c = d.querySelector("[data-nf]");
-      if (c) c.textContent = n ? String(n) : "";
-    });
-    const nf = $("nf"), total = act.size + (F("f-gouv") ? 1 : 0);
-    [nf, $("nf-haut")].forEach(x => { if (x) { x.textContent = total ? String(total) : ""; x.hidden = !total; } });
+    // nombre sur « + Plus de filtres » : les filtres choisis DANS ce repli (les essentiels restent visibles)
+    const plus = $("plus-filtres"), nf = $("nf");
+    const total = plus ? [...plus.querySelectorAll("select[id^=f-],input[id^=f-]")].filter((el) => act.has(el.id) || (el.id === "f-gouv" && el.value)).length : 0;
+    if (nf) { nf.textContent = total ? String(total) : ""; nf.hidden = !total; }
     if (DONNEES && $("voir-n")) { const n = filtrer().length; $("voir-n").textContent = n ? T(`Voir ${nb(n)} annonces`, `عرض ${n} إعلان`) : T("Aucune annonce : retirez un filtre", "لا يوجد إعلان: احذف تصفية"); }
   }
   function remplirSelects() {
     const mq = {}, mo = {};
     DONNEES.forEach((a) => { if (a.marque) { mq[a.marque] = (mq[a.marque] || 0) + 1; (mo[a.marque] = mo[a.marque] || {})[a.modele || ""] = 1; } });
     const tous = `<option value="">${T("Toutes", "الكل")}</option>`;
+    const avant = F("f-marque");        // choix fait avant la fin du chargement (marques écrites dès le serveur) : gardé
     $("f-marque").innerHTML = tous + Object.keys(mq).sort().map((m) => `<option value="${esc(m)}">${esc(m)} (${nb(mq[m])})</option>`).join("");
+    if (mq[avant]) $("f-marque").value = avant;
     const modeles = () => { const m = F("f-marque"); $("f-modele").innerHTML = tous + (m ? Object.keys(mo[m]).filter(Boolean).sort().map((x) => `<option>${esc(x)}</option>`).join("") : ""); };
     modeles();
     $("f-marque").addEventListener("change", modeles);
@@ -250,17 +249,17 @@
     majDeleg();
     masquer();
   }
-  function ouvrir() { charger().then(() => { masquer(); panneau.hidden = false; document.body.style.overflow = "hidden"; const f = panneau.querySelector("button[data-ferme]"); if (f) f.focus(); }); }
-  function fermer() { panneau.hidden = true; document.body.style.overflow = ""; lancer(); }
-  if ($("ouvre-filtres")) $("ouvre-filtres").addEventListener("click", ouvrir);
-  // 03/12/2026 (Ahmed) : grand bouton « Filtres » en haut de l'accueil, à la place de l'encart « Mes échéances » (déjà dans le menu)
-  if ($("ouvre-filtres-haut")) $("ouvre-filtres-haut").addEventListener("click", ouvrir);
+  // 03/12/2026 (Ahmed : « pourquoi le filtre ouvre une nouvelle fenêtre ? ») : filtres SUR PLACE comme l'Immobilier (essentiels visibles,
+  // « + Plus de filtres » repliable, « Voir N annonces » en dessous) ; les annonces se chargent au 1er geste dans le bloc (§ 60)
   if (panneau) {
-    panneau.addEventListener("click", (e) => { if (e.target.closest("[data-ferme]")) fermer(); });
-    panneau.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+    const premier = () => { charger().then(() => { masquer(); }); };
+    panneau.addEventListener("focusin", premier);
+    panneau.addEventListener("pointerdown", premier);
+    if ($("plus-filtres")) $("plus-filtres").addEventListener("toggle", premier);
     panneau.addEventListener("change", majBouton);
     panneau.addEventListener("input", majBouton);
-    $("effacer").addEventListener("click", () => { panneau.querySelectorAll("select:not(#f-tri),input").forEach(vider); majDeleg(); majBouton(); });
+    $("effacer").addEventListener("click", () => { panneau.querySelectorAll("select,input").forEach(vider); majDeleg(); majBouton(); });
+    $("voir-n").addEventListener("click", () => { lancer(); versListe(); });
   }
 
   // ---- puces des filtres actifs, en haut de la liste : un toucher retire le filtre
@@ -280,14 +279,23 @@
       const val = el.type === "checkbox" ? "" : el.tagName === "SELECT" ? el.options[el.selectedIndex].textContent.replace(/ \(\d[\d  ]*\)$/, "").trim() : nb(v);
       p.push([id, val ? `${libelle(el)} : ${val}` : libelle(el)]);
     });
-    puces.innerHTML = p.map(([id, t]) => `<button type="button" class="puce" data-retire="${id}" aria-label="${esc(T(`Retirer le filtre ${t}`, `حذف التصفية ${t}`))}">${esc(t)}<span aria-hidden="true">×</span></button>`).join("");
+    puces.innerHTML = p.map(([id, t]) => `<button type="button" class="puce" data-retire="${id}" aria-label="${esc(T(`Retirer le filtre ${t}`, `حذف التصفية ${t}`))}">${esc(t)}<span aria-hidden="true">×</span></button>`).join("")
+      + (p.length > 1 ? `<button type="button" class="puce tout-effacer" data-retire="*">${T("Tout effacer", "مسح الكل")}</button>` : "");
     puces.hidden = !p.length;
   }
   if (puces) puces.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-retire]");
     if (!b) return;
     const id = b.dataset.retire;
-    if (id === "q") { etat.q = ""; if ($("q")) $("q").value = ""; }
+    if (id === "*") {        // « Tout effacer » : recherche, filtres, neuf / occasion, près de chez moi
+      etat.q = ""; etat.nom = ""; etat.piece = ""; etat.etat = ""; etat.moi = ""; if ($("q")) $("q").value = ""; if (moi) moi.value = "";
+      try { localStorage.removeItem(MEMOIRE); } catch (x) { /* rien */ }
+      if (boutonsEtat) boutonsEtat.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.etat === ""));
+      if (panneau) panneau.querySelectorAll("select,input").forEach(vider);
+      if ($("f-marque")) $("f-marque").dispatchEvent(new Event("change"));
+      majDeleg(); masquer();
+    }
+    else if (id === "q") { etat.q = ""; if ($("q")) $("q").value = ""; }
     else if (id === "nom") etat.nom = "";
     else if (id === "piece") etat.piece = "";
     else if (id === "etat") { etat.etat = ""; if (boutonsEtat) boutonsEtat.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.etat === "")); masquer(); }

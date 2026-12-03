@@ -31,14 +31,14 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261203p"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261203r"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
 import blocs_vo as BV  # noqa: E402  (annonces, marché, neuf, pièces : HTML lisible par Google, 02/12/2026)
 MEMOIRE = "donnees/lastmod.json"
 CSP = ("default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://www.affare.tn; "
+       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org; "
        "connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; "
        "form-action 'self' https://formspree.io")
 
@@ -126,10 +126,11 @@ def page(chemin_page, meta, corps):
 <meta name="theme-color" content="#2B3990">
 <meta property="og:title" content="{meta.get('og_titre', meta['titre'])}">
 <meta property="og:description" content="{meta.get('og_description', meta['description'])}">
-<meta property="og:image" content="{BASE}assets/og-image-v3.jpg">
+<meta property="og:image" content="{BASE}assets/og-image-v4.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{BASE}assets/og-image-v4.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Auto Moto Tunisie">
 <meta property="og:url" content="{BASE}{chemin_page.rsplit('index.html', 1)[0]}">
