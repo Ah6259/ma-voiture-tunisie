@@ -1,0 +1,118 @@
+{
+ "maj": "2026-12-02",
+ "note": "Liens simples seulement (aucune donnée copiée). Chaque site a répondu le 02/12/2026.",
+ "neuves": [
+  {
+   "nom": "Vidange.tn",
+   "url": "https://vidange.tn/",
+   "quoi": "Pièces d'entretien neuves (filtres, freinage…), recherche de la pièce par immatriculation, vente en ligne.",
+   "quoi_ar": "قطع صيانة جديدة (مصافي، فرامل…)، بحث عن القطعة برقم التسجيل، بيع عبر الإنترنت."
+  },
+  {
+   "nom": "AutoPart",
+   "url": "https://autopart.tn/",
+   "quoi": "Pièces neuves toutes marques, vente en ligne avec livraison partout en Tunisie.",
+   "quoi_ar": "قطع جديدة لكل العلامات، بيع عبر الإنترنت مع توصيل لكامل تونس."
+  },
+  {
+   "nom": "Autiva",
+   "url": "https://autiva.tn/",
+   "quoi": "Pièces neuves toutes marques, livraison à domicile ou chez votre mécanicien.",
+   "quoi_ar": "قطع جديدة لكل العلامات، توصيل إلى المنزل أو إلى الميكانيكي."
+  },
+  {
+   "nom": "Karhabtk",
+   "url": "https://www.karhabtk.tn/",
+   "quoi": "Boutique en ligne de pièces auto neuves (filtres, entretien…).",
+   "quoi_ar": "متجر إلكتروني لقطع السيارات الجديدة (مصافي، صيانة…)."
+  },
+  {
+   "nom": "PiecesAutos.tn",
+   "url": "https://www.piecesautos.tn/",
+   "quoi": "Vente en ligne de pièces de rechange neuves (freinage, filtres…).",
+   "quoi_ar": "بيع عبر الإنترنت لقطع الغيار الجديدة (فرامل، مصافي…)."
+  },
+  {
+   "nom": "Marjen Asian Parts",
+   "url": "https://www.autoparts.tn/",
+   "quoi": "Pièces neuves pour voitures japonaises et coréennes (Kia, Hyundai, Toyota, Nissan, Suzuki…).",
+   "quoi_ar": "قطع جديدة للسيارات اليابانية والكورية (كيا، هيونداي، تويوتا، نيسان، سوزوكي…)."
+  }
+ ],
+ "occasion": [
+  {
+   "nom": "piecesoccasion.tn",
+   "url": "https://piecesoccasion.tn/",
+   "quoi": "Annonces de pièces auto d'occasion entre particuliers et professionnels, par marque et modèle, sans commission.",
+   "quoi_ar": "إعلانات قطع سيارات مستعملة بين الخواص والمهنيين، حسب العلامة والطراز، دون عمولة."
+  },
+  {
+   "nom": "Tunisie casse",
+   "url": "http://www.tunisiecasse.com/",
+   "quoi": "Demande de pièce d'occasion relayée à un réseau d'une vingtaine de casses en Tunisie (adresse en http seulement).",
+   "quoi_ar": "طلب قطعة مستعملة يُرسل إلى شبكة من حوالي عشرين محل خردة في تونس (العنوان بـ http فقط)."
+  }
+ ],
+ "reparateurs": [
+  {
+   "metier": "Mécanicien",
+   "url": "https://pros.clicvia.com/metier/mecanicien/",
+   "metier_ar": "ميكانيكي"
+  },
+  {
+   "metier": "Carrossier",
+   "url": "https://pros.clicvia.com/metier/carrossier/",
+   "metier_ar": "سمكري (هيكل السيارة)"
+  },
+  {
+   "metier": "Diagnostic auto (valise)",
+   "url": "https://pros.clicvia.com/metier/diagnostic-auto/",
+   "metier_ar": "تشخيص السيارة (الحاسوب)"
+  },
+  {
+   "metier": "Pneus",
+   "url": "https://pros.clicvia.com/metier/pneus/",
+   "metier_ar": "العجلات"
+  },
+  {
+   "metier": "Batteries auto",
+   "url": "https://pros.clicvia.com/metier/batteries/",
+   "metier_ar": "بطاريات السيارات"
+  },
+  {
+   "metier": "Pièces détachées neuves",
+   "url": "https://pros.clicvia.com/metier/pieces-auto/",
+   "metier_ar": "قطع غيار جديدة"
+  },
+  {
+   "metier": "Pièces d'occasion et casses",
+   "url": "https://pros.clicvia.com/metier/pieces-occasion/",
+   "metier_ar": "قطع مستعملة ومحلات الخردة"
+  },
+  {
+   "metier": "Lavage auto",
+   "url": "https://pros.clicvia.com/metier/lavage-auto/",
+   "metier_ar": "غسيل السيارات"
+  },
+  {
+   "metier": "Concessionnaires",
+   "url": "https://pros.clicvia.com/metier/concessionnaire/",
+   "metier_ar": "الوكلاء"
+  },
+  {
+   "metier": "Stations-service",
+   "metier_ar": "محطات البنزين",
+   "url": "https://pros.clicvia.com/metier/station-service/"
+  },
+  {
+   "metier": "Motos et scooters (vente et réparation)",
+   "metier_ar": "الدراجات النارية (بيع وتصليح)",
+   "url": "https://pros.clicvia.com/metier/motos/"
+  }
+ ],
+ "reparateurs_absents": [
+  "Électricien auto (la page « electricien » de l'annuaire = électriciens du bâtiment)",
+  "Pare-brise / vitrage auto",
+  "Huiles et vidange"
+ ]
+}

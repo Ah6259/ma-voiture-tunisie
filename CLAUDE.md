@@ -226,3 +226,47 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   Améliorer l'étape = le module (projets-ahmed), puis `synchroniser.py`, reconstruire, tests, envoyer (robot `pass-commun.yml`).
 - Gabarit `tools/gabarits/pass.html` : chaque `<div class="paie" data-paie="…">` est REFAIT d'après le module par `construire.py`
   (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » du gabarit sont gardés. VERSION 20261130c.
+
+## 02-03/12/2026 — GRAND SITE DES VÉHICULES (VO.2 à VO.10, PUBLIÉ le 03/12/2026, contrôle complet ANOMALIES 0)
+- **Robot `annonces.yml`** (chaque nuit 1h47) : `robot/collecter.py` lit les pages de LISTE des sites d'annonces autorisés (`robot/sources.py` ;
+  identifiant `ClicviaVoitureBot/1.0`, 2 s entre deux pages, robots.txt lu avec NOTRE identifiant, arrêt au moindre 401/403/429/503/protection),
+  garde seulement des faits (marque, modèle, année, km, énergie, boîte, CV, clim, gouvernorat, prix, date, lien, photo = adresse chez la source ;
+  jamais texte, téléphone ni nom). Lecture des faits : `robot/vehicules.py` (10 catégories de véhicules). Source en panne : anciennes annonces gardées
+  (≤ 60 jours), rouge après 2 jours (§ 51). Fichiers : `donnees/annonces.json` (compact cols + a, chargé au 1er geste, § 60), `annonces-accueil.json`
+  (30 bonnes affaires écrites dans la page), `annonces-location.json`, `marche.json`, `historique-modeles.json` (jamais effacé), `ia-mesure.json`,
+  `sources-etat.json`. `python robot/collecter.py --hors-ligne` refait IA + observatoire sans réseau.
+- **IA du prix** (`robot/prix_ia.py`, règles d'Ahmed) : semblables = même catégorie, marque, modèle, état ; écart de km 0 à 29 999 (les deux connus) ;
+  deux ans d'écart au plus ; énergie / boîte / clim égales quand les deux sont dites (avec clim jamais comparée à sans) ; ≥ 3 semblables sinon aucun avis (règles assouplies par Ahmed le 02/12 (nuit) : avant 9 999 km, un an, 5) ;
+  médiane sans les prix aberrants ; 5 niveaux (≤ -15 %, ≤ -5 %, < +5 %, < +15 %, au-delà). Mesure interne (erreur médiane) dans ia-mesure.json.
+- **Observatoire** (`robot/observatoire.py`) : relevé hebdomadaire modèle × année, indice à échantillon constant, variations 1/3/6/12 mois, pente %/mois,
+  prix par gouvernorat (même modèle + année, ≥ 3 annonces). Historique depuis le 02/12/2026.
+- **Pages** (gabarits bilingues, maquette C « marché d'abord ») : `annonces/`, `marche/`, `location/`, `neuf/`, `pieces-reparateurs/` ; blocs
+  `<!--BLOC:nom-->` remplis par `tools/blocs_vo.py` à la construction (HTML en clair pour Google) ; `assets/annonces.css|js`. CSP img-src élargie aux
+  photos des sources. Prix du neuf : `robot/neuf.py` (lancé à la main, sites officiels AUTORISÉS seulement : étude `../prix du neuf - etude 2026-12-02.md`)
+  -> `donnees/neuf.json` ; pièces et réparateurs : `donnees/pieces.json` (liens simples, FR + AR, réparateurs = pros.clicvia.com).
+- Tests : `python tools/test_annonces.py` (hors ligne) + lignes FONCTIONS (a-propos FR + AR) ; le test des noms concurrents de test_site.mjs ignore les
+  `href`/`src` et la CSP (liens et photos vers l'annonce d'origine), jamais le texte visible.
+- 03/12/2026 (décisions d'Ahmed) : IA = 3 semblables, km 0 à 29 999, deux ans d'écart (prix par gouvernorat au même écart) ; prix du neuf = site officiel
+  s'il le permet, sinon catalogue spécialisé avec accord (`type_source` officiel / catalogue, nom du catalogue JAMAIS dans le texte visible) ; Google Trends
+  ne donne aucun modèle de voiture en Tunisie -> recherches de modèles comptées sur NOTRE site (GoatCounter `recherche/<marque-modèle>`, assets/annonces.js) ;
+  moins de 6 bonnes affaires -> la page montre « Dernières annonces » (`genre` de annonces-accueil.json).
+
+## 03/12/2026 — ACCUEIL = ANNONCES, « Mes échéances » à /echeances/ (décisions d'Ahmed)
+- Accueil `/` = page des annonces (gabarit `tools/gabarits/accueil.html`, maquette C) + encart « Mes échéances » ; JSON-LD WebSite/Clicvia
+  (`tools/gabarits/accueil-site.jsonld`) ajouté par `page()` sur l'accueil. L'ancienne page /annonces/ (publiée une heure) est supprimée.
+- « Mes échéances » (ancien accueil) = `tools/sources/echeances.html` -> `/echeances/` (+ ar/) ; « Votre avis » y est (`echeances/#avis`).
+- Menu : Annonces, Prix du marché, Voitures neuves, Location, Pièces et garages, Mes échéances. Code de la route et Auto-écoles RETIRÉS du menu
+  (Ahmed : « qui achète une voiture a déjà son permis ») : au pied de page (clics comptés) et dans l'encadré « Gratuit aussi » de Mes échéances.
+  Pages secondaires (vignette, visite, carburant, achat-vente, entretien, Pass) : pied de page et page Mes échéances.
+- Clic sur un modèle (classement, hausses, phrase) -> `/?modele=Marque Modèle` (assets/annonces.js lit le paramètre) ; phrase d'en-tête sur 2 lignes
+  avec le modèle EXACT (génération écrite dans les titres, ex. « Golf 7 », sinon l'année la plus fréquente : `le_plus_frequent()` de blocs_vo.py).
+- Tests : `ACC = "echeances/index.html"` dans test_site.mjs, `PAGE_AVIS` dans test_avis.mjs, scénarios du visiteur sur echeances/. VERSION 20261203a.
+
+## 03/12/2026 — PANNEAU DE FILTRES COMPLET (reproche d'Ahmed : « nombre de places » manquait ; étude `../etude design 2026-12-02/…` § 3)
+- Faits lus dans le titre + le texte (`criteres()` de `robot/vehicules.py`, FR + AR + dialecte, rien deviné ; seule table : carrosserie des modèles
+  courants `MODELES_CARRO`) ; source qui dit « boutique » (`metadata.publisher.isShop`) -> vendeur pro. Colonnes courtes de `donnees/annonces.json` : `pl` places,
+  `po` portes, `ca` carrosserie / type de moto, `fl` drapeaux (1 4x4, 2 populaire, 4 1re main, 8 FCR), `co` couleur, `px` 1 à débattre / 0 fixe,
+  `eq` bits des équipements, `cc` cylindrée, `vd` p / i (2,2 -> 2,4 Mo).
+- Panneau écrit UNE fois dans `tools/panneau-filtres.html` (repère `<!--BLOC:panneau-->` des gabarits accueil et location) ; `data-cats` / `data-sans-neuf`
+  = critère masqué et remis à zéro ; puces `#puces` retirables ; nombre sur `#voir-n` et `#nf`. Liste de contrôle (fait / non fait chiffré) en tête de
+  `assets/annonces.js`. Tests : test_annonces.py (phrases réelles FR / AR), bloc « panneau des filtres » de test_site.mjs (FR + AR). VERSION 20261203b.

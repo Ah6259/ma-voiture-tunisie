@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr" dir="ltr" translate="no" data-racine="../" data-langue-fixe="fr" data-autre-langue="../ar/location/">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://www.affare.tn; connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noai, noimageai">
+<title>Location de voitures en Tunisie : annonces de toute la Tunisie</title>
+<meta name="description" content="Les annonces de location de voitures, minibus et utilitaires publiées en Tunisie, par gouvernorat, mises à jour chaque nuit. Gratuit.">
+<link rel="alternate" hreflang="fr" href="https://voiture.clicvia.com/location/">
+<link rel="alternate" hreflang="ar" href="https://voiture.clicvia.com/ar/location/">
+<link rel="alternate" hreflang="x-default" href="https://voiture.clicvia.com/location/">
+<link rel="canonical" href="https://voiture.clicvia.com/location/">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma voiture">
+<meta name="theme-color" content="#2B3990">
+<meta property="og:title" content="Louer une voiture en Tunisie">
+<meta property="og:description" content="Les annonces de location de véhicules de toute la Tunisie, au même endroit, chaque nuit.">
+<meta property="og:image" content="https://voiture.clicvia.com/assets/og-image-v2.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://voiture.clicvia.com/location/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="ar_AR">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=20261203b">
+<link rel="stylesheet" href="../assets/annonces.css?v=20261203b">
+<script src="../assets/regles.js?v=20261203b"></script>
+<script src="../assets/page.js?v=20261203b"></script>
+</head>
+<body>
+<header class="entete" id="entete"></header>
+<main class="vo" data-mode="location">
+  <section class="zone">
+    <p class="fil"><a href="../"><span data-l="fr">Accueil</span></a> › <span data-l="fr">Location</span></p>
+    <h1><span data-l="fr">Louer une voiture en Tunisie</span></h1>
+    <form class="cherche" id="estimer" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-label="Marque, modèle" data-aria-ar="الماركة، الطراز" placeholder="Ex. Clio, minibus" data-placeholder-ar="مثال: Clio، ميني باص">
+      <button type="submit"><span data-l="fr">Chercher</span></button>
+    </form>
+    <div class="categories" id="cats" role="group" aria-label="Catégorie" data-aria-ar="الصنف"></div>
+    <label class="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Près de chez moi</span><select id="moi" aria-label="Mon gouvernorat" data-aria-ar="ولايتي"><option value="" data-ar="كل تونس">Toute la Tunisie</option></select></label>
+    <p class="note"><span data-l="fr">Le prix est celui écrit par l’annonceur (par jour ou par mois selon l’annonce) : vérifiez-le sur l’annonce.</span></p>
+  </section>
+  <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Véhicules à louer</span></h2>
+    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><b class="nf" id="nf" hidden></b></button></div>
+  <div class="puces" id="puces" role="group" aria-label="Filtres actifs" data-aria-ar="التصفية المختارة" hidden></div>
+  <p class="resume" id="resume" aria-live="polite"></p>
+  <div class="liste" id="liste"></div>
+  <div class="plus"><button type="button" id="voir-tout" class="btn-principal" hidden><span data-l="fr">Voir plus</span></button></div>
+</main>
+<div class="panneau" id="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-filtres" hidden>
+  <header><button type="button" data-ferme><span data-l="fr">Fermer</span></button><h2 id="titre-filtres"><span data-l="fr">Filtres</span></h2><button type="button" id="effacer"><span data-l="fr">Tout effacer</span></button></header>
+  <div class="corps">
+    <details class="repli" open><summary><span data-l="fr">Le véhicule</span><span class="n" data-nf></span></summary><div class="grille">
+      <label><span data-l="fr">Marque</span><select id="f-marque"></select></label>
+      <label><span data-l="fr">Modèle</span><select id="f-modele"></select></label>
+      <label data-cats="voiture utilitaire"><span data-l="fr">Carrosserie</span><select id="f-carro"><option value="" data-ar="الكل">Toutes</option><option value="ci" data-ar="صغيرة للمدينة">Citadine</option><option value="cp" data-ar="متوسطة (كومباكت)">Compacte</option><option value="be" data-ar="سيدان">Berline</option><option value="su" data-ar="SUV">SUV</option><option value="tt" data-ar="4x4 لكل الطرق">4x4 tout-terrain</option><option value="co" data-ar="كوبيه">Coupé</option><option value="cb" data-ar="مكشوفة">Cabriolet</option><option value="mo" data-ar="عائلية (مونوسباس)">Monospace</option><option value="br" data-ar="ستيشن">Break</option><option value="pu" data-ar="بيك أب">Pick-up</option></select></label>
+      <label data-cats="moto"><span data-l="fr">Type de moto</span><select id="f-type-moto"><option value="" data-ar="الكل">Tous</option><option value="sc" data-ar="سكوتر">Scooter</option><option value="ro" data-ar="رودستر">Roadster</option><option value="tr" data-ar="ترايل">Trail</option><option value="sp" data-ar="رياضية">Sportive</option><option value="cr" data-ar="كروس / إندورو">Cross / enduro</option><option value="qu" data-ar="كواد">Quad</option></select></label>
+      <label data-cats="moto"><span data-l="fr">Cylindrée</span><select id="f-cc"><option value="" data-ar="الكل">Toutes</option><option value="50" data-ar="50 سم³ أو أقل">50 cm³ et moins</option><option value="125" data-ar="من 51 إلى 125 سم³">51 à 125 cm³</option><option value="250" data-ar="من 126 إلى 250 سم³">126 à 250 cm³</option><option value="500" data-ar="من 251 إلى 500 سم³">251 à 500 cm³</option><option value="501" data-ar="أكثر من 500 سم³">Plus de 500 cm³</option></select></label>
+      <label data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><span data-l="fr">Énergie</span><select id="f-energie"><option value="" data-ar="الكل">Toutes</option><option value="essence" data-ar="بنزين">Essence</option><option value="diesel" data-ar="ديزل">Diesel</option><option value="hybride" data-ar="هجينة">Hybride</option><option value="electrique" data-ar="كهربائية">Électrique</option><option value="essence+gpl" data-ar="بنزين + غاز">Essence + GPL</option></select></label>
+      <label data-cats="voiture utilitaire camion bus camping"><span data-l="fr">Boîte</span><select id="f-boite"><option value="" data-ar="الكل">Toutes</option><option value="manuelle" data-ar="يدوية">Manuelle</option><option value="automatique" data-ar="أوتوماتيك">Automatique</option></select></label>
+      <label data-cats="voiture utilitaire"><span data-l="fr">Puissance fiscale</span><select id="f-cv"><option value="" data-ar="الكل">Toutes</option><option value="4" data-ar="4 خيول">4 CV</option><option value="5" data-ar="5 خيول">5 CV</option><option value="6" data-ar="6 خيول">6 CV</option><option value="7" data-ar="7 خيول">7 CV</option><option value="8" data-ar="8 خيول">8 CV</option><option value="9" data-ar="9 خيول">9 CV</option><option value="10" data-ar="10 خيول فأكثر">10 CV et plus</option></select></label>
+      <label data-cats="voiture utilitaire bus camping"><span data-l="fr">Places</span><select id="f-places"><option value="" data-ar="الكل">Toutes</option><option value="2" data-ar="2">2</option><option value="4" data-ar="4">4</option><option value="5" data-ar="5">5</option><option value="6" data-ar="6">6</option><option value="7" data-ar="7">7</option><option value="8" data-ar="8">8</option><option value="9" data-ar="9 فأكثر">9 et plus</option></select></label>
+      <label data-cats="voiture"><span data-l="fr">Portes</span><select id="f-portes"><option value="" data-ar="الكل">Toutes</option><option value="2" data-ar="2">2</option><option value="3" data-ar="3">3</option><option value="4" data-ar="4">4</option><option value="5" data-ar="5">5</option></select></label>
+      <label data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><span data-l="fr">Couleur</span><select id="f-couleur"><option value="" data-ar="الكل">Toutes</option><option value="bl" data-ar="أبيض">Blanc</option><option value="no" data-ar="أسود">Noir</option><option value="gr" data-ar="رمادي">Gris</option><option value="ar" data-ar="فضي">Argent</option><option value="bu" data-ar="أزرق">Bleu</option><option value="ro" data-ar="أحمر">Rouge</option><option value="ve" data-ar="أخضر">Vert</option><option value="be" data-ar="بيج">Beige</option><option value="ma" data-ar="بني">Marron</option><option value="ja" data-ar="أصفر">Jaune</option><option value="or" data-ar="برتقالي">Orange</option><option value="bo" data-ar="خمري">Bordeaux</option></select></label>
+    </div></details>
+    <details class="repli" open><summary><span data-l="fr">Prix et avis de l’IA</span><span class="n" data-nf></span></summary><div class="grille">
+      <label><span data-l="fr">Prix minimum (DT)</span><input id="f-pmin" type="number" inputmode="numeric" min="0" step="500"></label>
+      <label><span data-l="fr">Prix maximum (DT)</span><input id="f-pmax" type="number" inputmode="numeric" min="0" step="500"></label>
+      <label><span data-l="fr">Type de prix</span><select id="f-px"><option value="" data-ar="الكل">Tous</option><option value="1" data-ar="قابل للنقاش">À débattre</option><option value="0" data-ar="سعر نهائي">Prix fixe</option></select></label>
+      <label><span data-l="fr">Avis de l’IA</span><select id="f-avis"><option value="" data-ar="الكل">Tous</option><option value="1" data-ar="صفقة ممتازة">Excellente affaire</option><option value="2" data-ar="صفقة جيدة أو أفضل">Bonne affaire ou mieux</option><option value="3" data-ar="سعر معقول أو أفضل">Prix correct ou mieux</option></select></label>
+    </div></details>
+    <details class="repli" data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot" data-sans-neuf><summary><span data-l="fr">Âge et kilométrage</span><span class="n" data-nf></span></summary><div class="grille">
+      <label><span data-l="fr">Année minimum</span><input id="f-amin" type="number" inputmode="numeric" min="1980" max="2027"></label>
+      <label><span data-l="fr">Kilométrage maximum</span><input id="f-kmax" type="number" inputmode="numeric" min="0" step="10000"></label>
+    </div></details>
+    <details class="repli" data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><summary><span data-l="fr">Équipements et papiers</span><span class="n" data-nf></span></summary><div class="grille">
+      <label class="case" data-cats="voiture utilitaire camion bus camping"><input id="f-clim" type="checkbox"><span data-l="fr">Climatisation</span></label>
+      <label class="case" data-cats="voiture utilitaire camion camping"><input id="f-4x4" type="checkbox"><span data-l="fr">4x4 (4 roues motrices)</span></label>
+      <label class="case" data-cats="voiture"><input id="f-pop" type="checkbox"><span data-l="fr">Voiture populaire</span></label>
+      <label class="case"><input id="f-1main" type="checkbox"><span data-l="fr">Première main</span></label>
+      <label class="case"><input id="f-fcr" type="checkbox"><span data-l="fr">Régime FCR</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-toit" type="checkbox"><span data-l="fr">Toit ouvrant</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-gps" type="checkbox"><span data-l="fr">GPS</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-camera" type="checkbox"><span data-l="fr">Caméra de recul</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-radar" type="checkbox"><span data-l="fr">Radar de recul</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-cuir" type="checkbox"><span data-l="fr">Sièges en cuir</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-jantes" type="checkbox"><span data-l="fr">Jantes alu</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-regul" type="checkbox"><span data-l="fr">Régulateur de vitesse</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-multi" type="checkbox"><span data-l="fr">Écran, Bluetooth</span></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="fr">Vendeur et annonce</span><span class="n" data-nf></span></summary><div class="grille">
+      <label data-sans-neuf><span data-l="fr">Vendeur</span><select id="f-vendeur"><option value="" data-ar="الكل">Tous</option><option value="i" data-ar="خاص">Particulier</option><option value="p" data-ar="محترف (معرض)">Professionnel</option></select></label>
+      <label><span data-l="fr">Date de l’annonce</span><select id="f-date"><option value="" data-ar="الكل">Toutes</option><option value="2" data-ar="اليوم أو أمس">Aujourd’hui ou hier</option><option value="3" data-ar="أقل من 3 أيام">Moins de 3 jours</option><option value="7" data-ar="أقل من أسبوع">Moins d’une semaine</option><option value="30" data-ar="أقل من شهر">Moins d’un mois</option></select></label>
+      <label class="case"><input id="f-photo" type="checkbox"><span data-l="fr">Avec photo</span></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="fr">Lieu et tri</span><span class="n" data-nf></span></summary><div class="grille">
+      <label><span data-l="fr">Gouvernorat</span><select id="f-gouv"></select></label>
+      <label id="l-deleg" hidden><span data-l="fr">Délégation</span><select id="f-deleg"></select></label>
+      <label><span data-l="fr">Trier par</span><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option></select></label>
+    </div></details>
+  </div>
+  <div class="pied"><button type="button" data-ferme id="voir-n"><span data-l="fr">Voir les annonces</span></button></div>
+</div>
+<footer id="pied"></footer>
+<script src="../assets/annonces.js?v=20261203b"></script>
+<script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

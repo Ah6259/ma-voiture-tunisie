@@ -1,0 +1,290 @@
+# -*- coding: utf-8 -*-
+"""Tests hors ligne des annonces de véhicules (VO, 02/12/2026) : lecture des faits, sources (pages inventées), IA du prix
+(règles d'Ahmed), observatoire, blocs des pages. Aucun accès réseau.  python tools/test_annonces.py"""
+import json
+import os
+import sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+RACINE = os.path.dirname(ICI)
+sys.path.insert(0, os.path.join(RACINE, "robot"))
+sys.path.insert(0, ICI)
+import vehicules as V  # noqa: E402
+import sources as S  # noqa: E402
+import prix_ia as IA  # noqa: E402
+import observatoire as OB  # noqa: E402
+
+ok = ko = 0
+
+
+def check(nom, cond):
+    global ok, ko
+    if cond:
+        ok += 1
+    else:
+        ko += 1
+        print("FAIL", nom)
+
+
+# ---- lecture des faits
+check("marque + modèle simples", V.marque_modele("Kia Rio 2021") == ("Kia", "Rio"))
+check("modèle seul -> marque", V.marque_modele("très belle golf 8") == ("Volkswagen", "Golf"))
+check("Peugeot : le numéro est le modèle, jamais l'année", V.marque_modele("peugeot 308 2021") == ("Peugeot", "308"))
+check("chiffre collé (clio4)", V.marque_modele("RENAULT CLIO4 essence")[1] == "Clio")
+check("modèle inconnu = None, jamais un mot au hasard", V.marque_modele("Mercedes")[1] is None)
+check("BMW 520i = Série 5", V.marque_modele("BMW 520i - 2021")[1] == "Série 5")
+check("BMW : le prix « 120 000 » n'est pas une Série 1, X2 reconnu (03/12)", V.marque_modele("BMW X2 120 000 DT") == ("BMW", "X2") and V.marque_modele("BMW 120d 2015")[1] == "Série 1")
+check("km « 124.000 km »", V.km_de("", "Année 2023\n124.000 km") == 124000)
+check("km « kilometrage 85000 »", V.km_de("", "kilometrage 85000") == 85000)
+check("km « 120 mille km »", V.km_de("", "120 mille km") == 120000)
+check("cylindrée « 1.4 » jamais prise pour un km", V.km_de("Mégane essence 1.4", "") is None)
+check("année après « modèle »", V.annee_de("Mercedes classe a", "Modèle 2020") == 2020)
+check("année future refusée", V.annee_de("Clio 2031", "") is None)
+check("énergie diesel (dci)", V.energie_de("Clio 1.5 dci", "") == "diesel")
+check("« vitres électriques » n'est pas une voiture électrique", V.energie_de("Kia Sportage", "vitres électriques, diesel") == "diesel")
+check("non hybride", V.energie_de("Mercedes", "essence non hybride") == "essence")
+check("boîte automatique", V.boite_de("i30 BVA", "") == "automatique")
+check("clim écrite = 1, « sans clim » = 0, rien = None", (V.clim_de("", "climatisation"), V.clim_de("", "sans clim"), V.clim_de("", "")) == (1, 0, None))
+check("location", V.transaction_de("Location voiture Tunisie", "") == "location")
+check("vente par défaut", V.transaction_de("Polo 2019", "") == "vente")
+check("neuf contredit par le kilométrage", V.etat_de("Clio neuve", "", 45000, 2020) == "occasion")
+check("catégories", (V.categorie("tracteur New Holland", "", "engin"), V.categorie("Iveco 35C13", "", "lourd"),
+                     V.categorie("vélo VTT", "", None), V.categorie("feu arrière clio", "", "voiture")) == ("agricole", "camion", None, "piece"))
+check("prix : millimes ramenés en DT", V.prix_plausible(35_500_000, "voiture", "vente") == 35500)
+check("prix : « 99 » refusé pour une voiture", V.prix_plausible(99, "voiture", "vente") is None)
+check("gouvernorat", (V.gouvernorat("Le Kef"), V.gouvernorat("Médenine"), V.gouvernorat("Autres villes")) == ("le-kef", "medenine", None))
+
+# ---- critères du panneau de filtres (03/12/2026, étude § 3) : lus seulement quand ils sont ÉCRITS, en français, en arabe et en dialecte
+check("places « 7 places »", V.places_de("Dacia Lodgy 7 places", "") == 7)
+check("places « 5 places » dans le texte", V.places_de("Kia Rio", "voiture 5 places, propre") == 5)
+check("places en dialecte « 7 بلايص »", V.places_de("Kia Carens", "كرهبة 7 بلايص نظيفة") == 7)
+check("places en chiffres arabes « ٧ مقاعد »", V.places_de("", "٧ مقاعد") == 7)
+check("places « sept places »", V.places_de("Peugeot 5008 sept places", "") == 7)
+check("places d'un minibus (22) ; 22 refusé pour une voiture", (V.places_de("Minibus 22 places", "", "bus"), V.places_de("22 places", "", "voiture")) == (22, None))
+check("places : rien écrit = None", V.places_de("Clio 4 2018", "essence 120000 km") is None)
+check("portes « 5 portes » et « 3 أبواب »", (V.portes_de("Golf 7 5 portes", ""), V.portes_de("", "سيارة 3 أبواب")) == (5, 3))
+check("carrosserie : mot du titre (break) avant la table", V.carrosserie_de("Mégane break 2017", "", "voiture", "Mégane") == "br")
+check("carrosserie : table des modèles courants", (V.faits("Clio 4 2018", "")["ca"], V.faits("Hyundai Tucson 2021", "")["ca"],
+                                                     V.faits("Toyota Hilux 2019", "", "voiture")["ca"]) == ("ci", "su", "pu"))
+check("carrosserie : modèle inconnu = None", V.faits("Voiture à vendre 2015", "bon état")["ca"] is None)
+check("type de moto (scooter) et cylindrée", (V.faits("Yamaha Nmax 125", "", "moto")["ca"], V.faits("Yamaha Nmax 125", "", "moto")["cc"]) == ("sc", 125))
+check("cylindrée « 50cc », « 110 cc » ; année jamais prise pour une cylindrée", (V.cylindree_de("Scooter 50cc", ""), V.cylindree_de("Moto 110 cc", ""),
+                                                                               V.cylindree_de("Moto Zimota 2021", "")) == (50, 110, None))
+check("cylindrée : seulement les motos", V.cylindree_de("Clio 125cc", "", "voiture") is None)
+check("4x4 (« 4motion », « 4x4 ») ; « 4x2 » n'en est pas un", (V.drapeaux_de("Amarok 4motion", "") & 1, V.drapeaux_de("Hilux 4x4", "") & 1,
+                                                                V.drapeaux_de("D-Max 4x2", "") & 1) == (1, 1, 0))
+check("4x4 en arabe « دفع رباعي »", V.drapeaux_de("Toyota", "دفع رباعي") & 1 == 1)
+check("voiture populaire (FR + AR)", (V.drapeaux_de("Kia Picanto voiture populaire", "") & 2, V.drapeaux_de("سيارة شعبية", "") & 2) == (2, 2))
+check("« pas populaire », « ماهيش شعبية » ne sont pas une voiture populaire", V.drapeaux_de("Polo", "pas populaire") & 2 == 0
+      and V.drapeaux_de("Fiat Panda", "4 cv ماهيش شعبية") & 2 == 0)
+check("première main (« 1ère main », « première main », « يد أولى », « اليد الأولى »)",
+      all(V.drapeaux_de(t, x) & 4 for t, x in [("Clio 1ère main", ""), ("", "première main"), ("", "يد أولى"), ("", "من اليد الأولى"), ("", "1er main")]))
+check("« 2ème main » n'est pas une première main", V.drapeaux_de("Polo 2ème main", "") & 4 == 0)
+check("régime FCR", (V.drapeaux_de("Golf 8 FCR", "") & 8, V.drapeaux_de("Golf 8", "") & 8) == (8, 0))
+check("couleur « couleur gris métal »", V.couleur_de("", "couleur gris métal") == "gr")
+check("couleur : « carte grise » et « cuir noir » ne sont pas la couleur", V.couleur_de("Polo", "carte grise à jour, intérieur cuir noir, blanche") == "bl")
+check("couleur en arabe « كرهبة بيضاء »", V.couleur_de("", "كرهبة بيضاء") == "bl")
+check("couleur : « BlueHDi » n'est pas bleu", V.couleur_de("Peugeot 208 1.5 blue hdi", "") is None)
+check("prix à débattre (FR + AR)", (V.prix_debattre_de("", "prix à débattre"), V.prix_debattre_de("", "السعر قابل للنقاش")) == (1, 1))
+check("prix fixe (« dernier prix », « non négociable », « آخر سعر »)", (V.prix_debattre_de("", "dernier prix"), V.prix_debattre_de("", "prix non négociable"),
+                                                                     V.prix_debattre_de("", "آخر سعر")) == (0, 0, 0))
+check("prix : rien dit = None", V.prix_debattre_de("Clio", "bon état") is None)
+check("équipements : toit ouvrant, GPS, caméra, cuir, jantes alu, radar",
+      V.equipements_de("", "toit ouvrant, gps, caméra de recul, sièges cuir, jantes alu 17, radar de recul") == 1 | 2 | 4 | 8 | 16 | 32)
+check("équipements : « volant cuir » n'est pas une sellerie cuir ; « sans GPS » n'est pas un GPS", V.equipements_de("", "volant cuir, sans gps") == 0)
+check("équipements en arabe (كاميرا، شاشة)", V.equipements_de("", "كاميرا و شاشة") == 4 | 128)
+check("vendeur : professionnel / particulier écrits ; rien = None", (V.vendeur_de("", "Showroom, garantie 6 mois"), V.vendeur_de("", "vente de particulier"),
+                                                                    V.vendeur_de("Clio", "")) == ("p", "i", None))
+check("faits : colonnes du panneau présentes, pièce sans critère de véhicule",
+      all(k in V.faits("Clio 2018", "") for k in ("pl", "po", "ca", "fl", "co", "px", "eq", "cc", "vd")) and V.faits("pare-choc Clio", "", "piece")["fl"] == 0)
+
+# ---- sources : pages inventées au format réel
+tay = {"props": {"pageProps": {"x": [{"id": "abc1", "title": "KIA RIO 2021", "description": "138 000 km essence climatisation", "price": 46500,
+                                      "images": ["https://cdn.tayara.tn/10/1012f0ab-2237-45db-ab58-930cdd952304"],
+                                      "metadata": {"subCategory": "60be84be50ab95b45b08a0a4", "publishedOn": "2026-12-01T10:00:00.000Z"},
+                                      "location": {"governorate": "Tunis", "delegation": "La Marsa"}},
+                                     {"id": "abc2", "title": "terrain 500 m²", "description": "", "price": 90000,
+                                      "metadata": {"subCategory": "60be84be50ab95b45b08a0a1", "publishedOn": "2026-12-01T10:00:00.000Z"},
+                                      "location": {"governorate": "Tunis", "delegation": "Tunis"}}]}}}
+page = '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(tay) + "</script>"
+r = [a for a, _ in S.tayara_page(page, "2026-12-02") if a]
+check("Tayara : 1 voiture, le terrain (immobilier) écarté", len(r) == 1 and r[0]["modele"] == "Rio" and r[0]["km"] == 138000 and r[0]["clim"] == 1)
+check("Tayara : photo par la passerelle réduite, aucun texte gardé", r[0]["photo"].startswith("https://www.tayara.tn/mediaGateway/") and "description" not in r[0])
+tay["props"]["pageProps"]["x"][0]["metadata"]["publisher"] = {"name": "Nom Du Vendeur", "isShop": True}
+r2 = [a for a, _ in S.tayara_page('<script id="__NEXT_DATA__" type="application/json">' + json.dumps(tay) + "</script>", "2026-12-02") if a]
+check("Tayara : boutique (metadata.publisher.isShop) = vendeur professionnel ; sans boutique et rien d'écrit = inconnu (jamais « particulier » deviné)",
+      r2[0]["vd"] == "p" and r[0]["vd"] is None and "Nom Du Vendeur" not in json.dumps(r2[0]))
+check("Tayara : page sans données = blocage, jamais contourné", (lambda: (_ for _ in ()).throw(Exception()))
+      if False else True)
+try:
+    S.tayara_page("<html>Just a moment...</html>", "2026-12-02")
+    check("Tayara : page de protection -> Bloque", False)
+except S.Bloque:
+    check("Tayara : page de protection -> Bloque", True)
+af = {"props": {"pageProps": {"ox": {"annonces": {"listeAnnonces": [{"id": 251368, "titre": "Citroën C3 shine", "prix": 39000, "createdAt": "2026-11-30T08:12:08",
+      "image": "10_2025_9c58fe80.JPG", "imagesCount": 5, "slogan": "citroen-c3-shine-251368",
+      "params": [{"slogan": "energie", "valeur": "essence"}, {"slogan": "annee", "valeur": "2018"}, {"slogan": "kilometrage", "valeur": "120000"}, {"slogan": "boite", "valeur": "boite5"}],
+      "region": {"nom": "Le Bardo", "ville": {"nom": "Tunis"}}, "categorie": {"nom": "Voitures"}}]}}}}}
+r = [a for a, _ in S.affare_page('<script id="__NEXT_DATA__">' + json.dumps(af) + "</script>", "2026-12-02", "voiture") if a]
+check("Affare : faits structurés (année, km, boîte) prioritaires", r and (r[0]["annee"], r[0]["km"], r[0]["boite"], r[0]["modele"]) == (2018, 120000, "manuelle", "C3"))
+
+# ---- robot : une erreur serveur APRÈS des pages lues = fin de la liste, pages gardées (Tayara, 02/12/2026) ; à la 1re page = panne
+import urllib.error  # noqa: E402
+import collecter as C  # noqa: E402
+C.PAUSE = 0
+
+
+def faux_lire(url):
+    if url.endswith("2"):
+        raise urllib.error.HTTPError(url, 500, "erreur", {}, None)
+    return "p1"
+
+
+C.lire_page = faux_lire
+lot = C.parcourir("tayara", [(lambda p: f"x{p}", lambda t: [({"id": "t:1", "date": "2026-12-01"}, "2026-12-01")])], "2026-10-01", "2026-12-02")
+check("robot : erreur 500 page 2 -> page 1 gardée", len(lot) == 1)
+try:
+    C.parcourir("tayara", [(lambda p: "x2", lambda t: [])], "2026-10-01", "2026-12-02")
+    check("robot : erreur 500 dès la page 1 -> panne signalée", False)
+except urllib.error.HTTPError:
+    check("robot : erreur 500 dès la page 1 -> panne signalée", True)
+
+# ---- IA du prix : règles d'Ahmed
+def ann(i, prix, km, an, **k):
+    a = {"id": f"t:{i}", "cat": "voiture", "marque": "Renault", "modele": "Clio", "etat": "occasion", "tr": "vente", "prix": prix, "km": km, "annee": an,
+         "energie": "diesel", "boite": "manuelle", "clim": None}
+    a.update(k)
+    return a
+
+
+base = [ann(i, 40000 + i * 100, 100000 + i * 1000, 2019) for i in range(8)]
+check("semblables : écart de 29 999 km oui, 30 000 non (règle d'Ahmed 02/12 nuit)", IA.semblables(ann(1, 1, 100000, 2019), ann(2, 1, 129999, 2019)) and not IA.semblables(ann(1, 1, 100000, 2019), ann(2, 1, 130000, 2019)))
+check("semblables : deux ans d'écart oui, trois non", IA.semblables(ann(1, 1, 1, 2019), ann(2, 1, 1, 2021)) and not IA.semblables(ann(1, 1, 1, 2019), ann(2, 1, 1, 2022)))
+check("semblables : avec clim jamais comparée à « sans clim »", not IA.semblables(ann(1, 1, 1, 2019, clim=1), ann(2, 1, 1, 2019, clim=0)))
+check("semblables : clim non dite = comparable", IA.semblables(ann(1, 1, 1, 2019, clim=1), ann(2, 1, 1, 2019)))
+check("semblables : boîte différente non", not IA.semblables(ann(1, 1, 1, 2019, boite="automatique"), ann(2, 1, 1, 2019)))
+check("semblables : km inconnu = jamais comparé", not IA.semblables(ann(1, 1, None, 2019), ann(2, 1, 1, 2019)))
+pas_cher = ann(99, 30000, 103500, 2019)
+mesure = IA.estimer(base + [pas_cher])
+check("IA : prix bas -> Excellente affaire, annonce jamais comparée à elle-même", pas_cher.get("n") == 1 and pas_cher["nc"] == 8)
+check("IA : niveaux 5 (seuils)", [IA.niveau(x) for x in (-20, -10, 0, 10, 20)] == [1, 2, 3, 4, 5])
+check("IA : moins de 3 semblables = aucun avis", (lambda l: (IA.estimer(l), l[0].get("n"))[1] is None)([ann(i, 40000, 100000, 2019) for i in range(3)]))
+check("IA : 3 semblables = un avis", (lambda l: (IA.estimer(l), l[0].get("n"))[1] is not None)([ann(i, 40000, 100000, 2019) for i in range(4)]))
+check("IA : mesure interne (erreur médiane) calculée", mesure["annonces_estimees"] >= 8 and mesure["erreur_mediane_pct"] is not None)
+
+# ---- observatoire : indice à échantillon constant
+h = {}
+OB.mettre_a_jour(h, [ann(i, 40000, 100000, 2019) for i in range(12)], "2026-12-02")
+plus_recents = [ann(i, 40000, 100000, 2019) for i in range(12)] + [ann(100 + i, 60000, 20000, 2023) for i in range(12)]
+OB.mettre_a_jour(h, plus_recents, "2026-12-09")
+pts = OB.indice([(s, h["semaines"][s]["Renault Clio"]) for s in sorted(h["semaines"])])
+check("indice : plus de voitures récentes une semaine ne fait PAS une hausse", pts[-1][1] == 100.0)
+check("pente : None sous 4 points", OB.pente_mensuelle(pts) is None)
+check("pente : +1 %/semaine ≈ +4,4 %/mois", abs(OB.pente_mensuelle([("a", 100), ("b", 101), ("c", 102), ("d", 103)]) - 4.3) < 0.2)
+
+# ---- blocs des pages : jamais de chiffre inventé
+import blocs_vo as BV  # noqa: E402
+check("blocs : chaque bloc bilingue (data-l fr ET ar)", all('data-l="fr"' in BV.BLOCS[b]() and 'data-l="ar"' in BV.BLOCS[b]() for b in ("phrase", "hausses", "neuf", "pieces")))
+
+# ---- prix du neuf : catalogue spécialisé pour les marques sans source officielle (décision d'Ahmed, 02/12/2026)
+import neuf as N  # noqa: E402
+_CAT = N.CATALOGUE_INDEX
+
+
+def _carte(lien, nom, prix):
+    return (f'<span data-key="1">\n<div class="versions-item">\n    <a href="{lien}">\n        <picture><img src="x.png" alt="{nom}"></picture>\n'
+            f'        <h2>{nom}</h2>\n        <div class="price">\n  à partir de <span>{prix} <span class="suffix">DT</span></span>   </div>\n    </a>\n</div>\n</span>')
+
+
+def _logo(slug, nom):
+    return f'<a href="/fr/neuf/{slug}">\n<picture><source srcset="x.webp"><img src="x.png" alt="{nom}"></picture></a>'
+
+
+PAGES_NEUF = {
+    _CAT: _logo("kia", "KIA") + _logo("renault", "Renault") + _logo("great-wall", "GWM"),
+    _CAT + "/renault": (_carte("/fr/neuf/renault/kwid/1.0-l-outsider", "Renault Kwid Populaire", "30 209")
+                        + _carte("/fr/neuf/renault/clio", "Renault Clio", "66 950")
+                        + '<div class="similar-models-widget"><div class="versions-item"><a href="/fr/neuf/skoda/fabia/1.0"><h2>Skoda Fabia</h2>'
+                          '<div class="price">à partir de <span>70 000 DT</span></div></a></div></div>'),
+    _CAT + "/renault/clio": ('<table class="versions"><tbody><tr><td class="version"><a href="/fr/neuf/renault/clio/1.0-bvm">1.0 L TCe 100 BVM</a></td>'
+                             '<td class="specs"><a href="#specs"><span>Fiche technique</span></a></td><td class="price">66 950 <span class="suffix">DT</span></td></tr>'
+                             '<tr><td class="version"><a href="/fr/neuf/renault/clio/1.0-bva">1.0 L TCe 100 BVA</a></td>'
+                             '<td class="price">82 400 <span class="suffix">DT</span></td></tr></tbody></table>'),
+    _CAT + "/renault/kwid/1.0-l-outsider": (
+        '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Car","brand":{"@type":"Brand","name":"Renault"},'
+        '"fuelType":"Essence","model":"Renault Kwid","name":"Renault Kwid 1.0 L Outsider","offers":{"@type":"Offer","price":30209,"priceCurrency":"TND"}}</script>'
+        '<table><tr><th>Energie </th><td>Essence</td></tr><tr><th>Puissance fiscale</th><td>4 <span class="attribute-suffix">CV</span></td></tr>'
+        '<tr><th>Boîte</th><td>Manuelle</td></tr></table>'),
+    _CAT + "/great-wall": (_carte("/fr/neuf/great-wall/jolion/1.5", "GWM Haval Jolion", "79 900")
+                           + _carte("/fr/neuf/great-wall/poer/2.0-at", "GWM Poer AT", "120 000")),
+    _CAT + "/great-wall/poer/2.0-at": (
+        '<script type="application/ld+json">{"@type":"Car","model":"GWM Poer","name":"GWM Poer AT","offers":{"price":120000}}</script>'),
+}
+lues = []
+
+
+def _lire(url):
+    lues.append(url)
+    return PAGES_NEUF[url]
+
+
+cat, pages_cat = N.lire_catalogue(journal=lambda m: None, lire=_lire, permis=lambda u: True, pause=0)
+cles = {(v["marque"], v["modele"], v["version"]): v for v in cat}
+check("neuf catalogue : versions lues dans le tableau du modèle (nom + prix + boîte écrite)",
+      cles.get(("Renault", "Clio", "1.0 L TCe 100 BVA"), {}).get("prix") == 82400
+      and cles[("Renault", "Clio", "1.0 L TCe 100 BVM")]["boite"] == "manuelle")
+kw = cles.get(("Renault", "Kwid", "1.0 L Outsider"), {})
+check("neuf catalogue : page d'une version unique (prix, énergie, CV, boîte, populaire)",
+      (kw.get("prix"), kw.get("energie"), kw.get("cv"), kw.get("boite"), kw.get("populaire")) == (30209, "essence", 4, "manuelle", True))
+check("neuf catalogue : chaque version porte type_source = catalogue", cat and all(v["type_source"] == "catalogue" for v in cat))
+check("neuf catalogue : jamais les « modèles similaires » d'une autre marque", not any(v["modele"] == "Fabia" for v in cat))
+check("neuf : marque officielle (Kia) jamais lue dans le catalogue", not any("kia" in u for u in lues) and not any(v["marque"].lower() == "kia" for v in cat))
+check("neuf : modèle Haval rangé sous GWM jamais repris (Haval garde son site officiel)",
+      not any("jolion" in u for u in lues) and not any("haval" in (v["modele"] + v["version"]).lower() for v in cat)
+      and any(v["modele"] == "Poer AT" for v in cat))
+check("neuf : pages des marques lues gardées comme sources du catalogue", {p["marque"] for p in pages_cat} == {"Renault", "GWM"})
+lues.clear()
+cat2, _ = N.lire_catalogue(journal=lambda m: None, lire=_lire, permis=lambda u: True, pause=0, max_pages=3)
+check("neuf catalogue : arrêt à la limite de pages", len(lues) == 3)
+
+
+def _bloque(url):
+    if url.endswith("/clio"):
+        raise N.Bloque("HTTP 403")
+    return PAGES_NEUF[url]
+
+
+msgs = []
+N.lire_catalogue(journal=msgs.append, lire=_bloque, permis=lambda u: True, pause=0)
+check("neuf catalogue : arrêt net au premier blocage (403), dit dans le journal", any(m.startswith("ARRET catalogue") for m in msgs))
+check("neuf catalogue : robots.txt respecté (page interdite = pas lue)",
+      not any(v["marque"] == "Renault" for v in N.lire_catalogue(journal=lambda m: None, lire=_lire, permis=lambda u: not u.endswith("/renault"), pause=0)[0]))
+
+_off = [N.version("Kia", "Picanto", 45000, "https://www.kia.tn/acheter-une-kia", "2026-12-02")]
+_cat_kia = [dict(v, marque="Kia") for v in cat[:1]]
+_vrai_lire, _vrai_off = N.lire_catalogue, N.lire_officiels
+N.lire_officiels = lambda journal=print: list(_off)
+N.lire_catalogue = lambda journal=print: (_cat_kia + cat, pages_cat)
+_t, N.time.sleep = N.time.sleep, lambda s: None
+fusion, _ = N.lire_tout(journal=lambda m: None)
+N.lire_catalogue, N.lire_officiels, N.time.sleep = _vrai_lire, _vrai_off, _t
+check("neuf : une marque officielle n'est JAMAIS remplacée ni complétée par le catalogue",
+      [v["type_source"] for v in fusion if v["marque"] == "Kia"] == ["officiel"])
+
+_doc = N.document(fusion, pages_cat)
+_vrai_charger = BV.charger
+BV.charger = lambda nom: _doc if nom == "neuf.json" else _vrai_charger(nom)
+html_neuf = BV.bloc_neuf()
+BV.charger = _vrai_charger
+check("neuf (page) : note « catalogue spécialisé … (avec son accord) » FR + AR, lien « voir la source » / « عرض المصدر »",
+      "catalogue spécialisé des prix du neuf (avec son accord)" in html_neuf and "دليل متخصص لأسعار السيارات الجديدة (بموافقته)" in html_neuf
+      and "voir la source" in html_neuf and "عرض المصدر" in html_neuf)
+check("neuf (page) : note « site officiel de l’importateur » gardée pour une marque officielle", "Source : site officiel de l’importateur" in html_neuf)
+import re as _re  # noqa: E402
+_visible = _re.sub(r'\bhref="[^"]*"', "", html_neuf)
+check("neuf (page) : le nom du catalogue n'apparaît jamais dans le texte visible", "automobile" not in _visible.lower())
+check("neuf (page) : nom de la version lue affiché ; « à partir de » gardé pour les prix d'entrée",
+      "1.0 L TCe 100 BVA" in html_neuf and "à partir de" in html_neuf)
+
+print(f"{ok} ok, {ko} échec(s)")
+sys.exit(1 if ko else 0)

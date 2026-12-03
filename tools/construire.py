@@ -5,7 +5,8 @@ et Code de la route) : chaque page existe en français à son adresse (<chemin>/
 Sources (bilingues : spans data-l="fr" / data-l="ar", écrites à la main) :
   - tools/gabarits/<page>.html : lignes « clé: valeur » (titre, description, og_titre, og_description, tete, scripts, corps, faq),
     puis « --- », puis le contenu de <body> (sans l'en-tête ni le pied, ajoutés par assets/page.js) ; « __ » = sous-dossier ;
-  - tools/sources/index.html   : l'accueil, page entière écrite à la main ;
+  - tools/sources/echeances.html : la page « Mes échéances » (/echeances/), page entière écrite à la main (c'était l'accueil jusqu'au
+    03/12/2026 : l'accueil est maintenant la page des annonces, gabarit tools/gabarits/accueil.html, décision d'Ahmed) ;
   - tools/textes-ar.json        : titre, description et titre de partage ARABES de chaque page (clé = chemin, "" = accueil).
 Ce programme écrit, pour chaque page :
   - <chemin>/index.html     : français seul (textes arabes retirés), lang="fr", data-langue-fixe="fr", data-autre-langue ;
@@ -30,13 +31,14 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261130c"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261203b"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
+import blocs_vo as BV  # noqa: E402  (annonces, marché, neuf, pièces : HTML lisible par Google, 02/12/2026)
 MEMOIRE = "donnees/lastmod.json"
 CSP = ("default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com; "
+       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://www.affare.tn; "
        "connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; "
        "form-action 'self' https://formspree.io")
 
@@ -89,6 +91,9 @@ def page(chemin_page, meta, corps):
         q = json.load(open(os.path.join(ICI, "gabarits", meta["faq"]), encoding="utf-8"))
         faq = ('<script type="application/ld+json">\n' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in q]}, ensure_ascii=False) + "\n</script>\n")
+    if chemin_page == "index.html":                       # accueil : WebSite + éditeur Clicvia (repris de l'ancien accueil, 03/12/2026)
+        faq = ('<script type="application/ld+json">' + chr(10) + open(os.path.join(ICI, "gabarits", "accueil-site.jsonld"), encoding="utf-8").read().strip()
+               + chr(10) + "</script>" + chr(10)) + faq
     attr_corps = (" " + meta["corps"]) if meta.get("corps") else ""
     robots = '<meta name="robots" content="noai, noimageai">' if meta.get("index", "oui") == "oui" else '<meta name="robots" content="noindex, noai, noimageai">'
     return f"""<!doctype html>
@@ -120,7 +125,7 @@ def page(chemin_page, meta, corps):
 <meta property="og:url" content="{BASE}{chemin_page.rsplit('index.html', 1)[0]}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{r}assets/style.css?v={VERSION}">
+<link rel="stylesheet" href="{r}assets/style.css?v={VERSION}">{"".join(chr(10) + f'<link rel="stylesheet" href="{r}assets/{c.strip()}?v={VERSION}">' for c in meta.get("css", "").split(",") if c.strip())}
 {faq}{chr(10).join(f'<script src="{r}assets/{s}?v={VERSION}"></script>' for s in tete)}
 </head>
 <body{attr_corps}>
@@ -242,6 +247,9 @@ def versions(source, chemin, miroir, textes):
     ar = re.sub(r'\balt="[^"]*"([^>]*?\sdata-alt-ar="([^"]*)")', r'alt="\2"\1', ar)
     ar = re.sub(r'(<option\b[^>]*\sdata-ar="([^"]*)"[^>]*>)[^<]*(</option>)', r'\1\2\3', ar)
     ar = re.sub(r'(<(?:input|textarea)\b[^>]*\sdata-ph-ar="([^"]*)")', r'\1 placeholder="\2"', ar)
+    # 02/12/2026 (pages des annonces) : aria-label et placeholder arabes tirés de data-aria-ar / data-placeholder-ar
+    ar = re.sub(r'\baria-label="[^"]*"([^>]*?\sdata-aria-ar="([^"]*)")', r'aria-label="\2"\1', ar)
+    ar = re.sub(r'\bplaceholder="[^"]*"([^>]*?\sdata-placeholder-ar="([^"]*)")', r'placeholder="\2"\1', ar)
     for a, b in ATTRIBUTS_AR.items():
         ar = ar.replace(a, b)
     ar = ar.replace(m.group(0), f'<html lang="ar" dir="rtl" translate="no" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}">', 1)
@@ -260,19 +268,20 @@ def versions(source, chemin, miroir, textes):
     return fr, ar
 
 
-def source_accueil():
-    """L'accueil bilingue écrit à la main, avec la version ?v= du site (la source elle-même est remise à jour par main())."""
-    return re.sub(r"\?v=\d{8}[a-z]", "?v=" + VERSION, open(os.path.join(ICI, "sources", "index.html"), encoding="utf-8").read())
+def source_echeances():
+    """La page « Mes échéances » bilingue écrite à la main, avec la version ?v= du site (la source elle-même est remise à jour par main())."""
+    return re.sub(r"\?v=\d{8}[a-z]", "?v=" + VERSION, open(os.path.join(ICI, "sources", "echeances.html"), encoding="utf-8").read())
 
 
 def sources_bilingues():
-    """{chemin: page bilingue} : l'accueil (tools/sources/index.html) et chaque gabarit."""
-    pages = {"": source_accueil()}
+    """{chemin: page bilingue} : « Mes échéances » (tools/sources/echeances.html) et chaque gabarit (accueil.html = l'accueil "")."""
+    pages = {"echeances/": source_echeances()}
     dossier = os.path.join(ICI, "gabarits")
     for nom in sorted(os.listdir(dossier)):
         if nom.endswith(".html"):
             meta, corps = lire_gabarit(os.path.join(dossier, nom))
-            chemin = nom[:-5].replace("__", "/") + "/"          # « pass__conditions.html » → pass/conditions/
+            chemin = "" if nom == "accueil.html" else nom[:-5].replace("__", "/") + "/"   # « pass__conditions.html » → pass/conditions/
+            corps = BV.remplir(corps, "../" * chemin.count("/"))   # blocs de données (VO, 02/12/2026 : tools/blocs_vo.py)
             pages[chemin] = page(chemin + "index.html", meta, corps)
     return pages
 
@@ -288,7 +297,7 @@ def fabriquer():
         fr, ar = versions(bilingues[c], c, miroir, textes)
         fichiers[c + "index.html"] = fr
         fichiers["ar/" + c + "index.html"] = ar
-    fichiers["tools/sources/index.html"] = bilingues[""]             # même version ?v= dans la source de l'accueil
+    fichiers["tools/sources/echeances.html"] = bilingues["echeances/"]   # même version ?v= dans la source de « Mes échéances »
     fichiers["tools/modele-video.html"] = bilingues["a-propos/"]    # modèle de tools/page_video.mjs (page bilingue)
     video = lire("video/index.html")
     if video is not None:

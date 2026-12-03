@@ -1,0 +1,28 @@
+titre: Location de voitures en Tunisie : annonces de toute la Tunisie
+description: Les annonces de location de voitures, minibus et utilitaires publiées en Tunisie, par gouvernorat, mises à jour chaque nuit. Gratuit.
+og_titre: Louer une voiture en Tunisie
+og_description: Les annonces de location de véhicules de toute la Tunisie, au même endroit, chaque nuit.
+css: annonces.css
+scripts: annonces.js
+---
+<main class="vo" data-mode="location">
+  <section class="zone">
+    <p class="fil"><a href="../"><span data-l="fr">Accueil</span><span data-l="ar">الرئيسية</span></a> › <span data-l="fr">Location</span><span data-l="ar">كراء</span></p>
+    <h1><span data-l="fr">Louer une voiture en Tunisie</span><span data-l="ar">كراء سيارة في تونس</span></h1>
+    <form class="cherche" id="estimer" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-label="Marque, modèle" data-aria-ar="الماركة، الطراز" placeholder="Ex. Clio, minibus" data-placeholder-ar="مثال: Clio، ميني باص">
+      <button type="submit"><span data-l="fr">Chercher</span><span data-l="ar">ابحث</span></button>
+    </form>
+    <div class="categories" id="cats" role="group" aria-label="Catégorie" data-aria-ar="الصنف"></div>
+    <label class="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Près de chez moi</span><span data-l="ar">قريب مني</span><select id="moi" aria-label="Mon gouvernorat" data-aria-ar="ولايتي"><option value="" data-ar="كل تونس">Toute la Tunisie</option></select></label>
+    <p class="note"><span data-l="fr">Le prix est celui écrit par l’annonceur (par jour ou par mois selon l’annonce) : vérifiez-le sur l’annonce.</span><span data-l="ar">السعر هو الذي كتبه صاحب الإعلان (باليوم أو بالشهر حسب الإعلان): تحقق منه في الإعلان.</span></p>
+  </section>
+  <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Véhicules à louer</span><span data-l="ar">عربات للكراء</span></h2>
+    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span><b class="nf" id="nf" hidden></b></button></div>
+  <div class="puces" id="puces" role="group" aria-label="Filtres actifs" data-aria-ar="التصفية المختارة" hidden></div>
+  <p class="resume" id="resume" aria-live="polite"></p>
+  <div class="liste" id="liste"></div>
+  <div class="plus"><button type="button" id="voir-tout" class="btn-principal" hidden><span data-l="fr">Voir plus</span><span data-l="ar">المزيد</span></button></div>
+</main>
+<!--BLOC:panneau-->

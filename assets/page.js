@@ -4,15 +4,17 @@ const ANNEE = 2026;          // année des règles affichée sur le site (chang�
 // Menu de l'en-tête (toutes les pages) : les outils du site + nos sites voisins (demande d'Ahmed, 09/10/2026 :
 // « ajoute lien auto-école et lien code de la route »). Lien externe = bouton à bordure dorée avec le logo du site
 // (copie locale : la CSP n'autorise que les images du site). Clic compté : « lien-site/<nom> ».
+// 03/12/2026 (décision d'Ahmed) : l'accueil = les annonces ; menu principal = annonces, marché, neuf, location, pièces, Mes échéances ;
+// pages secondaires (vignette, visite, carburant, achat-vente, entretien, Pass) : sur « Mes échéances » et en bas de page ;
+// nos autres sites (Code de la route, Auto-écoles) : PLUS dans la barre (Ahmed : « qui achète une voiture a déjà son permis ») ;
+// ils restent dans l'encadré « Gratuit aussi sur nos sites » et en bas de page.
 const MENU_SITE = [
-  ["https://code.clicvia.com/", "Code de la route", "قانون الطرقات", "assets/logo-code-route.svg", "code-route"],
-  ["https://auto-ecoles.clicvia.com/", "Auto-écoles", "مدارس تعليم السياقة", "assets/logo-auto-ecoles.svg", "auto-ecoles"],
-  ["", "Mes échéances", "مواعيدي"],
-  ["vignette/", "Vignette", "معلوم الجولان"],
-  ["visite-technique/", "Visite technique", "الفحص الفني"],
-  ["carburant/", "Carburant", "المحروقات"],
-  ["achat-vente/", "Acheter ou vendre", "شراء أو بيع"],
-  ["entretien/", "Entretien", "الصيانة"]
+  ["", "Annonces", "إعلانات"],
+  ["marche/", "Prix du marché", "أسعار السوق"],
+  ["neuf/", "Voitures neuves", "سيارات جديدة"],
+  ["location/", "Location", "كراء"],
+  ["pieces-reparateurs/", "Pièces et garages", "قطع الغيار والمصلحون"],
+  ["echeances/", "Mes échéances", "مواعيدي"]
 ];
 
 // La mémoire du navigateur est PARTAGÉE par tous les sites d'ah6259.github.io : n'accepter que « fr » ou « ar »
@@ -61,7 +63,7 @@ const MENU_SITE = [
         <a class="logo" href="${P || "./"}">
           <img class="logo-mark" src="${racine}assets/logo.svg" alt="" width="34" height="34">
           <span class="logo-nom">${T("Ma voiture Tunisie", "مواعيد سيارتك")}
-            <small>${T("Gratuit · vignette, visite, assurance", "مجاني · الجولان، الفحص، التأمين")}</small></span>
+            <small>${T("Annonces · prix du marché · échéances", "إعلانات · أسعار السوق · المواعيد")}</small></span>
         </a>
         <div class="entete-boutons">
           ${passIci ? `<a class="entete-pass${typeof passActif === "function" && passActif() ? " actif" : ""}" href="${P}pass/" data-clic="pass-entete"><span class="long">${T("Pass Ma voiture", "باقة سيارتك")}</span><span class="court">${T("Pass", "الباقة")}</span></a>` : ""}
@@ -77,7 +79,7 @@ const MENU_SITE = [
       <div class="wrap">
         <div class="pied-logo"><img src="${racine}assets/logo.svg" alt="" width="24" height="24"> ${T("Ma voiture Tunisie", "مواعيد سيارتك")}</div>
         <nav>
-          <a href="${P || "./"}">${T("Mes échéances et rappels", "مواعيدي والتذكير")}</a>
+          <a href="${P}echeances/">${T("Mes échéances et rappels", "مواعيدي والتذكير")}</a>
           <a href="${P}vignette/">${T("Vignette", "معلوم الجولان")}</a>
           <a href="${P}visite-technique/">${T("Visite technique", "الفحص الفني")}</a>
           <a href="${P}carburant/">${T("Prix des carburants", "أسعار المحروقات")}</a>
@@ -85,7 +87,9 @@ const MENU_SITE = [
           <a href="${P}entretien/">${T("Entretien", "الصيانة")}</a>
           <a href="${P}a-propos/">${T("Comment fonctionne le site ?", "كيف يعمل الموقع؟")}</a>
           ${P ? `<a href="${P}pass/" data-clic="pass-pied">${T("Pass Ma voiture", "باقة سيارتك")}</a>` : ""}
-          <a href="${P}#avis">${T("Votre avis", "رأيك")}</a>
+          <a href="${P}echeances/#avis">${T("Votre avis", "رأيك")}</a>
+        <a href="https://code.clicvia.com/" rel="noopener" target="_blank" data-compteur="lien-site/code-route">${T("Code de la route", "قانون الطرقات")}</a>
+        <a href="https://auto-ecoles.clicvia.com/" rel="noopener" target="_blank" data-compteur="lien-site/auto-ecoles">${T("Auto-écoles", "مدارس تعليم السياقة")}</a>
         <a href="https://clicvia.com/" rel="noopener" target="_blank">${T("Tous nos services", "كل خدماتنا")}</a>
         <a href="${T("https://clicvia.com/confidentialite/", "https://clicvia.com/ar/confidentialite/")}" rel="noopener" target="_blank">${T("Confidentialité", "الخصوصية")}</a>
         <a href="${T("https://clicvia.com/conditions/", "https://clicvia.com/ar/conditions/")}" rel="noopener" target="_blank">${T("Conditions d'utilisation", "شروط الاستعمال")}</a>

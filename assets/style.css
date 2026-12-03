@@ -291,7 +291,9 @@ html[dir="rtl"] .abo input[name=telephone],html[dir="rtl"] .abo input[name=code]
 .menu a{flex:none;text-decoration:none;color:var(--doux);font-weight:700;font-size:14px;padding:6px 10px;border-radius:999px;white-space:nowrap}
 .menu a:hover{color:var(--vert);background:var(--vert-tres-clair)}
 .menu a[aria-current="page"]{color:#fff;background:var(--vert)}
-.menu a.menu-annuaire{display:inline-flex;align-items:center;gap:6px;border:2px solid #F2B33D;color:var(--texte);padding-inline:10px}
+.menu a.menu-annuaire{display:inline-flex;align-items:center;gap:6px;border:0;color:var(--texte);padding-inline:8px;font-size:.85em;opacity:.8}
+/* 03/12/2026 (Ahmed) : nos autres sites au bout de la barre, sans contour jaune, séparés par un trait fin */
+.menu a:not(.menu-annuaire)+a.menu-annuaire{margin-inline-start:10px;border-inline-start:1px solid rgba(127,127,127,.45);border-radius:0;padding-inline-start:14px}
 .menu a.menu-annuaire img{border-radius:5px}
 @media (max-width:380px){ .menu a{font-size:13px;padding:6px 8px} }
 .outil-annuaire{border:2px solid #F2B33D}
