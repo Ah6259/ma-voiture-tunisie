@@ -270,3 +270,13 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - Panneau écrit UNE fois dans `tools/panneau-filtres.html` (repère `<!--BLOC:panneau-->` des gabarits accueil et location) ; `data-cats` / `data-sans-neuf`
   = critère masqué et remis à zéro ; puces `#puces` retirables ; nombre sur `#voir-n` et `#nf`. Liste de contrôle (fait / non fait chiffré) en tête de
   `assets/annonces.js`. Tests : test_annonces.py (phrases réelles FR / AR), bloc « panneau des filtres » de test_site.mjs (FR + AR). VERSION 20261203b.
+
+## 03/12/2026 — VOITURES NEUVES refaite (remarques d'Ahmed : « pas bien organisé, pas de logos, liste trop longue », « améliorer le filtre », « le plus d'infos possible »)
+- Logos : `assets/marques/<slug>.svg` (Simple Icons CC0 + Wikimedia Commons, licences dans `assets/marques/LICENCES.md`, crédit Changan dans a-propos) ;
+  `logo_marque()` de blocs_vo.py (pastille initiale sinon). Aussi dans le classement des modèles, avec la photo d'une annonce récente (`tete_modele()`).
+- Page /neuf/ (`bloc_neuf()` + `assets/neuf.js`) : recherche, filtres en BOUTONS avec nombre (budget, énergie, carrosserie ; « Plus de critères » : boîte,
+  places, 4x4, équipements), tri (prix, puissance, conso), les moins chères, grille de logos (12 plus présentes + toutes), une marque à la fois.
+  **§ 60** : la page ne contient qu'UNE ligne par modèle ; versions + fiches techniques écrites par neuf.js depuis `donnees/neuf.json` au 1er geste
+  (avant : 42 000 éléments, 6,5 s). Test `node tools/test_neuf.mjs` (tests.yml). Fiche technique : clés documentées en tête de `robot/neuf.py`
+  (504 versions du catalogue ; jamais texte, photo ni avis ; jamais pour l'IA du prix, ai-train=no). Photos du neuf : décision d'Ahmed attendue (droits).
+- Accueil : grand bouton « Filtres » à la place de l'encart « Mes échéances » (déjà dans le menu). Phrase d'en-tête sur 3 lignes.
