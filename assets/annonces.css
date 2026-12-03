@@ -116,8 +116,8 @@
 .ph-mo{flex:none;width:56px;height:42px;border-radius:6px;object-fit:cover;background:var(--ligne)}
 .vo .classement li{align-items:center}
 .outils-neuf{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
-.outils-neuf input{flex:1 1 100%;min-height:44px;padding:0 12px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte);color:inherit;font:inherit}
-.outils-neuf select{flex:1 1 40%;min-height:44px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;padding:0 8px}
+.outils-neuf input{flex:1 1 100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte);color:inherit;font:inherit}
+.outils-neuf select{flex:1 1 40%;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;padding:0 8px}
 .n-neuf{flex:1 1 100%;margin:0;color:var(--doux);font-size:14px}
 .vo h2.sous{font-size:17px;margin:18px 16px 8px}
 .cartes-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:0 16px}
