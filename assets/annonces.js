@@ -87,9 +87,13 @@
 
   // ---- catégories, état, près de chez moi
   const cats = $("cats");
+  // 03/12/2026 (Ahmed) : du plus d'annonces au moins d'annonces, de gauche à droite (ordre et nombres écrits à la construction : data-comptes)
+  const COMPTES = {};
+  if (cats && cats.dataset.comptes) cats.dataset.comptes.split(",").forEach((x) => { const p = x.split(":"); if (p[0]) COMPTES[p[0]] = +p[1] || 0; });
+  if (Object.keys(COMPTES).length) CATS.sort((a, b) => (COMPTES[b[0]] || 0) - (COMPTES[a[0]] || 0));
   if (cats) {
     cats.innerHTML = (MODE === "location" ? [["", "Tout", "الكل"]].concat(CATS.slice(0, 5)) : CATS).map((c) =>
-      `<button type="button" data-cat="${c[0]}" aria-pressed="${c[0] === etat.cat}">${c[0] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONES[c[0]]}</svg>` : `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`}<span>${T(c[1], c[2])}</span><small data-compte></small></button>`).join("");
+      `<button type="button" data-cat="${c[0]}" aria-pressed="${c[0] === etat.cat}">${c[0] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONES[c[0]]}</svg>` : `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`}<span>${T(c[1], c[2])}</span><small data-compte>${COMPTES[c[0]] != null ? nb(COMPTES[c[0]]) : ""}</small></button>`).join("");
     cats.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-cat]");
       if (!b) return;
@@ -129,7 +133,29 @@
     });
   }
   const form = $("estimer");
-  if (form) form.addEventListener("submit", (e) => { e.preventDefault(); etat.q = $("q").value.trim(); lancer(); });
+  // 03/12/2026 (Ahmed) : après une recherche, la page va DIRECTEMENT aux annonces trouvées (les classements sont cachés pendant la recherche)
+  function versListe() { const t = $("titre-liste"); if (t && t.scrollIntoView) setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+  // rien dans la catégorie choisie (ex. « clio 2018 » tapé après l'exemple « Phare ») -> la catégorie qui a le plus de résultats
+  function meilleureCategorie() {
+    if (!etat.cat || !etat.q || filtrer().length) return;
+    const garde = etat.cat; let best = null, n = 0;
+    CATS.forEach((c) => { etat.cat = c[0]; const k = filtrer().length; if (k > n) { n = k; best = c[0]; } });
+    etat.cat = best || garde;
+    if (cats) cats.querySelectorAll("button[data-cat]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.cat === etat.cat));
+  }
+  if (form) form.addEventListener("submit", (e) => {
+    e.preventDefault(); etat.q = $("q").value.trim();
+    charger().then((d) => { if (d) meilleureCategorie(); lancer(); versListe(); });
+  });
+  // exemples de recherche sous la barre (comme Mon agent) : voiture, pièce, utilitaire… ; les liens mènent aux autres services du site
+  const exemples = $("exemples");
+  if (exemples) exemples.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-q]");
+    if (!b) return;
+    $("q").value = b.dataset.q; etat.q = b.dataset.q; etat.cat = b.dataset.cat || "";
+    if (cats) cats.querySelectorAll("button[data-cat]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.cat === etat.cat));
+    lancer(); versListe();
+  });
   const voirTout = $("voir-tout");
   if (voirTout) voirTout.addEventListener("click", () => {
     if (!etat.actif) return lancer();
@@ -334,6 +360,8 @@
   }
 
   function afficher() {
+    const marche = document.querySelector(".vo .liste-repli");
+    if (marche && MODE !== "location") marche.hidden = !!(etat.q || etat.nom);   // recherche : les annonces d'abord (Ahmed, 03/12/2026)
     const liste = trier(filtrer());
     const r = lireRecherche(etat.q);
     $("titre-liste").textContent = MODE === "location" ? T("Véhicules à louer", "عربات للكراء") : etat.q ? T(`Résultats pour « ${etat.q} »`, `نتائج «${etat.q}»`) : etat.nom ? T(`Annonces : ${etat.nom}`, `إعلانات: ${etat.nom}`) : T("Toutes les annonces", "كل الإعلانات");

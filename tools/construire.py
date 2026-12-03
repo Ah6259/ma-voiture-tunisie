@@ -31,7 +31,7 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261203f"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261203i"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
@@ -80,6 +80,15 @@ def lire_gabarit(chemin):
     return meta, corps
 
 
+def meta_nb():
+    """03/12/2026 (Ahmed) : nombre d'annonces lues cette nuit, montré dans l'en-tête de chaque page (assets/page.js)."""
+    try:
+        n = int(json.load(open(os.path.join(RACINE, "donnees", "marche.json"), encoding="utf-8")).get("total") or 0)
+    except (OSError, ValueError, TypeError):
+        n = 0
+    return chr(10) + f'<meta name="nb-annonces" content="{n}">' if n else ""
+
+
 def page(chemin_page, meta, corps):
     profondeur = chemin_page.count("/")
     r = "../" * profondeur
@@ -104,7 +113,7 @@ def page(chemin_page, meta, corps):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{robots}
+{robots}{meta_nb()}
 <title>{titre_seo(meta['titre'])}</title>
 <meta name="description" content="{desc_seo(meta['description'])}">
 <link rel="canonical" href="{BASE}{chemin_page.rsplit('index.html', 1)[0]}">

@@ -672,6 +672,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["prix du marché (VO.6)", existsSync(join(root, "marche/index.html")), /Prix du marché : les modèles les plus présents/],
     ["location, neuf, pièces (VO.5, VO.8, VO.10)", existsSync(join(root, "location/index.html")), /Location, prix du neuf, pièces et garages/],
     ["prix du neuf : logos, recherche, budget (03/12/2026)", existsSync(join(root, "assets/neuf.js")), /logos des marques, recherche par modèle, budget et énergie/],
+    ["exemples de recherche (03/12/2026)", /id="exemples"/.test(readFileSync(join(root, "index.html"), "utf8")), /des exemples à toucher/],
     ["éditeur Clicvia (données pour Google, 22/11/2026)", /clicvia\.com\/#organisation/.test(acc), /Publié par Clicvia/]];
   const manque = FONCTIONS.filter(([, sur, re]) => sur && !re.test(ap)).map(([n]) => n);
   check(`page « Comment fonctionne le site ? » à jour : titre et chaque fonction du site expliquée (${FONCTIONS.length} fonctions)` + (manque.length ? " — manque : " + manque.join(", ") : ""),

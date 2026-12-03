@@ -164,6 +164,32 @@ def marque_de(nom):
 def tete_modele(nom):
     return f'<span class="tm">{logo_marque(marque_de(nom))}{photo_modele(nom)}{lien_modele(nom)}</span>'
 
+
+def photo_exacte(nom, exact):
+    """Photo d'une annonce du modèle EXACT le plus proposé (génération écrite dans le titre, ou année), la plus récente avec photo."""
+    mo = nom.split(" ", 1)[1] if " " in nom else nom
+    motif = None
+    if exact and exact[0] == "generation":
+        motif = re.compile(chr(92) + "b" + re.escape(mo.lower()) + r"\s?" + re.escape(str(exact[1]).lower()) + chr(92) + "b")
+    meilleur = None
+    for a in lignes(charger("annonces.json")):
+        if a.get("tr") != "vente" or not a.get("photo") or (a.get("marque") or "") + " " + (a.get("modele") or "") != nom:
+            continue
+        if motif and not motif.search((a.get("titre") or "").lower()):
+            continue
+        if exact and exact[0] == "annee" and a.get("annee") != exact[1]:
+            continue
+        cle = (a.get("date") or "", a.get("annee") or 0)
+        if not meilleur or cle > meilleur[0]:
+            meilleur = (cle, a["photo"])
+    return meilleur[1] if meilleur else photo_brute(nom)
+
+
+def photo_brute(nom):
+    photo_modele(nom)
+    x = _PHOTOS.get(nom)
+    return x[1] if x else None
+
 def bloc_phrase():
     m = charger("marche.json")
     if m and m.get("total") and not m.get("par_gouv") and m.get("top"):
@@ -178,8 +204,11 @@ def bloc_phrase():
             l3 = L(f"Surtout la {e(nom_t)} {e(exact[1])} ({nb(exact[2])} annonces).", f"خاصة {e(nom_t)} {e(exact[1])} ({exact[2]} إعلان).")
         elif exact:
             l3 = L(f"Surtout l’année {exact[1]} ({nb(exact[2])} annonces).", f"خاصة سنة {exact[1]} ({exact[2]} إعلان).")
-        return (f'<p class="phrase">{L(f"{nb(m["total"])} annonces lues cette nuit.", f"{m["total"]} إعلان مقروء هذه الليلة.")}'
-                f'<br>{L(l2_fr + ".", l2_ar + ".")}' + (f"<br>{l3}" if l3 else "") + "</p>")
+        # 03/12/2026 (Ahmed) : le nombre d'annonces lues va dans l'en-tête (meta nb-annonces -> assets/page.js) ; photo du modèle à droite
+        ph = photo_exacte(nom_t, exact)
+        img = (f'<img class="ph-phrase" src="{e(ph)}" alt="" width="132" height="99" loading="eager" decoding="async" referrerpolicy="no-referrer">'
+               if ph else "")
+        return (f'<div class="phrase phrase-photo"><p>{L(l2_fr + ".", l2_ar + ".")}' + (f"<br>{l3}" if l3 else "") + f"</p>{img}</div>")
     if not m or not m.get("par_gouv"):
         return f'<p class="phrase">{L("Les prix du marché arrivent avec les premières annonces lues.", "أسعار السوق تصل مع أول الإعلانات.")}</p>'
     p = m["par_gouv"][0]
@@ -406,6 +435,16 @@ def bloc_pieces():
     return out or f'<p class="vide">{L("Liste en préparation.", "القائمة قيد الإعداد.")}</p>'
 
 
+def bloc_comptes_cats():
+    """03/12/2026 (Ahmed) : boutons de catégorie rangés de gauche à droite du plus d'annonces au moins ; nombres affichés tout de suite.
+    Attribut data-comptes de #cats (accueil) : « voiture:4389,piece:656,… » (annonces de vente lues cette nuit)."""
+    n = {}
+    for a in lignes(charger("annonces.json")):
+        if a.get("cat"):
+            n[a["cat"]] = n.get(a["cat"], 0) + 1
+    return ",".join(f"{c}:{k}" for c, k in sorted(n.items(), key=lambda x: -x[1]))
+
+
 def bloc_panneau():
     """Panneau des filtres (03/12/2026) : le même pour l'accueil et la location, écrit une fois dans tools/panneau-filtres.html."""
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "panneau-filtres.html"), encoding="utf-8").read()
@@ -414,7 +453,7 @@ def bloc_panneau():
 
 BLOCS = {"phrase": bloc_phrase, "chiffres": bloc_chiffres, "top": bloc_top, "hausses": bloc_hausses, "par-gouv": bloc_par_gouv,
          "bonnes": bloc_bonnes, "titre-liste": bloc_titre_liste, "ia": bloc_ia, "neuf": bloc_neuf, "pieces": bloc_pieces,
-         "panneau": bloc_panneau}
+         "panneau": bloc_panneau, "comptes-cats": bloc_comptes_cats}
 
 
 def remplir(corps, racine=""):

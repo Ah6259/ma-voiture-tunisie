@@ -352,8 +352,9 @@ check("neuf (page) : note « site officiel de l’importateur » gardée pour un
 import re as _re  # noqa: E402
 _visible = _re.sub(r'\bhref="[^"]*"', "", html_neuf)
 check("neuf (page) : le nom du catalogue n'apparaît jamais dans le texte visible", "automobile" not in _visible.lower())
-check("neuf (page) : nom de la version lue affiché ; « à partir de » gardé pour les prix d'entrée",
-      "1.0 L TCe 100 BVA" in html_neuf and "à partir de" in html_neuf)
+# 03/12/2026 (§ 60) : la page n'a plus qu'une ligne par modèle ; les versions sont écrites par assets/neuf.js (test_neuf.mjs)
+check("neuf (page) : une ligne par modèle avec « à partir de » et le nombre de versions ; versions chargées au 1er geste",
+      'class="resume-mq"' in html_neuf and "à partir de" in html_neuf and "1.0 L TCe 100 BVA" not in html_neuf)
 
 print(f"{ok} ok, {ko} échec(s)")
 sys.exit(1 if ko else 0)

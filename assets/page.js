@@ -57,13 +57,19 @@ const MENU_SITE = [
     // (règle commune : le payant est découvert au moment du besoin). Voir assets/pass.js.
     const passIci = !!document.body && document.body.hasAttribute("data-pass");
     const ici = location.pathname.replace(/index\.html$/, ""), P = site();
+    // 03/12/2026 (Ahmed) : le nombre d'annonces lues cette nuit dans l'en-tête (meta nb-annonces écrite par tools/construire.py)
+    function sousTitre() {
+      const m = document.querySelector('meta[name="nb-annonces"]'), n = m ? parseInt(m.content, 10) : 0;
+      if (!n) return T("Annonces · prix du marché · échéances", "إعلانات · أسعار السوق · المواعيد");
+      return T(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " annonces lues cette nuit · prix du marché", n + " إعلان مقروء هذه الليلة · أسعار السوق");
+    }
     const e = document.getElementById("entete");
     if (e) e.innerHTML = `
       <div class="wrap">
         <a class="logo" href="${P || "./"}">
           <img class="logo-mark" src="${racine}assets/logo.svg" alt="" width="34" height="34">
           <span class="logo-nom">${T("Ma voiture Tunisie", "مواعيد سيارتك")}
-            <small>${T("Annonces · prix du marché · échéances", "إعلانات · أسعار السوق · المواعيد")}</small></span>
+            <small>${sousTitre()}</small></span>
         </a>
         <div class="entete-boutons">
           ${passIci ? `<a class="entete-pass${typeof passActif === "function" && passActif() ? " actif" : ""}" href="${P}pass/" data-clic="pass-entete"><span class="long">${T("Pass Ma voiture", "باقة سيارتك")}</span><span class="court">${T("Pass", "الباقة")}</span></a>` : ""}
