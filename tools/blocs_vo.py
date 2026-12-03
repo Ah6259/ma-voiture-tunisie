@@ -191,36 +191,56 @@ def photo_brute(nom):
     x = _PHOTOS.get(nom)
     return x[1] if x else None
 
-def bloc_phrase():
-    m = charger("marche.json")
-    if m and m.get("total") and not m.get("par_gouv") and m.get("top"):
-        # 03/12/2026 (Ahmed) : sur deux lignes, et le modèle EXACT : la version la plus proposée (année, énergie, boîte) du modèle en tête
-        nom_t, n_t = m["top"][0][0], m["top"][0][1]
-        exact = le_plus_frequent(nom_t)
-        # 03/12/2026 (Ahmed) : TROIS lignes (nombre lu / modèle le plus proposé / sa version la plus proposée)
-        l2_fr = f"Le plus proposé : {lien_modele(nom_t)}"
-        l2_ar = f"الأكثر عرضًا: {lien_modele(nom_t)}"
-        l3 = ""
-        if exact and exact[0] == "generation":
-            l3 = L(f"Surtout la {e(nom_t)} {e(exact[1])}.", f"خاصة {e(nom_t)} {e(exact[1])}.")
-        elif exact:
-            l3 = L(f"Surtout l’année {exact[1]}.", f"خاصة سنة {exact[1]}.")
-        # 03/12/2026 (Ahmed) : le nombre d'annonces lues va dans l'en-tête (meta nb-annonces -> assets/page.js) ; photo du modèle à droite
-        ph = photo_exacte(nom_t, exact)
-        # 03/12/2026 (Ahmed) : sans nombre d'annonces ; toucher la photo = les annonces de ce modèle
-        img = (f'<a class="ph-lien" href="{VERS_ACCUEIL}?modele={quote(nom_t)}"><img class="ph-phrase" src="{e(ph)}" alt="{e(nom_t)}" width="132" height="99"'
-               f' loading="eager" decoding="async" referrerpolicy="no-referrer"></a>' if ph else "")
-        return (f'<div class="phrase phrase-photo"><p>{L(l2_fr + ".", l2_ar + ".")}' + (f"<br>{l3}" if l3 else "") + f"</p>{img}</div>")
-    if not m or not m.get("par_gouv"):
+def _phrase_modele(nom_t, tot=True):
+    """« Le plus proposé : <modèle>. / Surtout la Golf 7. » + photo cliquable (sans nombre d'annonces, décision d'Ahmed du 03/12/2026)."""
+    exact = le_plus_frequent(nom_t)
+    l2_fr = f"Le plus proposé : {lien_modele(nom_t)}"
+    l2_ar = f"الأكثر عرضًا: {lien_modele(nom_t)}"
+    l3 = ""
+    if exact and exact[0] == "generation":
+        l3 = L(f"Surtout la {e(nom_t)} {e(exact[1])}.", f"خاصة {e(nom_t)} {e(exact[1])}.")
+    elif exact:
+        l3 = L(f"Surtout l’année {exact[1]}.", f"خاصة سنة {exact[1]}.")
+    ph = photo_exacte(nom_t, exact)
+    img = (f'<a class="ph-lien" href="{VERS_ACCUEIL}?modele={quote(nom_t)}"><img class="ph-phrase" src="{e(ph)}" alt="{e(nom_t)}" width="132" height="99"'
+           f' loading="{"eager" if tot else "lazy"}" decoding="async" referrerpolicy="no-referrer"></a>' if ph else "")
+    return f'<div class="phrase phrase-photo"><p>{L(l2_fr + ".", l2_ar + ".")}' + (f"<br>{l3}" if l3 else "") + f"</p>{img}</div>"
+
+
+def _phrase_piece(code):
+    """Pièces (03/12/2026) : le TYPE de pièce le plus proposé + la photo de l'annonce la plus récente de ce type."""
+    lien = f'<a href="{VERS_ACCUEIL}?piece={quote(code)}">'
+    t = V.TYPES_PIECE.get(code, (code, code))
+    meilleur = None
+    for a in lignes(charger("annonces.json")):
+        if a.get("cat") == "piece" and a.get("tp") == code and a.get("photo") and (not meilleur or (a.get("date") or "") > meilleur[0]):
+            meilleur = (a.get("date") or "", a["photo"])
+    img = (f'{lien[:-1]} class="ph-lien"><img class="ph-phrase" src="{e(meilleur[1])}" alt="" width="132" height="99" loading="lazy" decoding="async"'
+           f' referrerpolicy="no-referrer"></a>' if meilleur else "")
+    return (f'<div class="phrase phrase-photo"><p>{L(f"La pièce la plus proposée : {lien}{e(t[0])}</a>.", f"القطعة الأكثر عرضًا: {lien}{e(t[1])}</a>.")}</p>{img}</div>')
+
+
+def _phrase_cat(cat, c, m):
+    top = c.get("top") or []
+    if cat == "voiture" and c.get("par_gouv"):
+        p = c["par_gouv"][0]
+        g = sorted(p["gouv"].items(), key=lambda x: x[1][0])
+        bas, haut = g[0], g[-1]
+        fr = (f"Ce mois, une {e(p['modele'])} de {p['annee']} avec environ {nb(p['km'])}&nbsp;km se vend autour de {nb(bas[1][0])}&nbsp;DT "
+              f"à {e(V.GOUVERNORATS[bas[0]])}, et {nb(haut[1][0])}&nbsp;DT à {e(V.GOUVERNORATS[haut[0]])}.")
+        ar = (f"هذا الشهر، تُباع {e(p['modele'])} سنة {p['annee']} بحوالي {p['km']} كم بنحو {bas[1][0]} د في {e(V.NOMS_AR[bas[0]])}، "
+              f"و{haut[1][0]} د في {e(V.NOMS_AR[haut[0]])}.")
+        return f'<p class="phrase">{L(fr, ar)}</p>'
+    if top:
+        return _phrase_piece(top[0][0]) if cat == "piece" else _phrase_modele(top[0][0], cat == "voiture")
+    if cat == "voiture" and not m.get("total"):
         return f'<p class="phrase">{L("Les prix du marché arrivent avec les premières annonces lues.", "أسعار السوق تصل مع أول الإعلانات.")}</p>'
-    p = m["par_gouv"][0]
-    g = sorted(p["gouv"].items(), key=lambda x: x[1][0])
-    bas, haut = g[0], g[-1]
-    fr = (f"Ce mois, une {e(p['modele'])} de {p['annee']} avec environ {nb(p['km'])}&nbsp;km se vend autour de {nb(bas[1][0])}&nbsp;DT "
-          f"à {e(V.GOUVERNORATS[bas[0]])}, et {nb(haut[1][0])}&nbsp;DT à {e(V.GOUVERNORATS[haut[0]])}.")
-    ar = (f"هذا الشهر، تُباع {e(p['modele'])} سنة {p['annee']} بحوالي {p['km']} كم بنحو {bas[1][0]} د في {e(V.NOMS_AR[bas[0]])}، "
-          f"و{haut[1][0]} د في {e(V.NOMS_AR[haut[0]])}.")
-    return f'<p class="phrase">{L(fr, ar)}</p>'
+    return (f'<p class="phrase">{L(f"Pas encore assez d’annonces {NOMS_CAT_FR[cat]} pour dire lequel est le plus proposé.", f"لا توجد بعد إعلانات كافية في صنف {CAT_AR[cat]} لمعرفة الأكثر عرضًا.")}</p>')
+
+
+def bloc_phrase():
+    """03/12/2026 (Ahmed) : la phrase d'en-tête suit la catégorie choisie (un bloc data-cat par catégorie, voitures visibles)."""
+    return _envelopper(_phrase_cat)
 
 
 def bloc_chiffres():
@@ -241,44 +261,111 @@ def lien_modele(n):
     return f'<a href="{VERS_ACCUEIL}?modele={quote(n)}">{e(n)}</a>'
 
 
-def bloc_top():
+# 03/12/2026 (Ahmed) : chaque catégorie (boutons #cats) a SON classement, SES hausses et SES prix par gouvernorat : un bloc
+# <div class="bloc-cat" data-cat="…"> par catégorie (voitures visibles, les autres cachées ; assets/annonces.js montre celui de la
+# catégorie choisie). Pièces : par TYPE de pièce (libellé FR + AR, sans logo de marque) ; lien = les annonces de ce type.
+ORDRE_CATS = ["voiture", "piece", "moto", "utilitaire", "camion", "chantier", "agricole", "bus", "chariot", "camping"]
+NOMS_CAT_FR = {"voiture": "de voitures", "moto": "de motos", "utilitaire": "d’utilitaires", "camion": "de camions", "bus": "de bus",
+               "camping": "de camping-cars", "chantier": "d’engins de chantier", "agricole": "d’engins agricoles", "chariot": "de chariots",
+               "piece": "de pièces"}
+MAX_LIGNES = 10          # § 60 : au plus 10 lignes par bloc de catégorie
+
+
+def _cats_marche():
     m = charger("marche.json") or {}
-    top = m.get("top") or []
+    par = m.get("par_categorie") or {}
+    if not par:          # ancien marche.json (avant le 03/12/2026) : seulement les voitures
+        par = {"voiture": {"top": m.get("top") or [], "hausses": m.get("hausses") or [], "rapides": m.get("rapides") or [],
+                           "par_gouv": m.get("par_gouv") or [], "total": m.get("total_ventes") or 0, "debut": m.get("debut")}}
+    return m, par
+
+
+def _envelopper(fn):
+    """Un bloc par catégorie ; seul celui des voitures est visible sans script."""
+    m, par = _cats_marche()
+    out = ""
+    for cat in ORDRE_CATS:
+        if cat not in par:
+            continue
+        out += f'<div class="bloc-cat" data-cat="{cat}"{"" if cat == "voiture" else " hidden"}>{fn(cat, par[cat], m)}</div>'
+    return out
+
+
+def nom_piece(code):
+    t = V.TYPES_PIECE.get(code)
+    return L(e(t[0]), e(t[1])) if t else e(code)
+
+
+def tete(cat, n):
+    if cat == "piece":
+        return f'<a class="tm" href="{VERS_ACCUEIL}?piece={quote(n)}"><span class="tm-nom">{nom_piece(n)}</span></a>'
+    return tete_modele(n)
+
+
+def _pas_assez(cat, c, quoi_fr, quoi_ar):
+    n = c.get("total") or 0
+    return (f'<p class="vide">{L(f"Pas encore assez d’annonces {NOMS_CAT_FR[cat]} pour {quoi_fr} ({nb(n)} annonce{"s" if n > 1 else ""} lue{"s" if n > 1 else ""} : il faut au moins 3 annonces par ligne).", f"لا توجد بعد إعلانات كافية في صنف {CAT_AR[cat]} من أجل {quoi_ar} ({n} إعلان: يلزم 3 إعلانات على الأقل في كل سطر).")}</p>')
+
+
+def _top(cat, c, m):
+    top = (c.get("top") or [])[:MAX_LIGNES]
     if not top:
-        return f'<p class="vide">{L("Pas encore de données.", "لا توجد بيانات بعد.")}</p>'
+        if cat == "voiture" and not m.get("total"):
+            return f'<p class="vide">{L("Pas encore de données.", "لا توجد بيانات بعد.")}</p>'
+        return _pas_assez(cat, c, "un classement", "ترتيب")
     mx = top[0][1]
-    return '<ol class="classement">' + "".join(
-        f'<li>{tete_modele(n)}<span class="b" style="width:{max(4, round(c / mx * 100))}%"></span><em>{nb(c)}</em></li>' for n, c in top[:10]) + "</ol>"
+    note = ""
+    if cat in ("piece", "moto") and c.get("total"):
+        note = (f'<p class="note">{L(f"{nb(c.get("classees", 0))} annonces sur {nb(c["total"])} classées : " + ("le type de pièce est lu dans le titre ; les autres (titres sans type clair) ne sont pas comptées." if cat == "piece" else "la marque et le modèle sont lus dans le titre ; les autres ne sont pas comptées."), f"{c.get("classees", 0)} إعلان من {c["total"]} مصنّفة: " + ("نوع القطعة يُقرأ في العنوان؛ البقية لا تُحسب." if cat == "piece" else "العلامة والطراز يُقرآن في العنوان؛ البقية لا تُحسب."))}</p>')
+    return ('<ol class="classement">' + "".join(
+        f'<li>{tete(cat, n)}<span class="b" style="width:{max(4, round(k / mx * 100))}%"></span><em>{nb(k)}</em></li>' for n, k in top) + "</ol>" + note)
 
 
-def bloc_hausses():
-    m = charger("marche.json") or {}
-    h, r = m.get("hausses") or [], m.get("rapides") or []
+def bloc_top():
+    return _envelopper(_top)
+
+
+def _hausses_cat(cat, c, m):
+    h, r = (c.get("hausses") or [])[:MAX_LIGNES], (c.get("rapides") or [])[:8]
     if not h and not r:
-        return (f'<p class="vide">{L("Courbes de prix commencées le ", "بدأت منحنيات الأسعار في ")}{date_fr(m.get("debut"))}{L(" : les premières hausses et baisses seront montrées après 4 semaines de relevés (un relevé par semaine, à âge égal : une voiture de 2015 comparée à une voiture de 2015).", ": ستظهر أولى الارتفاعات والانخفاضات بعد 4 أسابيع من القياسات (قياس كل أسبوع، بنفس السنة).")}</p>')
+        debut = c.get("debut") or m.get("debut")
+        egal_fr = "même type de pièce" if cat == "piece" else "à âge égal : un véhicule de 2015 comparé à un véhicule de 2015"
+        egal_ar = "نفس نوع القطعة" if cat == "piece" else "بنفس السنة"
+        return (f'<p class="vide">{L("Courbes de prix commencées le ", "بدأت منحنيات الأسعار في ")}{date_fr(debut)}{L(f" : les premières hausses et baisses seront montrées après 4 semaines de relevés (un relevé par semaine, {egal_fr} ; au moins 10 annonces par ligne).", f": ستظهر أولى الارتفاعات والانخفاضات بعد 4 أسابيع من القياسات (قياس كل أسبوع، {egal_ar}؛ 10 إعلانات على الأقل في كل سطر).")}</p>')
     out = ""
     if h:
         out += '<ol class="classement">' + "".join(
-            f'<li>{tete_modele(x["modele"])}<span></span><em class="{"hausse" if v > 0 else "baisse"}">{"+" if v > 0 else "−" if v < 0 else ""}{str(abs(v)).replace(".", ",")}&nbsp;%</em></li>'
+            f'<li>{tete(cat, x["modele"])}<span></span><em class="{"hausse" if v > 0 else "baisse"}">{"+" if v > 0 else "−" if v < 0 else ""}{str(abs(v)).replace(".", ",")}&nbsp;%</em></li>'
             for x in h for k, v in [max(x["var"].items(), key=lambda kv: int(kv[0]))]) + "</ol>"
     if r:
         out += f'<h3 class="sous">{L("Les prix qui montent le plus vite", "الأسعار الأسرع ارتفاعاً")}</h3><ol class="classement">' + "".join(
-            f'<li>{tete_modele(x["modele"])}<span></span><em class="{"hausse" if x["pente"] > 0 else "baisse"}">{"+" if x["pente"] > 0 else "−"}{str(abs(x["pente"])).replace(".", ",")}&nbsp;% {L("par mois", "في الشهر")}</em></li>'
-            for x in r[:8]) + "</ol>"
+            f'<li>{tete(cat, x["modele"])}<span></span><em class="{"hausse" if x["pente"] > 0 else "baisse"}">{"+" if x["pente"] > 0 else "−"}{str(abs(x["pente"])).replace(".", ",")}&nbsp;% {L("par mois", "في الشهر")}</em></li>'
+            for x in r) + "</ol>"
+    return out
+
+
+def bloc_hausses():
+    return _envelopper(_hausses_cat)
+
+
+def _gouv_cat(cat, c, m):
+    pg = c.get("par_gouv") or []
+    if not pg:
+        return f'<p class="vide">{L("Pas encore assez d’annonces semblables par gouvernorat" + (" (même type de pièce, au moins 3 annonces dans au moins 2 gouvernorats)." if cat == "piece" else " (même modèle, même année, kilométrage proche ; au moins 3 annonces dans au moins 2 gouvernorats)."), "لا توجد بعد إعلانات مشابهة كافية حسب الولاية (3 إعلانات على الأقل في ولايتين على الأقل).")}</p>'
+    out = ""
+    for p in pg[:6 if cat == "voiture" else 3]:
+        rows = "".join(f"<tr><td>{gouv(g)}</td><td>{dt_(v[0])}</td><td>{v[1]}</td></tr>" for g, v in sorted(p["gouv"].items(), key=lambda x: x[1][0]))
+        cap = (nom_piece(p["modele"]) if cat == "piece"
+               else f'{e(p["modele"])} {p["annee"]} · {L(f"environ {nb(p["km"])} km", f"حوالي {p["km"]} كم")}')
+        out += (f'<table class="bareme gouv"><caption>{cap}</caption>'
+                f'<tr><th>{L("Gouvernorat", "الولاية")}</th><th>{L("Prix habituel", "السعر المعتاد")}</th><th>{L("Annonces", "إعلانات")}</th></tr>{rows}</table>')
+    if cat == "piece":
+        out += f'<p class="note">{L("Pièces : le prix dépend beaucoup de la voiture et de l’état ; ce prix du milieu est un simple repère.", "قطع الغيار: السعر يتغير كثيراً حسب السيارة والحالة؛ هذا السعر الأوسط مجرد مرجع.")}</p>'
     return out
 
 
 def bloc_par_gouv():
-    m = charger("marche.json") or {}
-    pg = m.get("par_gouv") or []
-    if not pg:
-        return f'<p class="vide">{L("Pas encore assez d’annonces semblables par gouvernorat.", "لا توجد بعد إعلانات مشابهة كافية حسب الولاية.")}</p>'
-    out = ""
-    for p in pg[:6]:
-        rows = "".join(f"<tr><td>{gouv(g)}</td><td>{dt_(v[0])}</td><td>{v[1]}</td></tr>" for g, v in sorted(p["gouv"].items(), key=lambda x: x[1][0]))
-        out += (f'<table class="bareme gouv"><caption>{e(p["modele"])} {p["annee"]} · {L(f"environ {nb(p["km"])} km", f"حوالي {p["km"]} كم")}</caption>'
-                f'<tr><th>{L("Gouvernorat", "الولاية")}</th><th>{L("Prix habituel", "السعر المعتاد")}</th><th>{L("Annonces", "إعلانات")}</th></tr>{rows}</table>')
-    return out
+    return _envelopper(_gouv_cat)
 
 
 def bloc_bonnes():

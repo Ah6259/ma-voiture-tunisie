@@ -19,7 +19,7 @@ SABOTAGES = [
     ("assets/pass-commun.js", "if (!robot) memoriser(cmdNouvelle);", "", "copie du module commun modifiée dans le site"),
     ("assets/pass-reglages.js", "longueur: PASS.longueur }", "longueur: PASS.longueur + 1 }", "code de commande au mauvais format (9 caractères)"),
     ("assets/pass-reglages.js", '" ; code: " + c.code; }', '""; }', "code absent de la ligne pour_activer"),
-    ("assets/pass-reglages.js", 'nomSite: { fr: "Ma voiture Tunisie"', 'nomSite: { fr: "Ma voiture"', "nom du site faux dans le message WhatsApp"),
+    ("assets/pass-reglages.js", 'nomSite: { fr: "Auto Moto Tunisie"', 'nomSite: { fr: "Auto Moto"', "nom du site faux dans le message WhatsApp"),
     ("assets/pass-reglages.js", "return verifierCode(code).then(", "return Promise.resolve({}).then(", "code de commande activé pas essayé tout seul au retour"),
     ("assets/pass-reglages.js", "apresAuRetour: true,", "apresAuRetour: false,", "étapes du paiement absentes au retour"),
     ("assets/pass-reglages.js", "ecrirePass({ code: r.code, fin: r.fin, verifie: Date.now() });", "", "code activé au retour mais Pass pas ouvert"),

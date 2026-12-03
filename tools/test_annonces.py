@@ -184,7 +184,57 @@ check("pente : +1 %/semaine ≈ +4,4 %/mois", abs(OB.pente_mensuelle([("a", 100)
 
 # ---- blocs des pages : jamais de chiffre inventé
 import blocs_vo as BV  # noqa: E402
+_charger_vrai = BV.charger
 check("blocs : chaque bloc bilingue (data-l fr ET ar)", all('data-l="fr"' in BV.BLOCS[b]() and 'data-l="ar"' in BV.BLOCS[b]() for b in ("phrase", "hausses", "neuf", "pieces")))
+
+# ---- 03/12/2026 (Ahmed) : types de pièces et motos, sur des titres RÉELS des annonces du 03/12/2026 (FR, AR, dialecte)
+PIECES = [("fnar droit Polo 7", "eclairage"), ("Optique avant gauche w211", "eclairage"), ("stop original mitsubishi l200 ستوبات ميتسوبيشي", "eclairage"),
+          ("Pneu 185 65 15 lassa emballe", "pneu"), ("عجال فى حالة جيدة", "pneu"), ("4 jantes alu pour Mercedes amg a vendre", "jante"),
+          ("Rétroviseur KIA Sportage modèle 2022", "retro"), ("Prachoque Kia Rio modèle 2016 d origine", "parechoc"), ("sou para choc kia sportage", "parechoc"),
+          ("Moteur golf4 1.6 Essence avec kit embrayage complet", "moteur"), ("boite vitesse polo 5/6/7", "boite"), ("boîte fusible Peugeot 206 / 206+ ...", "electricite"),
+          ("volant moteur dacia", "embrayage"), ("Airbag volant Peugeot 407", "volant"), ("volont kia picanto origine", "volant"),
+          ("Poste radio Android", "autoradio"), ("Baffle de voiture TANBX", "hp"), ("كبوط بيجو 301", "capot"), ("2 أقفال باب VOLKSWAGEN SKODA SEAT جهة اليسار", "porte"),
+          ("للبيع مضخة فرامل رئيسية (Maître-cylindre de frein) جديدة", "frein"), ("Compresseur Climatiseur AUDI A4", "clim"),
+          ("Compresseur d'air multifonction Jump Starter", "outillage"), ("Démarreur Opel Insignia B", "demarreur"), ("Alternateur mercedes sprinter", "alternateur"),
+          ("Batterie Varta 59AH 640A start&stop", "batterie"), ("Pompe injection partner 1.9 diesel", "injection"), ("pompe assistée Peugeot 307 / Citroën c4", "direction"),
+          ("Housse de siège auto en tissu", "accessoires"), ("Porte Bagage Partner Berlingo Caddy Doblo Expert Doker", "galerie"), ("Malle arrière kia rio 2021", "coffre"),
+          ("Compteur Clio 3", "compteur"), ("Huile moteur fuchs", "entretien"), ("Aile avant gauche Golf 7 d origine", "carrosserie"),
+          ("Bateau semi-rigide 4,35 m avec moteur TOHATSU", None), ("Moteur hors-bord Yamaha 9.9 CV", None), ("قارب صيد فلوكة بابور", None), ("pièces golf 7", None)]
+rate = [(t, V.type_piece(t), x) for t, x in PIECES if V.type_piece(t) != x]
+check(f"pièces : type lu dans le titre sur {len(PIECES)} titres réels FR / AR (bateaux et titres vagues = aucun type)" + (f" — faux : {rate}" if rate else ""), not rate)
+check("pièces : chaque type a un libellé FR ET AR", all(fr and ar for fr, ar, _f, _a in V.TYPES_PIECE.values()))
+MOTOS = [("MBK OVETTO neuf", ("MBK", "Ovetto")), ("Yamaha ovetto 50cc", ("MBK", "Ovetto")), ("Ovetto 2008", ("MBK", "Ovetto")), ("Nitro 2016", ("MBK", "Nitro")),
+         ("booster spirit 50cc", ("MBK", "Booster")), ("forza FTM 125", ("Forza", "FTM")), ("Forza GSM", ("Forza", "GSM")), ("فورزا 110", ("Forza", None)),
+         ("Piaggio Ciao", ("Piaggio", "Ciao")), ("Vespa Primavera 125", ("Vespa", "Primavera")), ("t-max 560", ("Yamaha", "TMAX")), ("peageot 103", ("Peugeot", "103")),
+         ("Suzuki Burgman Street 125", ("Suzuki", "Burgman")), ("Honda PCX 125", ("Honda", "PCX")), ("Zimota RKS 125", ("Zimota", "RKS")), ("moto a vendre", (None, None))]
+rate = [(t, V.moto_marque_modele(t), x) for t, x in MOTOS if V.moto_marque_modele(t) != x]
+check(f"motos : marque et modèle courants en Tunisie lus dans le titre ({len(MOTOS)} titres réels)" + (f" — faux : {rate}" if rate else ""), not rate)
+f = V.faits("Nmax 125 bon état", "", "moto")
+check("motos : faits() utilise la table des motos (Yamaha NMAX)", (f["marque"], f["modele"]) == ("Yamaha", "NMAX"))
+check("pièces : faits() donne la colonne tp", V.faits("Phare avant gauche Polo 7", "", "piece")["tp"] == "eclairage")
+
+# ---- observatoire PAR CATÉGORIE (03/12/2026) : seuils honnêtes, pièces par type, clés du haut = voitures
+lot = ([ann(i, 40000, 100000, 2019) for i in range(5)] + [ann(10 + i, 9000, 5000, 2021, cat="moto", marque="MBK", modele="Ovetto") for i in range(4)]
+       + [ann(20 + i, 300 + i, None, None, cat="piece", marque=None, modele=None, tp="eclairage", gouv=g) for i, g in enumerate(["tunis"] * 3 + ["sfax"] * 3)]
+       + [ann(30 + i, 2000, None, None, cat="piece", marque=None, modele=None, tp="moteur", gouv="tunis") for i in range(3)]
+       + [ann(40, 9000, None, None, cat="piece", marque=None, modele=None, tp="turbo", gouv="tunis")]
+       + [ann(50 + i, 50000, None, 2015, cat="camion", marque="Iveco", modele="Daily") for i in range(4)])
+sy = OB.synthese(lot, OB.mettre_a_jour({}, lot, "2026-12-03"), "2026-12-03")
+pc = sy["par_categorie"]
+check("observatoire : clés du haut = voitures seulement (les motos ne s'y mêlent plus)", sy["top"] == [["Renault Clio", 5]] or sy["top"] == [("Renault Clio", 5)] or not sy["top"])
+check("observatoire : pièces classées par TYPE, une ligne = au moins 3 annonces (le turbo seul n'est pas montré)", [x[0] for x in pc["piece"]["top"]] == ["eclairage", "moteur"]
+      and pc["piece"]["total"] == 10 and pc["piece"]["classees"] == 10)
+check("observatoire : pièces, prix par gouvernorat = même type, sans km ni année (Tunis 300, Sfax 304)",
+      pc["piece"]["par_gouv"] and pc["piece"]["par_gouv"][0]["modele"] == "eclairage" and set(pc["piece"]["par_gouv"][0]["gouv"]) == {"tunis", "sfax"} and "km" not in pc["piece"]["par_gouv"][0])
+check("observatoire : une seule ligne possible (Iveco Daily) = pas de classement (catégorie sans assez de données)", pc["camion"]["top"] == [] and pc["camion"]["total"] == 4)
+check("observatoire : motos classées par modèle", [x[0] for x in pc["moto"]["top"]] == [] or [x[0] for x in pc["moto"]["top"]][0] == "MBK Ovetto")
+h2 = OB.mettre_a_jour({"debut": "2026-12-02", "semaines": {"2026-S49": {"Renault Clio": {"2019": [40000, 12]}}}}, lot, "2026-12-10")
+check("historique : l'existant (voitures) gardé, autres catégories ajoutées à côté", "2026-S49" in h2["semaines"] and "2026-S50" in h2["semaines"] and "piece" in h2["categories"])
+BV.charger = lambda nom: {**sy, "total": 100} if nom == "marche.json" else None
+check("blocs : la catégorie sans classement dit une phrase claire (aucun chiffre inventé), les pièces ont un libellé FR + AR",
+      "Pas encore assez d’annonces de camions" in BV.bloc_top() and "Phares et feux" in BV.bloc_top() and "فنارات وأضواء" in BV.bloc_top()
+      and 'data-cat="voiture">' in BV.bloc_top() and 'data-cat="piece" hidden>' in BV.bloc_top())
+BV.charger = _charger_vrai
 
 # ---- prix du neuf : catalogue spécialisé pour les marques sans source officielle (décision d'Ahmed, 02/12/2026)
 import neuf as N  # noqa: E402
@@ -355,6 +405,93 @@ check("neuf (page) : le nom du catalogue n'apparaît jamais dans le texte visibl
 # 03/12/2026 (§ 60) : la page n'a plus qu'une ligne par modèle ; les versions sont écrites par assets/neuf.js (test_neuf.mjs)
 check("neuf (page) : une ligne par modèle avec « à partir de » et le nombre de versions ; versions chargées au 1er geste",
       'class="resume-mq"' in html_neuf and "à partir de" in html_neuf and "1.0 L TCe 100 BVA" not in html_neuf)
+
+# ---- 03/12/2026 (décision d'Ahmed « oui, écarte ») : annonces à PRIX ABERRANT écartées, pièces rangées en voitures remises en pièces ;
+# les vraies annonces bon marché sont GARDÉES (titres et prix réels des annonces du 03/12/2026)
+def fausse(i, titre, prix, cat="voiture", annee=None, km=None, **k):
+    a = {"id": f"ab:{i}", "src": "t", "titre": titre, "cat": cat, "tr": "vente", "etat": "occasion", "prix": prix, "annee": annee, "km": km,
+         "marque": None, "modele": None, "energie": None, "boite": None, "clim": None, "tp": None}
+    a.update(k)
+    return a
+
+
+ecartees_attendues = {
+    "voiture récente à 3 000 DT (acompte)": fausse(1, "Mercedes-Benz Classe E 180 Avantgarde", 3000, annee=2021, marque="Mercedes", modele="Classe E"),
+    "prix « 1 DT »": fausse(2, "Kia Rio", 1),
+    "prix 5 000 000 DT": fausse(3, "Volkswagen Golf 7", 5_000_000),
+    "mensualité « 450 DT/mois »": fausse(4, "Clio 5 450 DT/mois", 450),
+    "mensualité « par mois » au bon prix de catégorie": fausse(5, "Peugeot 208 à 650 dt par mois", 6500),
+    "bon d'achat de voiture populaire": fausse(6, "Bon d'achat voiture populaire", 3000),
+    "reprise de leasing": fausse(7, "clio 5 sous leasing", 30000),
+    "prix bouche-trou 1111111": fausse(8, "Voiture Peugeot 407 1.6hdi", 1111111, annee=2007),
+    "prix bouche-trou 12345": fausse(9, "Kia sportage", 12345, annee=2021),
+    "vieille voiture à 350 000 DT (zéro de trop)": fausse(10, "Voiture golf 6", 350000, annee=2011),
+    "demande d'achat « Je cherche »": fausse(11, "Je cherche bmw", 6000),
+    "demande d'achat en dialecte": fausse(12, "نلوج على صندوق", None, cat="utilitaire"),
+    "pas un véhicule (machine à café)": fausse(13, "A vendre machine Caffè", 3500),
+    "bateau dans les pièces": fausse(14, "bateau", 15, cat="piece"),
+    "moteur de Cayenne à 12 DT": fausse(15, "Moteur cayenne 955, V6 3.2", 12, cat="piece", tp="moteur"),
+    "moto de l'année à 470 DT": fausse(16, "Vente moto phantom RC", 470, cat="moto", annee=2025),
+}
+for nom_test, a in ecartees_attendues.items():
+    check(f"prix aberrant écarté : {nom_test}", V.raison_aberrante(a, 2026) is not None)
+gardees_attendues = {
+    "vieille moto à 1 500 DT": fausse(20, "Peugeot 103", 1500, cat="moto"),
+    "Peugeot 103 à 450 DT": fausse(21, "103", 450, cat="moto"),
+    "pièce à 20 DT": fausse(22, "Filtre à air Clio", 20, cat="piece", tp="entretien"),
+    "voiture ancienne à 6 000 DT": fausse(23, "Renault express", 6000, annee=1990),
+    "Polo Fox sans année à 3 800 DT": fausse(24, "Polo fox", 3800),
+    "voiture de 2008 à 11 800 DT": fausse(25, "Peugeot 206", 11800, annee=2008),
+    "Mercedes GLC 63 AMG 2025 à 385 000 DT": fausse(26, "Glc 63 amg se", 385000, annee=2025),
+    "BMW S 1000 RR à 130 000 DT": fausse(27, "BMW S 1000 RR", 130000, cat="moto", annee=2022),
+    "location à 57 DT par jour": fausse(28, "Location Kia Picanto", 57, tr="location"),
+    "année fausse (2027) jamais utilisée contre le prix": fausse(29, "Polo 4 le 15/11/26", 14500, annee=2027),
+    "prix inconnu gardé": fausse(30, "Kia Rio 2020", None, annee=2020),
+    "« Booster » est un scooter, pas une pièce": fausse(31, "Booster spirit", 1699, cat="moto"),
+}
+for nom_test, a in gardees_attendues.items():
+    check(f"vraie annonce gardée : {nom_test}", V.raison_aberrante(a, 2026) is None)
+check("bouche-trou : 11111 / 999999 / 123456 oui, 1111 / 45000 / 33500 non",
+      all(V.prix_bouche_trou(p) for p in (11111, 999999, 123456, 98765)) and not any(V.prix_bouche_trou(p) for p in (1111, 45000, 33500, None)))
+# pièce rangée en voiture -> remise en pièce (titre qui COMMENCE par une pièce), jamais une voiture qui parle de son moteur
+check("pièce rangée en voiture : « a vendre moteur clio4 » -> moteur", V.piece_dans_titre("a vendre moteur clio4 tse 0.9") == "moteur")
+check("pièce rangée en voiture : « 4 Roues complètes pour range sport » -> jantes", V.piece_dans_titre("4 Roues complètes pour range sport") == "jante")
+check("pièce rangée en voiture : « Phare avant gauche kia Picanto 2025 » -> éclairage", V.piece_dans_titre("Phare avant gauche kia Picanto 2025 à vendre.") == "eclairage")
+check("une voiture qui cite son moteur reste une voiture",
+      V.piece_dans_titre("Clio 4 moteur 0.9 TCe") is None and V.piece_dans_titre("a vendre 98428492 moteur 1.4 nouveau climatiseur") is None
+      and V.piece_dans_titre("Kia Rio 5 portes") is None and V.piece_dans_titre("Booster spirit 50") is None)
+lot = [fausse(40, "a vendre moteur clio4 tse 0.9", 3000, marque="Renault", modele="Clio"), fausse(41, "Clio 4 essence", 30000)]
+check("ranger_pieces : la pièce passe en « piece », sans marque ni modèle ; la voiture reste",
+      IA.ranger_pieces(lot) == 1 and lot[0]["cat"] == "piece" and lot[0]["tp"] == "moteur" and lot[0]["marque"] is None and lot[1]["cat"] == "voiture")
+# règles qui comparent aux autres annonces : zéro de trop par rapport au même modèle ; trop loin de l'estimation de l'IA
+clios = [ann(100 + i, 30000 + i * 1000, 100000 + i * 2000, 2018) for i in range(9)]
+zero_de_trop = ann(150, 360000, None, None)
+gti = ann(151, 100000, None, None)
+trop_bas = ann(152, 9000, 106000, 2018)
+g, e = IA.ecarter(clios + [zero_de_trop, gti, trop_bas, ecartees_attendues["prix 5 000 000 DT"]], 2026)
+raisons = {a["id"]: a["raison"] for a in e}
+check("écarter : zéro de trop par rapport au même modèle", raisons.get("t:150") == "modele")
+check("écarter : version chère (3 fois les plus chères du modèle) gardée", "t:151" not in raisons)
+check("écarter : prix à 30 % de l'estimation fiable de l'IA écarté", raisons.get("t:152") == "ia")
+check("écarter : règle par annonce aussi appliquée", raisons.get("ab:3") == "hors-bornes")
+check("écarter : les 9 vraies Clio gardées, sans estimation restante", len(g) == 10 and all("est" not in a for a in g))
+IA.estimer(g)
+check("écarter : après écartement, l'IA ne voit plus que des prix crédibles", all(a.get("n") is None or abs(a["ec"]) < 100 for a in g))
+b = IA.bilan_ecartees(e, 1)
+check("bilan des écartées : total, par catégorie, raisons en clair, pièces rangées",
+      b["total"] == 3 and b["par_cat"] == {"voiture": 3} and all(k in V.RAISONS.values() for k in b["par_raison"]) and b["rangees_en_pieces"] == 1)
+# fichiers écrits : aucune annonce écartée dans la liste, l'accueil (bonnes affaires, Reel du jour) ni la location
+_d = json.load(open(os.path.join(RACINE, "donnees", "annonces.json"), encoding="utf-8"))
+_ec = os.path.join(RACINE, "donnees", "annonces-ecartees.json")
+if os.path.exists(_ec):
+    _ids_ec = {l[_d["cols"].index("id")] for l in json.load(open(_ec, encoding="utf-8"))["a"]}
+    for _f in ("annonces.json", "annonces-accueil.json", "annonces-location.json"):
+        _x = json.load(open(os.path.join(RACINE, "donnees", _f), encoding="utf-8"))
+        check(f"données : aucune annonce écartée dans {_f}", not ({l[_x["cols"].index("id")] for l in _x["a"]} & _ids_ec))
+    _toutes = [dict(zip(_d["cols"], l)) for l in _d["a"]]
+    check("données : plus aucune annonce de annonces.json à prix aberrant (règles par annonce)",
+          not [a for a in _toutes if V.raison_aberrante(a, int(_d["maj"][:4]))])
+    check("données : marche.json compte les écartées", "ecartees" in json.load(open(os.path.join(RACINE, "donnees", "marche.json"), encoding="utf-8")))
 
 print(f"{ok} ok, {ko} échec(s)")
 sys.exit(1 if ko else 0)

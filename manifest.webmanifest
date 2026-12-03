@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Ma voiture Tunisie",
-  "short_name": "Ma voiture",
+  "name": "Auto Moto Tunisie",
+  "short_name": "Auto Moto",
   "description": "Gratuit : vignette, visite technique, assurance, vidange — vos échéances et vos rappels, prix des carburants, amendes, achat et vente d'une voiture en Tunisie.",
   "start_url": "./",
   "scope": "./",

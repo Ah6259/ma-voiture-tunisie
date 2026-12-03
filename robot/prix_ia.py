@@ -17,6 +17,8 @@ estimées (chaque annonce est estimée SANS elle-même : c'est une vraie mesure,
 import bisect
 import statistics as ST
 
+import vehicules as V
+
 MIN_COMPARABLES = 3
 ECART_KM = 29999
 ECART_ANNEE = 2
@@ -87,3 +89,71 @@ def estimer(annonces):
             "erreur_mediane_pct": round(ST.median(erreurs), 1) if erreurs else None,
             "min_comparables": MIN_COMPARABLES, "ecart_km": ECART_KM, "ecart_annee": ECART_ANNEE,
             "par_niveau": {NOMS[k]: sum(1 for a in annonces if a.get("n") == k) for k in NOMS}}
+
+
+# ---------------------------------------------------------------- annonces à prix ABERRANT écartées (03/12/2026, décision d'Ahmed)
+FOIS_MODELE = 3.5        # plus de 3,5 fois le 9e décile des AUTRES annonces du même modèle (au moins MIN_MODELE annonces) = un zéro de
+MIN_MODELE = 5           # trop (mesure du 03/12/2026 : les fautes sont à 4,4 à 13,7 fois ; Polo GTI 139 500 DT = 3,2 fois -> gardée)
+RATIO_IA = (0.35, 3.0)   # IA fiable (au moins MIN_COMPARABLES semblables) : prix < 35 % ou > 3 fois le prix estimé = écarté
+# (mesure du 03/12/2026 : les 124 annonces estimées sont toutes entre 0,74 et 1,43 fois l'estimation ; la marge laisse les vraies affaires)
+
+
+def ranger_pieces(annonces):
+    """Annonce mise en voiture / utilitaire / moto dont le titre COMMENCE par une pièce -> rangée en pièce (faits du véhicule effacés,
+    comme vehicules.faits pour une pièce). Renvoie le nombre d'annonces rangées."""
+    n = 0
+    for a in annonces:
+        if a.get("cat") in ("voiture", "utilitaire", "moto"):
+            tp = V.piece_dans_titre(a.get("titre"))
+            if tp:
+                a.update(cat="piece", tp=tp, tr="vente", etat="occasion", marque=None, modele=None, annee=None, km=None, energie=None,
+                         boite=None, cv=None, clim=None, pl=None, po=None, ca=None, co=None, cc=None, fl=0, eq=0)
+                n += 1
+    return n
+
+
+def ecarter(annonces, an):
+    """Sépare les annonces gardées et les annonces à prix aberrant (chaque écartée reçoit « raison », clé de vehicules.RAISONS).
+    1) règles de l'annonce seule (vehicules.raison_aberrante) ; 2) plus de 5 fois le prix médian du même modèle ; 3) trop loin de
+    l'estimation de l'IA quand elle est fiable. Renvoie (gardées, écartées). Les gardées n'ont plus d'estimation : appeler estimer()."""
+    gardees, ecartees = [], []
+    for a in annonces:
+        a.pop("raison", None)
+        r = V.raison_aberrante(a, an)
+        if r:
+            a["raison"] = r
+            ecartees.append(a)
+        else:
+            gardees.append(a)
+    groupes = {}
+    for a in gardees:
+        if a.get("tr") == "vente" and a.get("prix") and a.get("marque") and a.get("modele") and a.get("cat") != "piece":
+            groupes.setdefault((a["cat"], a["marque"], a["modele"]), []).append(a)
+    for g in groupes.values():
+        if len(g) < MIN_MODELE:
+            continue
+        for a in g:
+            autres = sorted(b["prix"] for b in g if b is not a)
+            if a["prix"] > FOIS_MODELE * autres[int(0.9 * (len(autres) - 1))]:
+                a["raison"] = "modele"
+    estimer([a for a in gardees if not a.get("raison")])
+    for a in gardees:
+        if not a.get("raison") and a.get("est") and a.get("nc", 0) >= MIN_COMPARABLES                 and not RATIO_IA[0] <= a["prix"] / a["est"] <= RATIO_IA[1]:
+            a["raison"] = "ia"
+    ecartees += [a for a in gardees if a.get("raison")]
+    gardees = [a for a in gardees if not a.get("raison")]
+    for a in gardees:
+        for k in ("est", "n", "nc", "ec"):
+            a.pop(k, None)
+    return gardees, ecartees
+
+
+def bilan_ecartees(ecartees, rangees=0):
+    """Compte des annonces écartées (pour marche.json et le contrôle)."""
+    par_cat, par_raison = {}, {}
+    for a in ecartees:
+        par_cat[a.get("cat")] = par_cat.get(a.get("cat"), 0) + 1
+        par_raison[a["raison"]] = par_raison.get(a["raison"], 0) + 1
+    return {"total": len(ecartees), "par_cat": dict(sorted(par_cat.items())),
+            "par_raison": {V.RAISONS[k]: v for k, v in sorted(par_raison.items(), key=lambda x: -x[1])},
+            "rangees_en_pieces": rangees}

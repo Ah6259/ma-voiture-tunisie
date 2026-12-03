@@ -17,7 +17,7 @@
    "jour": "2026-12-02"
   },
   {
-   "annonces_utilisables": 858,
+   "annonces_utilisables": 849,
    "annonces_estimees": 124,
    "erreur_mediane_pct": 8.2,
    "min_comparables": 3,
@@ -34,7 +34,7 @@
   }
  ],
  "derniere": {
-  "annonces_utilisables": 858,
+  "annonces_utilisables": 849,
   "annonces_estimees": 124,
   "erreur_mediane_pct": 8.2,
   "min_comparables": 3,

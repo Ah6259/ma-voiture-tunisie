@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://www.affare.tn; connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noai, noimageai">
-<meta name="nb-annonces" content="6084">
+<meta name="nb-annonces" content="5922">
 <title>Location de voitures en Tunisie : annonces de toute la Tunisie</title>
 <meta name="description" content="Les annonces de location de voitures, minibus et utilitaires publiées en Tunisie, par gouvernorat, mises à jour chaque nuit. Gratuit.">
 <link rel="alternate" hreflang="fr" href="https://voiture.clicvia.com/location/">
@@ -19,24 +19,25 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ma voiture">
+<meta name="apple-mobile-web-app-title" content="Auto Moto">
 <meta name="theme-color" content="#2B3990">
 <meta property="og:title" content="Louer une voiture en Tunisie">
 <meta property="og:description" content="Les annonces de location de véhicules de toute la Tunisie, au même endroit, chaque nuit.">
-<meta property="og:image" content="https://voiture.clicvia.com/assets/og-image-v2.jpg">
+<meta property="og:image" content="https://voiture.clicvia.com/assets/og-image-v3.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Auto Moto Tunisie">
 <meta property="og:url" content="https://voiture.clicvia.com/location/">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:locale:alternate" content="ar_AR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=20261203k">
-<link rel="stylesheet" href="../assets/annonces.css?v=20261203k">
-<script src="../assets/regles.js?v=20261203k"></script>
-<script src="../assets/page.js?v=20261203k"></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261203o">
+<link rel="stylesheet" href="../assets/annonces.css?v=20261203o">
+<script src="../assets/regles.js?v=20261203o"></script>
+<script src="../assets/page.js?v=20261203o"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -54,7 +55,7 @@
     <p class="note"><span data-l="fr">Le prix est celui écrit par l’annonceur (par jour ou par mois selon l’annonce) : vérifiez-le sur l’annonce.</span></p>
   </section>
   <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Véhicules à louer</span></h2>
-    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><b class="nf" id="nf" hidden></b></button></div>
+    <div class="outils-liste"><div class="tri"><label for="f-tri"><span data-l="fr">Trier</span></label><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option><option value="annee" data-ar="الأحدث سنةً">Année la plus récente</option></select></div><button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><b class="nf" id="nf" hidden></b></button></div></div>
   <div class="puces" id="puces" role="group" aria-label="Filtres actifs" data-aria-ar="التصفية المختارة" hidden></div>
   <p class="resume" id="resume" aria-live="polite"></p>
   <div class="liste" id="liste"></div>
@@ -106,16 +107,15 @@
       <label><span data-l="fr">Date de l’annonce</span><select id="f-date"><option value="" data-ar="الكل">Toutes</option><option value="2" data-ar="اليوم أو أمس">Aujourd’hui ou hier</option><option value="3" data-ar="أقل من 3 أيام">Moins de 3 jours</option><option value="7" data-ar="أقل من أسبوع">Moins d’une semaine</option><option value="30" data-ar="أقل من شهر">Moins d’un mois</option></select></label>
       <label class="case"><input id="f-photo" type="checkbox"><span data-l="fr">Avec photo</span></label>
     </div></details>
-    <details class="repli"><summary><span data-l="fr">Lieu et tri</span><span class="n" data-nf></span></summary><div class="grille">
+    <details class="repli"><summary><span data-l="fr">Lieu</span><span class="n" data-nf></span></summary><div class="grille">
       <label><span data-l="fr">Gouvernorat</span><select id="f-gouv"></select></label>
       <label id="l-deleg" hidden><span data-l="fr">Délégation</span><select id="f-deleg"></select></label>
-      <label><span data-l="fr">Trier par</span><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option></select></label>
     </div></details>
   </div>
   <div class="pied"><button type="button" data-ferme id="voir-n"><span data-l="fr">Voir les annonces</span></button></div>
 </div>
 <footer id="pied"></footer>
-<script src="../assets/annonces.js?v=20261203k"></script>
+<script src="../assets/annonces.js?v=20261203o"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

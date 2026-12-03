@@ -43,7 +43,7 @@
 .vo table.bareme{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
 .vo table.bareme caption{text-align:start;font-weight:700;padding:6px 0}
 .vo table.bareme th,.vo table.bareme td{padding:8px 6px;border-bottom:1px solid var(--ligne);text-align:start}
-.vo .entete-liste{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 16px 8px}
+.vo .entete-liste{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:20px 16px 8px}.vo .outils-liste{display:flex;align-items:center;gap:8px;margin-inline-start:auto;max-width:100%}.vo .tri{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--doux,inherit);min-width:0}.vo .tri select{min-height:44px;padding:0 10px;border:1.5px solid var(--ligne);border-radius:10px;background:var(--carte);color:var(--texte);font:inherit;font-size:15px;max-width:52vw;text-overflow:ellipsis}
 .vo .entete-liste h2{margin:0;font-size:21px}
 .vo .filtres-btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--ligne);border-radius:10px;background:var(--carte);color:var(--texte);font:inherit;font-weight:600;cursor:pointer}
 .vo .resume{margin:0;padding:0 16px 8px;color:var(--doux);font-size:14px}
@@ -116,8 +116,8 @@
 .ph-mo{flex:none;width:56px;height:42px;border-radius:6px;object-fit:cover;background:var(--ligne)}
 .vo .classement li{align-items:center}
 .outils-neuf{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
-.outils-neuf input{flex:1 1 100%;min-height:44px;padding:0 12px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte);color:inherit;font:inherit}
-.outils-neuf select{flex:1 1 40%;min-height:44px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;padding:0 8px}
+.outils-neuf input{flex:1 1 100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--ligne);border-radius:10px;background:var(--carte);color:inherit;font:inherit}
+.outils-neuf select{flex:1 1 40%;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;padding:0 8px}
 .n-neuf{flex:1 1 100%;margin:0;color:var(--doux);font-size:14px}
 .vo h2.sous{font-size:17px;margin:18px 16px 8px}
 .cartes-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:0 16px}
@@ -180,11 +180,14 @@
 .vo .phrase-photo p{flex:1;margin:0}
 .ph-phrase{flex:none;width:132px;height:99px;border-radius:10px;object-fit:cover;background:var(--ligne)}
 @media (max-width:420px){.ph-phrase{width:96px;height:72px}}
-/* 03/12/2026 : exemples de recherche sous la barre (comme Mon agent) */
-.vo .exemples{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;align-items:center}
-.vo .exemples::-webkit-scrollbar{display:none}
-.vo .ex-titre{flex:none;font-size:13px;color:var(--doux)}
-.vo .exemples button,.vo .exemples a{flex:none;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:18px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
-.vo .exemples a{border-style:dashed}
 .vo a.tm{text-decoration:none}
 .vo a.tm .tm-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline}
+.vo details > .bloc-cat > .note,.vo details > .bloc-cat > .vide{padding:0 16px}
+
+/* 03/12/2026 — grille de design (règles vérifiables) : zones à toucher >= 44 px, contour clavier de la recherche */
+.vo .cherche:focus-within{border-color:var(--vert);box-shadow:0 0 0 3px var(--vert-clair)}
+.vo .pres select{min-height:44px}
+.choix button{min-height:44px;min-width:44px;justify-content:center}
+.vo a.tm{min-height:44px}
+.vo .an h3 a{display:inline-block;padding:12px 0;margin:-12px 0}
+.vo .fil a{color:var(--vert)}  /* « Accueil » du fil était blanc sur fond clair (contraste 1,1 : invisible) sur marche/ et neuf/ */

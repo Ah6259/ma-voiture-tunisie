@@ -9,7 +9,7 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
 // ---- Réglages propres à ce site ------------------------------------------------
-const SITE = "Ma voiture Tunisie";
+const SITE = "Auto Moto Tunisie";
 const PAGE_AVIS = "echeances/index.html";                              // 03/12/2026 : « Votre avis » est sur Mes échéances (l'accueil = annonces)                                         // valeur du champ caché « site »
 const BASE = "https://voiture.clicvia.com/";            // adresse de l'accueil en ligne
 const IGNORER = ["node_modules", ".git", "tools", "captures", "preuves conditions d'utilisation",

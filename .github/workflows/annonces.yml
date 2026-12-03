@@ -35,7 +35,7 @@ jobs:
         run: |
           git config user.name "robot-ma-voiture"
           git config user.email "robot-ma-voiture@users.noreply.github.com"
-          git add donnees/annonces.json donnees/annonces-accueil.json donnees/annonces-location.json donnees/marche.json \
+          git add donnees/annonces.json donnees/annonces-accueil.json donnees/annonces-location.json donnees/annonces-ecartees.json donnees/marche.json \
                   donnees/historique-modeles.json donnees/ia-mesure.json donnees/sources-etat.json
           git diff --cached --quiet || git commit -q -m "Annonces du $(date +%d/%m/%Y)"
           git pull -q --rebase --autostash -X theirs

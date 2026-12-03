@@ -4,7 +4,7 @@
    Utilisé par assets/echeances.js (accueil). */
 const AGENDA = {
   alarmes: [15, 7, 1],                                    // jours avant l'échéance
-  produit: "-//Ma voiture Tunisie//Rappels//FR"
+  produit: "-//Auto Moto Tunisie//Rappels//FR"
 };
 
 // texte ICS : échapper \ ; , et retours à la ligne ; lignes pliées à 75 octets (RFC 5545)

@@ -1,4 +1,4 @@
-// Tests de Ma voiture Tunisie (faux navigateur jsdom) — à lancer après chaque modification :  node tools/test_site.mjs
+// Tests de Auto Moto Tunisie (ex « Ma voiture Tunisie ») (faux navigateur jsdom) — à lancer après chaque modification :  node tools/test_site.mjs
 // Accepte un dossier en argument pour tester une copie sabotée. Date du test FIXÉE (jamais la date du jour : règle commune).
 // jsdom : npm install --no-save --no-package-lock jsdom (sur le PC, repris au besoin du dossier de Documents Tunisie).
 import { readFileSync, existsSync, readdirSync, statSync } from "fs";
@@ -90,8 +90,8 @@ for (const p of PAGES) {
 check(`toutes les pages : CSP, noai, pas de traduction auto, aucun script en ligne, iPhone ${problemes.join(" | ")}`, !problemes.length);
 check(`une seule version ?v= pour tout le site (${[...versions].join(", ")})`, versions.size === 1);
 check("installation : manifeste (id unique), icônes, service worker, image d'aperçu < 250 Ko", (() => { const m = JSON.parse(lire("manifest.webmanifest"));
-  return m.id === "/" && ["assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/icon-maskable-512.png", "assets/apple-touch-icon.png", "sw.js", "favicon.ico", "assets/og-image-v2.jpg"].every(f => existsSync(join(root, f)))
-    && statSync(join(root, "assets/og-image-v2.jpg")).size < 250 * 1024; })());
+  return m.id === "/" && ["assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/icon-maskable-512.png", "assets/apple-touch-icon.png", "sw.js", "favicon.ico", "assets/og-image-v3.jpg"].every(f => existsSync(join(root, f)))
+    && statSync(join(root, "assets/og-image-v3.jpg")).size < 250 * 1024; })());
 check("robots.txt : robots d'IA refusés + sitemap ; sitemap avec toutes les pages publiques", /GPTBot/.test(lire("robots.txt")) && /Sitemap: https:\/\/voiture\.clicvia\.com\/sitemap\.xml/.test(lire("robots.txt"))
   && ["", "vignette/", "visite-technique/", "carburant/", "achat-vente/", "entretien/", "a-propos/"].every(p => lire("sitemap.xml").includes(`<loc>${BASE}${p}</loc>`)));
 check("LICENSE « tous droits réservés », .gitattributes eol=lf", /Tous droits réservés/.test(lire("LICENSE")) && /eol=lf/.test(lire(".gitattributes")));
@@ -300,8 +300,8 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
 }
 {
   const { d, js } = await page(ACC, { lang: "ar", stockage: { "mv-voitures-v1": VOITURE } });
-  check("accueil en arabe : sens droite-gauche, échéances en arabe, nom « مواعيد سيارتك », aucune erreur", d.documentElement.dir === "rtl" && /التأمين/.test(d.getElementById("liste-echeances").textContent)
-    && /مواعيد سيارتك/.test(d.querySelector(".logo-nom").textContent) && js.length === 0);
+  check("accueil en arabe : sens droite-gauche, échéances en arabe, nom « أوتو موتو تونس », aucune erreur", d.documentElement.dir === "rtl" && /التأمين/.test(d.getElementById("liste-echeances").textContent)
+    && /أوتو موتو تونس/.test(d.querySelector(".logo-nom").textContent) && js.length === 0);
 }
 
 // ---- 6. pages outils
@@ -375,7 +375,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
     && d.querySelectorAll("#paiement .paie-etapes > li").length === 3 && /24 321 390/.test(t) && d.querySelector('a.btn-wa[href^="https://wa.me/21624321390"]') && /Pas de renouvellement automatique/.test(t));
   check("pass : description cachée quand « Paiement » est ouvert (règle commune, pages FR et ar/), bouton doré dans l'en-tête", d.querySelectorAll(".masque-si-paiement").length >= 1 && /masque-si-paiement/.test(lire("ar/pass/index.html")) && /:has\(> details\.paiement\[open\]\) > \.masque-si-paiement\{display:none\}/.test(lire("assets/style.css"))
     && d.querySelector("header .entete-pass"));
-  check("pass : formulaire Formspree (site « Ma voiture Tunisie », formule 9 DT 12 mois), saisie du code", d.querySelector('#pass-form[action="https://formspree.io/f/mwlpakqj"] input[name="site"][value="Ma voiture Tunisie"]')
+  check("pass : formulaire Formspree (site « Auto Moto Tunisie », formule 9 DT 12 mois), saisie du code", d.querySelector('#pass-form[action="https://formspree.io/f/mwlpakqj"] input[name="site"][value="Auto Moto Tunisie"]')
     && d.querySelector('#pass-form input[name="formule"][value="Pass Ma voiture - 9 DT - 12 mois"]') && d.getElementById("code-form"));
   // 24/11/2026 (règle d'Ahmed) : e-mail OBLIGATOIRE dans le formulaire du Pass (FR et ar/) ; sans e-mail -> message, rien n'est envoyé
   {
@@ -484,7 +484,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
       etapes.length === 3 && ["D17", "izi", "Flouci", "Wafacash"].every(a => apres.querySelector(`a.btn-appli img[alt="${a}"]`)) && apres.querySelectorAll("details.aide-une").length === 2 && etapes[1].textContent.includes(lang === "ar" ? "24321390" : "24 321 390")
       && etapes[2].textContent.includes(code) && (lang === "ar" ? /سبب الدفع/.test(etapes[2].textContent) : /Motif/.test(etapes[2].textContent)));
     check(`parcours commun${L} : bouton « J'ai payé : envoyer la capture du reçu » pré-rempli « J'ai payé 9 DT… » AVEC le code, la formule et le NOM + « Sans capture… »`, (lang === "ar"
-      ? wa === "دفعت 9 دنانير، وأرفق صورة الوصل لـمواعيد سيارتك — الرمز " + code + " — باقة سيارتك (12 شهرًا) — Client Test." : wa === "J'ai payé 9 DT, je joins la capture du paiement pour Ma voiture Tunisie — code " + code + " — Pass Ma voiture (12 mois) — Client Test.")
+      ? wa === "دفعت 9 دنانير، وأرفق صورة الوصل لـأوتو موتو تونس — الرمز " + code + " — باقة سيارتك (12 شهرًا) — Client Test." : wa === "J'ai payé 9 DT, je joins la capture du paiement pour Auto Moto Tunisie — code " + code + " — Pass Ma voiture (12 mois) — Client Test.")
       && ta.includes(lang === "ar" ? "دفعت: أرسل صورة الوصل" : "J'ai payé : envoyer la capture du reçu")
       && ta.includes(lang === "ar" ? "بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك." : "Sans capture et sans paiement reçu, votre Pass n'est pas ouvert."));
     check(`parcours commun${L} : le code part à Formspree (champ code, sujet, ligne pour_activer « … ; code: CODE »)`,
@@ -584,7 +584,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
 }
 // Page 404 commune (17/11/2026, règle commune § 58 point 14 ; modèle : outils communs/page-404 de projets-ahmed) : sinon GitHub montre sa page anglaise
 check("page 404 commune à la racine publiée : 404.html (nom du site, couleur) + 404.js qui cherche la page (« Recherche de la page »)",
-  existsSync(join(root, "404.html")) && existsSync(join(root, "404.js")) && lire("404.html").includes("<title>Page introuvable — Ma voiture Tunisie</title>")
+  existsSync(join(root, "404.html")) && existsSync(join(root, "404.js")) && lire("404.html").includes("<title>Page introuvable — Auto Moto Tunisie</title>")
   && lire("404.html").includes('<script src="/404.js"></script>') && lire("404.js").includes("Recherche de la page"));
 check("À propos : la page introuvable et les liens Confidentialité / Conditions sont expliqués (FR + AR)", lire("a-propos/index.html").includes("Page introuvable, confidentialité, conditions") && lire("ar/a-propos/index.html").includes("صفحة غير موجودة، الخصوصية، الشروط"));
 
@@ -669,10 +669,12 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["annonces de véhicules (VO.2, 02/12/2026)", existsSync(join(root, "assets/annonces.js")), /Annonces de véhicules : voitures, motos[\s\S]*robots\.txt respecté/],
     ["panneau complet des filtres (étude § 3, 03/12/2026)", existsSync(join(root, "tools/panneau-filtres.html")), /puissance fiscale, places, portes, couleur[\s\S]*première main, régime FCR, équipements[\s\S]*critères sans objet sont masqués selon la catégorie[\s\S]*puces au-dessus de la liste/],
     ["IA du prix en 5 niveaux (VO.3)", existsSync(join(root, "assets/annonces.js")), /Avis de prix \(IA du prix\) : chaque annonce est comparée à au moins 3 annonces[\s\S]*29 999 km/],
+    ["annonces à prix aberrant écartées (décision d'Ahmed, 03/12/2026)", existsSync(join(root, "donnees/annonces-ecartees.json")), /Annonces à prix impossible écartées : une annonce dont le prix ne peut pas être celui du véhicule[\s\S]*bouche-trou[\s\S]*leasing, acompte ou mensualité/],
     ["prix du marché (VO.6)", existsSync(join(root, "marche/index.html")), /Prix du marché : les modèles les plus présents/],
     ["location, neuf, pièces (VO.5, VO.8, VO.10)", existsSync(join(root, "location/index.html")), /Location, prix du neuf, pièces et garages/],
     ["prix du neuf : logos, recherche, budget (03/12/2026)", existsSync(join(root, "assets/neuf.js")), /logos des marques, recherche par modèle, budget et énergie/],
-    ["exemples de recherche (03/12/2026)", /id="exemples"/.test(readFileSync(join(root, "index.html"), "utf8")), /des exemples à toucher/],
+    ["exemple animé dans la barre de recherche + mot de catégorie (03/12/2026)", existsSync(join(root, "assets/recherche-exemples.js")), /une phrase d'exemple s'écrit toute seule[\s\S]{0,200}un mot de catégorie tapé/],
+    ["classements, hausses et prix par gouvernorat PAR CATÉGORIE (03/12/2026)", /class="bloc-cat" data-cat="piece"/.test(readFileSync(join(root, "index.html"), "utf8")), /Ces trois parties suivent la catégorie choisie[\s\S]*pour Pièces, les types de pièces qui ont le plus d'annonces[\s\S]*jamais un chiffre inventé/],
     ["éditeur Clicvia (données pour Google, 22/11/2026)", /clicvia\.com\/#organisation/.test(acc), /Publié par Clicvia/]];
   const manque = FONCTIONS.filter(([, sur, re]) => sur && !re.test(ap)).map(([n]) => n);
   check(`page « Comment fonctionne le site ? » à jour : titre et chaque fonction du site expliquée (${FONCTIONS.length} fonctions)` + (manque.length ? " — manque : " + manque.join(", ") : ""),
@@ -831,6 +833,72 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     check(`panneau des filtres ${lang} : première main + annonce de moins d'une semaine + Tunis -> la Lodgy seule, 3 puces, aucune erreur`,
       d.querySelectorAll("#liste article.an").length === 1 && d.querySelectorAll("#puces button").length === 3 && js.length === 0);
   }
+}
+
+// 03/12/2026 (Ahmed) : « Les modèles qui ont le plus d'annonces », hausses et prix par gouvernorat suivent la catégorie choisie (Pièces =
+// types de pièces, Motos = motos…), jamais le bloc des voitures pour une autre catégorie ; un mot de catégorie tapé choisit la catégorie
+// (« moto yamaha », « partner utilitaire »). Données INVENTÉES pour la liste ; blocs = ceux écrits dans la page fabriquée.
+{
+  const COLS = ["id", "src", "url", "titre", "cat", "tr", "etat", "marque", "modele", "annee", "km", "prix", "gouv", "date", "tp"];
+  const L = (o) => COLS.map(c => o[c] === undefined ? null : o[c]);
+  const base = { src: "s", url: "https://exemple.tn/a", tr: "vente", etat: "occasion", gouv: "tunis", date: "2026-12-02" };
+  const FAUX = { maj: "2026-12-03", cols: COLS, a: [
+    L({ ...base, id: "c:1", titre: "Clio 4", cat: "voiture", marque: "Renault", modele: "Clio", annee: 2017, prix: 33000 }),
+    L({ ...base, id: "c:2", titre: "Nmax 125", cat: "moto", marque: "Yamaha", modele: "NMAX", prix: 9000 }),
+    L({ ...base, id: "c:3", titre: "Yamaha TMAX 560", cat: "moto", marque: "Yamaha", modele: "TMAX", prix: 39000 }),
+    L({ ...base, id: "c:4", titre: "Vespa Primavera", cat: "moto", marque: "Vespa", modele: "Primavera", prix: 8000 }),
+    L({ ...base, id: "c:5", titre: "Peugeot Partner 2015", cat: "utilitaire", marque: "Peugeot", modele: "Partner", annee: 2015, prix: 30000 }),
+    L({ ...base, id: "c:6", titre: "Phare avant gauche Polo 7", cat: "piece", prix: 300, tp: "eclairage" }),
+    L({ ...base, id: "c:7", titre: "Moteur 1.5 dci", cat: "piece", prix: 2000, tp: "moteur" })] };
+  const avant = (w) => { w.fetch = async () => ({ ok: true, json: async () => JSON.parse(JSON.stringify(FAUX)) }); };
+  const attendre = (ms = 40) => new Promise(r => setTimeout(r, ms));
+  const visibles = (d) => [...d.querySelectorAll(".liste-repli .bloc-cat")].filter(b => !b.hidden).map(b => b.dataset.cat);
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  check("accueil : boutons de catégorie tout en haut ; un bloc par catégorie (voiture, pièces, motos…) dans la phrase « Le plus proposé », le classement, les hausses ET les prix par gouvernorat ; seul celui des voitures visible sans script",
+    ["voiture", "piece", "moto"].every(c => (html.match(new RegExp(`class="bloc-cat" data-cat="${c}"`, "g")) || []).length === 4)
+    && (html.match(/class="bloc-cat" data-cat="voiture">/g) || []).length === 4 && !/class="bloc-cat" data-cat="piece">/.test(html)
+    && html.indexOf('id="cats"') < html.indexOf('class="bloc-cat"') && html.indexOf('id="cats"') < html.indexOf('id="estimer"'));
+  check("accueil : classement des pièces par TYPE (lien ?piece=…, sans logo de marque) et des motos par modèle (lien ?modele=…)",
+    /<div class="bloc-cat" data-cat="piece" hidden><ol class="classement"><li><a class="tm" href="\?piece=[a-z]+"><span class="tm-nom">/.test(html)
+    && /<div class="bloc-cat" data-cat="moto" hidden><ol class="classement"><li><a class="tm" href="\?modele=/.test(html));
+  for (const lang of ["fr", "ar"]) {
+    const { w, d, js } = await page("index.html", { lang, avant });
+    const ok = [];
+    for (const b of d.querySelectorAll("#cats button[data-cat]")) {
+      b.click(); await attendre(5);
+      const v = visibles(d), c = b.dataset.cat;
+      ok.push((v.length === 3 && v.every(x => x === c)) || (!d.querySelector(`.bloc-cat[data-cat="${c}"]`) && v.every(x => x === "voiture")));
+    }
+    check(`blocs par catégorie ${lang} : chaque bouton de catégorie montre SON classement, SES hausses, SES prix par gouvernorat (${ok.length} catégories)`, ok.length >= 10 && ok.every(Boolean));
+    clic(d, '#cats button[data-cat="piece"]'); await attendre();
+    const titres = [...d.querySelectorAll("[data-pour]")].filter(x => !x.hidden).map(x => x.dataset.pour);
+    check(`blocs par catégorie ${lang} : Pièces -> bloc des pièces, jamais celui des voitures ; titres « Les pièces qui ont le plus d'annonces »`,
+      visibles(d).join() === "piece,piece,piece" && titres.length === 3 && titres.every(t => t === "piece"));
+    const phr = [...d.querySelectorAll(".zone > .bloc-cat")].filter(b => !b.hidden);
+    check(`phrase d'en-tête ${lang} : Pièces -> « La pièce la plus proposée » (type de pièce, lien ?piece=), sans nombre d'annonces`,
+      phr.length === 1 && phr[0].dataset.cat === "piece" && /piece=/.test(phr[0].innerHTML) && !/\d+ annonces|\d+ إعلان/.test(phr[0].textContent));
+    clic(d, '#cats button[data-cat="moto"]'); await attendre();
+    check(`phrase d'en-tête ${lang} : Motos -> la moto la plus proposée (lien ?modele=)`,
+      [...d.querySelectorAll(".zone > .bloc-cat")].filter(b => !b.hidden).map(b => b.dataset.cat).join() === "moto" && /modele=/.test(d.querySelector('.zone > .bloc-cat[data-cat="moto"]').innerHTML));
+    check(`blocs par catégorie ${lang} : Motos -> bloc des motos (MBK, Yamaha…), jamais celui des voitures`,
+      visibles(d).join() === "moto,moto,moto" && !/Volkswagen Golf/.test(d.querySelector('.bloc-cat[data-cat="moto"]').textContent));
+    const chercher = async (q) => { d.getElementById("q").value = q; d.getElementById("estimer").dispatchEvent(new w.Event("submit", { cancelable: true })); await attendre(); return d.querySelectorAll("#liste article.an").length; };
+    clic(d, '#cats button[data-cat="voiture"]'); await attendre();
+    const nMoto = await chercher(lang === "ar" ? "دراجة yamaha" : "moto yamaha");
+    check(`recherche ${lang} : « ${lang === "ar" ? "دراجة" : "moto"} yamaha » -> catégorie Motos choisie, le mot n'est plus exigé dans le titre (2 Yamaha)`,
+      nMoto === 2 && d.querySelector('#cats button[data-cat="moto"]').getAttribute("aria-pressed") === "true");
+    const nUt = await chercher(lang === "ar" ? "partner نفعية" : "partner utilitaire");
+    check(`recherche ${lang} : « partner ${lang === "ar" ? "نفعية" : "utilitaire"} » -> le Partner (catégorie Utilitaires)`, nUt === 1 && w.voAnnonces.etat.cat === "utilitaire");
+    const nP = await chercher("pièce phare");
+    check(`recherche ${lang} : « pièce phare » -> le phare (catégorie Pièces)`, nP === 1 && w.voAnnonces.etat.cat === "piece");
+    d.getElementById("q").value = ""; w.voAnnonces.etat.q = ""; w.voAnnonces.etat.piece = "moteur"; w.voAnnonces.lancer(); await attendre();
+    check(`lien d'un type de pièce ${lang} (?piece=moteur) : seulement les annonces de ce type, une puce pour le retirer, aucune erreur`,
+      d.querySelectorAll("#liste article.an").length === 1 && /Moteur/.test(d.getElementById("liste").textContent) && !!d.querySelector('#puces button[data-retire="piece"]') && js.length === 0);
+  }
+  const { d: dm, js: jm } = await page("marche/index.html", {});
+  dm.querySelector('#cats button[data-cat="piece"]').click(); await attendre(5);
+  check("page marche/ : boutons de catégorie ; Pièces -> les blocs des pièces seulement, aucune erreur",
+    [...dm.querySelectorAll(".bloc-cat")].filter(b => !b.hidden).every(b => b.dataset.cat === "piece") && dm.querySelectorAll(".bloc-cat:not([hidden])").length === 4 && jm.length === 0);
 }
 
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);

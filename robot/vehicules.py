@@ -474,6 +474,98 @@ def prix_plausible(prix, cat, transaction):
     return int(round(p)) if mini <= p <= maxi else None
 
 
+# ---------------------------------------------------------------- prix ABERRANTS (03/12/2026, décision d'Ahmed « oui, écarte »)
+# Au tri « prix croissant », les premières annonces étaient fausses : bon d'achat à 3 000 DT rangé en Chery Tiggo, moteur de Clio rangé en
+# voiture, Mercedes 2021 à 5 000 DT (acompte), « 1 111 111 DT » (prix bouche-trou), Golf 2011 à 350 000 DT (un zéro de trop). Une annonce
+# ABERRANTE est écartée : ni dans la liste, ni dans les classements, prix du marché, IA du prix, bonnes affaires, Reel du jour.
+# Bornes mesurées sur les 6 084 annonces du 03/12/2026 (quantiles + lecture des titres des extrêmes) : aucune borne n'écarte une vraie
+# annonce relue (Peugeot 103 à 450 DT, Polo Fox à 3 800 DT, Renault Express de 1990 à 6 000 DT, pièce à 6 DT, BMW S 1000 RR à 130 000 DT,
+# Mercedes GLC 63 AMG 2025 à 385 000 DT sont gardées). Règles par annonce ici ; règles qui comparent aux autres annonces dans prix_ia.ecarter.
+BORNES_VENTE = {"voiture": (3000, 900_000), "utilitaire": (3000, 500_000), "camion": (5000, 1_500_000), "bus": (5000, 1_500_000),
+                "camping": (5000, 1_000_000), "chantier": (3000, 3_000_000), "agricole": (2000, 1_000_000), "chariot": (2000, 500_000),
+                "moto": (300, 200_000), "piece": (5, 200_000)}
+# véhicule récent : prix minimum selon l'âge (voitures et utilitaires ; le moins cher RELU : 26 000 DT pour 5 ans ou moins, 16 900 DT pour 6 à
+# 10 ans) ; plus de 10 ans d'âge : prix maximum (le plus cher relu : Porsche Cayenne 2016 à 139 000 DT ; au-dessus, que des zéros de trop)
+AGE_MIN_PRIX = ((5, 15000), (10, 8000))
+AGE_MAX_PRIX = (10, 250_000)
+MOTO_RECENTE = (3, 800)                    # moto de 3 ans ou moins sous 800 DT (acompte) ; la moins chère relue : 1 500 DT
+PIECE_MIN = {"moteur": 50, "boite": 50}    # « Moteur Cayenne V6 » à 12 DT : prix bouche-trou ; une culasse ou une boîte relue : 90 DT et plus
+# le prix écrit n'est pas celui du véhicule : reprise de leasing, bon d'achat, acompte, mensualité
+R_PRIX_PARTIEL = re.compile(r"\b(leasing|transfert (?:de )?dossier|continuation leasing|bon d'?achat|acompte|avance|mensualites?|par mois|"
+                            r"tranches?)\b|/ ?mois\b|عربون|تقسيط|اقساط|قسط شهري")
+# une DEMANDE d'achat (« Je cherche BMW ») n'est pas une annonce de vente
+R_DEMANDE = re.compile(r"^(?:je |on )?(?:cherche|recherche)\b|^j'?achete\b|^nlawej\b|^نلوج|^نحب نشري|^نشري")
+# pas un véhicule, rangé par la source dans les voitures
+R_PAS_VEHICULE = re.compile(r"\b(machine (?:a )?caf+e|detecteurs?|portes? de garage)\b")
+# bateau, téléphone, panneau… rangé par la source dans les PIÈCES (« bateau » à 15 DT) : ni une pièce ni un véhicule
+R_PAS_PIECE_NI_VEHICULE = re.compile(r"\b(bateaux?|barques?|voiliers?|zodiac|semi[ -]?rigides?|jet[ -]?ski|moteurs? hors[ -]?bords?|hors[ -]?bords?|"
+                                     r"hordbord|moteur hb|chalutiers?|vedettes?|iphone|panneaux? d'?affichage|led matrix|sondeurs?)\b")
+# pièce rangée en voiture / utilitaire / moto : le titre COMMENCE par une pièce (« a vendre moteur clio4 », « 4 Roues complètes pour range »)
+R_DEBUT_TITRE = re.compile(r"^(?:a vendre|avendre|a vendr|je vends?|vends?|vente(?: d'?une?| de| d')?|urgent|lot(?: de)?|\d{1,2}|[^a-z0-9]+)\s*")
+PIECE_PAS_SURE = {"outillage"}             # « Booster » est aussi un scooter MBK : jamais rangé en pièce sur ce seul mot
+RAISONS = {"bouche-trou": "prix bouche-trou (11111, 999999, 12345…)", "hors-bornes": "prix impossible pour la catégorie",
+           "age": "prix impossible pour l'âge du véhicule", "partiel": "prix partiel (leasing, bon d'achat, acompte, mensualité)",
+           "demande": "demande d'achat, pas une vente", "pas-vehicule": "pas un véhicule",
+           "modele": "plus de 3,5 fois le prix des annonces les plus chères du même modèle (zéro de trop)",
+           "ia": "trop loin du prix estimé par l'IA (moins de 35 % ou plus de 3 fois)"}
+
+
+def prix_bouche_trou(prix):
+    """11111, 99999, 999999, 1111111, 12345, 123456… : chiffres tous pareils ou qui se suivent (5 chiffres et plus)."""
+    s = str(int(prix)) if prix else ""
+    return len(s) >= 5 and (len(set(s)) == 1 or s in "1234567890" or s in "9876543210")
+
+
+def piece_dans_titre(titre):
+    """Type de pièce (code de TYPES_PIECE) quand le TITRE commence par une pièce (après « a vendre », « vente de », « 4 »…) ; sinon None.
+    Sert à ranger en pièce une annonce que la source a mise dans les véhicules (« a vendre moteur clio4 tse 0.9 » à 3 000 DT)."""
+    t = sans_accents(titre).translate(_CHIFFRES_AR)
+    for _ in range(4):
+        t2 = R_DEBUT_TITRE.sub("", t, count=1)
+        if t2 == t:
+            break
+        t = t2
+    code = type_piece(t)
+    if not code or code in PIECE_PAS_SURE:
+        return None
+    m = dict(_TP_FR)[code].search(t)
+    return code if m and m.start() == 0 else None
+
+
+def raison_aberrante(a, an):
+    """Raison (clé de RAISONS) pour laquelle le prix de l'annonce ne peut pas être vrai, ou None. `an` = année du jour.
+    Règles qui ne regardent que l'annonce elle-même (fonction pure, testée)."""
+    p, cat = a.get("prix"), a.get("cat")
+    t = sans_accents(a.get("titre"))
+    b = brut_ar(a.get("titre"))
+    if R_DEMANDE.search(t) or R_DEMANDE.search(b):
+        return "demande"
+    if cat in ("voiture", "utilitaire", "moto") and R_PAS_VEHICULE.search(t):
+        return "pas-vehicule"
+    if cat == "piece" and (R_PAS_PIECE_NI_VEHICULE.search(t) or R_PAS_PIECE_AR.search(b)):
+        return "pas-vehicule"
+    if not p:
+        return None
+    if prix_bouche_trou(p):
+        return "bouche-trou"
+    if a.get("tr") != "vente":
+        return None
+    if cat != "piece" and (R_PRIX_PARTIEL.search(t) or R_PRIX_PARTIEL.search(b)):
+        return "partiel"
+    mini, maxi = BORNES_VENTE.get(cat, (300, 3_000_000))
+    if not mini <= p <= maxi or (cat == "piece" and p < PIECE_MIN.get(a.get("tp"), 0)):
+        return "hors-bornes"
+    annee = a.get("annee")
+    if annee and annee <= an:
+        age = an - annee
+        if cat in ("voiture", "utilitaire"):
+            if any(age <= ans and p < prix_min for ans, prix_min in AGE_MIN_PRIX) or (age >= AGE_MAX_PRIX[0] and p > AGE_MAX_PRIX[1]):
+                return "age"
+        elif cat == "moto" and age <= MOTO_RECENTE[0] and p < MOTO_RECENTE[1]:
+            return "age"
+    return None
+
+
 # ---------------------------------------------------------------- critères du panneau de filtres (03/12/2026, étude « meilleurs sites
 # du monde » § 3, reproche d'Ahmed : « nombre de places » manquait). Même règle : un fait n'existe que s'il est ÉCRIT (titre, texte, ou fait
 # structuré de la source) ; la seule table est celle des carrosseries de modèles courants (une Clio est une citadine, un Hilux un pick-up).
@@ -783,7 +875,7 @@ def faits(titre, texte, indice=None, annee_jour=2026):
     cat = categorie(titre, texte, indice)
     if cat is None:
         return None
-    marque, modele = (None, None) if cat == "piece" else marque_modele(titre, texte)
+    marque, modele = (None, None) if cat == "piece" else moto_marque_modele(titre, texte) if cat == "moto" else marque_modele(titre, texte)
     annee = None if cat == "piece" else annee_de(titre, texte, annee_jour + 1)
     km = None if cat in ("piece",) else km_de(titre, texte)
     tr = "vente" if cat == "piece" else transaction_de(titre, texte)
@@ -792,4 +884,172 @@ def faits(titre, texte, indice=None, annee_jour=2026):
          "cv": None if cat == "piece" else cv_de(titre, texte), "clim": None if cat == "piece" else clim_de(titre, texte),
          "tr": tr, "etat": "occasion" if cat == "piece" else etat_de(titre, texte, km, annee, annee_jour)}
     f.update(criteres(titre, texte, cat, modele))
+    f["tp"] = type_piece(titre) if cat == "piece" else None
     return f
+
+
+# ---------------------------------------------------------------- type de pièce (03/12/2026, demande d'Ahmed : « les pièces qui ont le plus d'annonces »)
+# Lu dans le TITRE seulement (FR + AR + dialecte). Le mot le plus à GAUCHE gagne (« Moteur golf 4 avec kit embrayage » = moteur ;
+# « Airbag volant » = volant / airbag) ; à la même place, l'expression la plus longue gagne (« volant moteur » = embrayage, « moteur
+# hors-bord » = pas une pièce). Rien trouvé -> None (« autre », jamais affiché). Choix des mots : 655 annonces de pièces du 03/12/2026.
+# code -> (libellé FR, libellé AR, motif FR sans accents, motif AR (texte brut_ar) ou None)
+TYPES_PIECE = {
+    "moteur": ("Moteurs", "محركات", r"moteurs?|blocs? moteur|block|cylindres?|culasses?|pistons?|vilebrequin|arbre a cames|carter|cage moteur|soupapes?", r"محرك|موتور كامل"),
+    "boite": ("Boîtes de vitesses", "علب السرعة", r"boites?(?: (?:de |a |du )?vitesses?| automatique| manuelle| auto| [56]\b| de transfert)?|bva|bvm|mecatronique",
+              r"علبه السرعه|علبة السرعة|قير|بواط|بوات"),
+    "eclairage": ("Phares et feux", "فنارات وأضواء", r"phares?|feux|feu|far|faux|optiques?|fnar|fanar|antibrouillards?|ampoules?|lampes?|led|xenon|stops?|eclairage|loupes?",
+                  r"فنار|فنارات|ضو|اضواء|ستوب|ستوبات"),
+    "pneu": ("Pneus", "عجلات (بنوات)", r"pneus?|pneumatiques?|3jal|\d{3} ?/? ?\d{2} ?r? ?1\d\b", r"عجلات|عجال|بنو|كاوتشو|كوتشو"),
+    "jante": ("Jantes", "جنوط", r"\d?jantes?|enjoliveurs?|roues?", r"جنط|جنوط|جانط|جونط"),
+    "retro": ("Rétroviseurs", "مرايات", r"retros?|retroviseurs?", r"مرايه|مراية|مرايات|مرايا"),
+    "parechoc": ("Pare-chocs", "باراشوك", r"(?:sous?[ -]?)?(?:pare|para|par|pra|pacra)[ _-]?cho(?:c|que)s?|boucliers?", r"باراشوك|بارشوك|بارا شوك|بار شوك"),
+    "capot": ("Capots", "كبوط", r"capots?", r"كبوط|كابو"),
+    "porte": ("Portières et poignées", "أبواب ومقابض", r"portieres?|poign\w*|poinier|serrures?|portes?(?![ -]?(?:bagages?|gobelets?|cles?|velos?|plaques?|telephones?|cartes?))", r"باب|ابواب|بيبان"),
+    "coffre": ("Malles et hayons", "صناديق خلفية", r"malles?|hayons?|coffres?", r"صندوق خلفي|كوفر"),
+    "calandre": ("Calandres", "شبكات أمامية", r"calandres?", r"كالاندر|كالندر"),
+    "carrosserie": ("Ailes, berceaux et tôlerie", "أجنحة وهيكل", r"ailes?|garde[ -]?boues?|berceaux?|toles?|longerons?", r"جناح|اجنحه"),
+    "vitrage": ("Vitres et pare-brise", "بلار وزجاج", r"pare[ -]?brises?|vitres?|leve[ -]?vitres?|moteur (?:de )?vitre|lunette arriere|glaces?", r"بلار|بلارة|زجاج"),
+    "radiateur": ("Radiateurs et refroidissement", "رادياتور وتبريد", r"radiateurs?|ventilateurs?|moto ?ventilateurs?|durites?|pompe a eau|thermostats?|vase d'?expansion",
+                  r"رادياتور|راديتور|راديا"),
+    "clim": ("Climatisation", "مكيف", r"compresseurs?(?: (?:de |pour |du )?clim\w*)?|climatiseurs?|condenseurs?|clim", r"كومبريسور|مكيف"),
+    "suspension": ("Suspension et roulements", "أمورتيسور وروليمان", r"amortisseurs?|suspensions?|ressorts?|silent ?blocs?|triangles?|rotules?|cardans?|biellettes?|roulements?|moyeux?",
+                   r"امورتيسور|امرتيسور|روليمان|محامل|سوسبنسيون"),
+    "embrayage": ("Embrayages", "أمبرياج", r"embrayages?|kit embrayage|volants? moteur|butees?|disques? d'?embrayage", r"امبرياج|انبرياج|كلاتش"),
+    "frein": ("Freins", "فرامل", r"freins?|plaquettes?|disques? (?:de )?freins?|etriers?|maitre[ -]?cylindres?|abs", r"فرامل|فران|بلاكات|بلاكيت"),
+    "turbo": ("Turbos", "تيربو", r"turbos?|turbocompresseurs?", r"تيربو|توربو"),
+    "alternateur": ("Alternateurs", "ألترناتور", r"alternateurs?", r"الترناتور|الطرناتور|دينامو"),
+    "demarreur": ("Démarreurs", "ديمارور", r"demarreurs?|demareurs?|dimareurs?", r"ديمارور|ديماريور|ديمارير"),
+    "batterie": ("Batteries", "بطاريات", r"batteries?", r"باتري|بطاريه|بطارية|باطري"),
+    "autoradio": ("Autoradios et écrans", "راديو وشاشات", r"autoradios?|postes?(?: radio| cd| android)?|radios?|ecrans?|android|carplay|gps|dashcam|cameras?(?: de recul)?|lecteur cd|multimedia",
+                  r"راديو|شاشه|شاشة|بوست|كاميرا"),
+    "hp": ("Haut-parleurs et sono", "سماعات", r"haut[ -]?parleurs?|baffles?|subwoofers?|caissons?|amplis?|amplificateurs?|tweeters?|cache haut[ -]?parleurs?", r"سماعات|سماعه|بافل"),
+    "siege": ("Sièges", "كراسي", r"sieges?|chaises?|banquettes?|sellerie", r"كراسي|كرسي|مقاعد|مقعد"),
+    "volant": ("Volants et airbags", "مقود وإيرباغ", r"airbags?|airbague|volants?|volont|voulant|spirale", r"مقود|فولان|ايرباغ|ايرباج"),
+    "commandes": ("Commodos, pédales et boutons", "أزرار ودواسات", r"commodos?|commandes? au volant|interrupteurs?|boutons?|pommeaux?(?: de vitesse)?|pedales?", r"ازرار|زر"),
+    "compteur": ("Compteurs et tableaux de bord", "عدادات", r"compteurs?|afficheurs?|tableau de bord|combines?", r"كونتور|عداد"),
+    "electricite": ("Calculateurs et électricité", "كهرباء وكمبيوتر", r"calculateurs?|caculateurs?|bsm|bsi|cartes? electroniques?|cdi|sensors?|boites? (?:a |de )?fusibles?|fusibles?|faisceaux?|bobines?(?: d'?allumage)?|capteurs?|sondes?|neiman|cles?(?! en main)\b|telecommandes?",
+                    r"كالكيلاتور|مفتاح|مفاتيح"),
+    "injection": ("Injection et carburant", "أنجكسيون ووقود", r"injecteurs?|debimetres?|vanne papillon|pompes? (?:a |d'?|de )?(?:injection|essence|gasoil|gazoil|carburant)|pompe injection|rampe d'?injection|carburateurs?|debitmetres?|vanne egr|egr",
+                  r"انجكتور|انجكسيون|مضخه بنزين|مضخة بنزين|كاربيراتور"),
+    "direction": ("Direction", "ديريكسيون", r"direction(?: assistee)?|pompes? (?:de )?direction|pompe assistee|cremailleres?|boites? (?:de )?direction|colonne de direction", r"ديريكسيون|ديركسيون"),
+    "echappement": ("Échappements", "شكمان", r"echappements?|pots?(?: d'?echappement)?|silencieux|catalyseurs?|fap", r"شكمان|بوط"),
+    "entretien": ("Huiles et filtres", "زيوت وفلاتر", r"huiles?|filtres?|lubrifiants?|bougies?|courroies?|kit (?:de )?distribution|distribution|kit chaines?", r"زيت|فلتر|فيلتر"),
+    "galerie": ("Galeries et porte-bagages", "بورت باقاج", r"galeries?|portes?[ -]bagages?|barres? de toit|coffres? de toit|attelages?|remorques?", r"بورت باقاج|قاليري"),
+    "accessoires": ("Tapis, housses et accessoires", "زرابي وأغطية وإكسسوارات", r"tapis|housses?|baches?|kit securite|extincteurs?|logos?|emblemes?|sigles?|porte[ -]?gobelets?|boites? de rangement|organisateurs?|accessoires?|cache moteur|couvercle moteur|supports? (?:de )?telephone|antivol|anti vol|rehausseurs?|parasolet|pare[ -]?soleil",
+                    r"زربيه|زربية|طابي|غطاء|اكسسوار"),
+    "outillage": ("Outillage et dépannage", "أدوات", r"compresseurs? (?:d'?air|portables?|avec gel|mobiles?|multifonction)|compresseur portable|jump ?starter|demarreurs? portables?|chargeurs? de batterie|booster|cric|gonfleurs?|treuils?|obd|aspirateurs?",
+                  None),
+    "moto": ("Pièces et équipement moto", "قطع ومعدات الدراجات النارية", r"casques?|carenages?|selles?|carburateur moto|pieces? (?:moto|scooter)", r"كاسك|خوذه|خوذة"),
+}
+# pas une pièce de véhicule : bateaux et moteurs de bateau (rangés dans la rubrique des pièces chez une source) -> None
+R_PAS_PIECE = re.compile(r"\b(bateaux?|barques?|voiliers?|zodiac|semi[ -]?rigides?|jet[ -]?ski|moteurs? hors[ -]?bords?|hors[ -]?bords?|hordbord|moteur hb|manette horsbord|caravanes?|tractopelles?|chargeuses?|bobcat|bob cat|chariots? elevateurs?|citernes?|betonnieres?|food truck|iphone|panneaux? d'?affichage|led matrix|sondeurs?|chalutiers?|vedettes?)\b")
+R_PAS_PIECE_AR = re.compile(r"قارب|فلوكه|فلوكة|مركب|بابور|سفينه|سفينة")
+_TP_FR = [(code, re.compile(r"(?<![a-z0-9])(?:" + fr + r")(?![a-z0-9])")) for code, (_f, _a, fr, _ar) in TYPES_PIECE.items()]
+_TP_AR = [(code, re.compile(ar)) for code, (_f, _a, _fr, ar) in TYPES_PIECE.items() if ar]
+
+
+def type_piece(titre):
+    """Type de pièce (code de TYPES_PIECE) lu dans le titre ; None si rien n'est sûr ou si ce n'est pas une pièce de véhicule."""
+    t = sans_accents(titre).translate(_CHIFFRES_AR)
+    b = brut_ar(titre)
+    if R_PAS_PIECE.search(t) or R_PAS_PIECE_AR.search(b):
+        return None
+    meilleur = None                              # (position, -longueur, code)
+    for code, rx in _TP_FR:
+        m = rx.search(t)
+        if m and (meilleur is None or (m.start(), -(m.end() - m.start())) < meilleur[:2]):
+            meilleur = (m.start(), -(m.end() - m.start()), code)
+    if meilleur:
+        return meilleur[2]
+    for code, rx in _TP_AR:                      # titre en arabe : le premier type trouvé dans le texte
+        m = rx.search(b)
+        if m and (meilleur is None or m.start() < meilleur[0]):
+            meilleur = (m.start(), 0, code)
+    return meilleur[2] if meilleur else None
+
+
+# ---------------------------------------------------------------- motos : marques et modèles courants en Tunisie (03/12/2026)
+# Avant : la table des voitures ne reconnaissait la marque ET le modèle que de 37 motos sur 468. Table propre aux deux-roues (scooters
+# 50 / 110 / 125, marques montées en Tunisie et importées), relue sur les 468 titres de motos du 03/12/2026. Rien deviné : un modèle n'est
+# donné que s'il est écrit ; un modèle propre à une seule marque (Ovetto, Nitro, Primavera…) donne la marque. Ovetto, Nitro et Booster
+# sont vendus sous les noms MBK et Yamaha (même scooter) : rangés sous MBK pour ne pas couper un modèle en deux.
+MOTO_MARQUES = [  # (marque, motif de la marque, {motif du modèle: modèle})
+    ("Honda", r"honda|هوندا", {r"forza": "Forza", r"pcx": "PCX", r"sh ?\d{0,3}": "SH", r"cbr ?\d*": "CBR", r"cb ?\d{3,4}r?": "CB", r"vision": "Vision",
+                              r"wave": "Wave", r"africa twin": "Africa Twin", r"x-?adv": "X-ADV"}),
+    ("MBK", r"mbk", {r"ovetto|neos": "Ovetto", r"nitro|aerox": "Nitro", r"booster|spirit|spirite": "Booster", r"flipper": "Flipper"}),
+    ("Yamaha", r"yamaha|ياماها", {r"ovetto|neos": "@MBK Ovetto", r"nitro|aerox": "@MBK Nitro", r"booster|bws": "@MBK Booster", r"nmax": "NMAX",
+                                 r"t-?max": "TMAX", r"xmax": "XMAX", r"nvx": "NVX", r"mt-? ?0?7": "MT-07", r"mt-? ?0?9": "MT-09", r"r ?1\b": "R1", r"vmax": "VMAX",
+                                 r"crypton": "Crypton", r"dt ?\d{2,3}": "DT"}),
+    ("Vespa", r"vespa|vispa|فيسبا", {r"primavera": "Primavera", r"sprint": "Sprint", r"gts": "GTS", r"\blx\b": "LX", r"\bpx\b": "PX", r"\bpk\b": "PK", r"et ?4": "ET4"}),
+    ("Piaggio", r"piaggio|piadjio|piaggo|بياجيو", {r"liberty": "Liberty", r"beverly": "Beverly", r"medley": "Medley", r"zip": "Zip", r"typhoon": "Typhoon",
+                                          r"ciao": "Ciao", r"\bfly\b": "Fly", r"mp ?3": "MP3", r"vespa": "@Vespa"}),
+    ("Peugeot", r"peugeot|peugot|بيجو", {r"ludix": "Ludix", r"vivacity": "Vivacity", r"kisbee": "Kisbee", r"django": "Django", r"speedfight": "Speedfight",
+                                        r"tweet": "Tweet", r"\b103\b": "103", r"trekker": "Trekker", r"elystar": "Elystar", r"citystar": "Citystar"}),
+    ("Aprilia", r"aprilia", {r"scarabeo": "Scarabeo", r"\bsr\b": "SR", r"\brs ?\d*": "RS", r"sportcity": "Sportcity", r"tuono": "Tuono"}),
+    ("Kymco", r"kymco", {r"agility": "Agility", r"people": "People", r"like": "Like", r"dink": "Dink", r"downtown": "Downtown", r"xciting": "Xciting"}),
+    ("SYM", r"\bsym\b", {r"symphony": "Symphony", r"\bjet\b": "Jet", r"orbit": "Orbit", r"crox": "Crox", r"fiddle": "Fiddle", r"mio": "Mio"}),
+    ("Suzuki", r"suzuki|سوزوكي", {r"burgman": "Burgman", r"gsx-?r?": "GSX", r"gsr": "GSR", r"\bsv\b": "SV", r"intruder": "Intruder", r"address": "Address", r"hayabusa": "Hayabusa"}),
+    ("Kawasaki", r"kawasaki|kawazaki", {r"ninja": "Ninja", r"\bz ?\d{3,4}": "Z", r"versys": "Versys"}),
+    ("KTM", r"\bktm\b", {r"duke": "Duke", r"\bexc\b": "EXC", r"\bsx\b": "SX"}),
+    ("BMW", r"\bbmw\b", {r"\bgs\b|\br ?1[0-9]{3} ?gs": "GS", r"s ?1000 ?rr?": "S 1000 RR", r"c ?[46]00": "C 400 / 600"}),
+    ("Malaguti", r"malaguti|malagutti", {r"phantom": "Phantom", r"f ?12": "F12", r"madison": "Madison"}),
+    ("Zimota", r"zimota|زيموتا", {r"rks": "RKS", r"partner": "Partner", r"vrx": "VRX"}),
+    ("Forza", r"forza|fourza|forzza|forsa|forzamax|فورزا|فورزه", {r"forzamax|max": "Max", r"\bftm\b": "FTM", r"gsm": "GSM", r"power": "Power", r"first": "First", r"gold": "Gold"}),
+    ("Dayun", r"dayun", {r"slc": "SLC"}),
+    ("BBM", r"\bbbm\b", {r"trevis": "Trevis"}),
+    ("Senke", r"senke", {r"rapter|raptor": "Rapter"}),
+    ("Novago", r"novago", {r"tiger": "Tiger", r"luna": "Luna"}),
+    ("Uniscoot", r"uniscoot", {r"tiger": "Tiger"}),
+    ("Pista", r"pista", {r"hr[+]?|hr ?110": "HR", r"joc": "JOC"}), ("Lifan", r"lifan", {}), ("Jonway", r"jonway", {}), ("Zontes", r"zontes", {}),
+    ("QJ Motor", r"qj ?motor", {}), ("Beta", r"beta", {}), ("Can-Am", r"can ?am", {r"outlander": "Outlander"}), ("Sanya", r"sanya", {}),
+    ("Jialing", r"jialing|jaling", {}), ("Tailg", r"tailg", {}), ("Gilera", r"gilera", {r"runner": "Runner"}), ("Derbi", r"derbi", {r"senda": "Senda"}),
+    ("Harley-Davidson", r"harley", {}), ("Ducati", r"ducati", {r"monster": "Monster"}), ("Triumph", r"triumph", {}), ("Benelli", r"benelli", {}),
+]
+# modèle écrit seul (sans marque) qui n'existe que chez une marque
+MOTO_MODELE_SEUL = [(r"ovetto|neos", "MBK", "Ovetto"), (r"nitro|aerox", "MBK", "Nitro"), (r"booster", "MBK", "Booster"), (r"primavera", "Vespa", "Primavera"),
+                    (r"liberty", "Piaggio", "Liberty"), (r"beverly", "Piaggio", "Beverly"), (r"ciao", "Piaggio", "Ciao"), (r"nmax", "Yamaha", "NMAX"),
+                    (r"t-?max", "Yamaha", "TMAX"), (r"mt ?-?0?7", "Yamaha", "MT-07"), (r"nvx", "Yamaha", "NVX"), (r"\bz ?\d{3,4}\b", "Kawasaki", "Z"),
+                    (r"africa twin", "Honda", "Africa Twin"), (r"x-?adv", "Honda", "X-ADV"), (r"cb ?\d{3,4}r?", "Honda", "CB"), (r"symphony", "SYM", "Symphony"),
+                    (r"\bzip\b", "Piaggio", "Zip"), (r"flipper", "MBK", "Flipper"), (r"spirit", "MBK", "Booster"), (r"scara?b?p?eo|scarapeo", "Aprilia", "Scarabeo"), (r"xmax", "Yamaha", "XMAX"), (r"pcx", "Honda", "PCX"), (r"ludix", "Peugeot", "Ludix"),
+                    (r"vivacity", "Peugeot", "Vivacity"), (r"kisbee", "Peugeot", "Kisbee"), (r"speedfight", "Peugeot", "Speedfight"),
+                    (r"scarabeo", "Aprilia", "Scarabeo"), (r"agility", "Kymco", "Agility"), (r"burgman", "Suzuki", "Burgman"),
+                    (r"trevis", "BBM", "Trevis"), (r"rapter", "Senke", "Rapter"), (r"\bftm\b", "Forza", "FTM"), (r"\brks\b", "Zimota", "RKS"), (r"\b103\b", "Peugeot", "103"), (r"jet x", "SYM", "Jet")]
+_MOTO_MQ = [(mq, re.compile(r"(?<![a-z0-9])(?:" + p + r")(?![a-z0-9])"), [(re.compile(r"(?<![a-z0-9])(?:" + k + r")(?![a-z])"), v) for k, v in mo.items()])
+            for mq, p, mo in MOTO_MARQUES]
+_MOTO_SEUL = [(re.compile(r"(?<![a-z0-9])(?:" + p + r")(?![a-z])"), mq, mo) for p, mq, mo in MOTO_MODELE_SEUL]
+
+
+def moto_marque_modele(titre, texte=""):
+    """(marque, modèle) d'une moto ; (marque, None) quand seule la marque est écrite ; (None, None) sinon."""
+    for s in (sans_accents(titre), sans_accents(texte)[:160]):
+        if not s:
+            continue
+        b = brut_ar(titre if s == sans_accents(titre) else texte)
+        trouve = None
+        for mq, rx, modeles in _MOTO_MQ:
+            m = rx.search(s) or rx.search(b)
+            if m and (trouve is None or m.start() < trouve[0]):
+                trouve = (m.start(), mq, modeles)
+        if trouve:
+            _p, mq, modeles = trouve
+            for rx, mo in modeles:
+                if rx.search(s):
+                    if mo.startswith("@"):           # « Yamaha Ovetto » = MBK Ovetto ; « Piaggio Vespa » = Vespa (+ son modèle)
+                        alias = mo[1:].split(" ", 1)
+                        if len(alias) == 2:
+                            return alias[0], alias[1]
+                        autres = next(x[2] for x in _MOTO_MQ if x[0] == alias[0])
+                        return alias[0], next((v for r2, v in autres if r2.search(s)), None)
+                    return mq, mo
+            return mq, None
+        seul = _modele_seul_moto(s)
+        if seul[0]:
+            return seul
+    return None, None
+
+
+def _modele_seul_moto(s, marque=None):
+    for rx, mq, mo in _MOTO_SEUL:
+        if (marque is None or mq == marque) and rx.search(s):
+            return mq, mo
+    return (marque, None) if marque else (None, None)

@@ -1,4 +1,4 @@
-/* Réglage de Ma voiture Tunisie pour le parcours commun du Pass (assets/pass-commun.js, copie du module de projets-ahmed :
+/* Réglage de Auto Moto Tunisie (voiture.clicvia.com) pour le parcours commun du Pass (assets/pass-commun.js, copie du module de projets-ahmed :
    « outils communs/pass-commun/ » ; NE PAS modifier pass-commun.js ici, voir son LISEZMOI.md). Page pass/ (FR) et ar/pass/ (AR),
    chargé après assets/pass.js (vérification des codes d'accès, Pass ouvert) dont il reprend PASS, T, isoP, verifierCode…
    Ici seulement ce qui est PROPRE à ce site : nom, formule unique, format du code (8 caractères sans O/0/I/1, sans tiret : celui des
@@ -16,12 +16,12 @@
     site: "voiture",                                // clé du site dans email-clients/sites.json (e-mail automatique)
     type: "pass-code",                              // code tapé sur le site (« J'ai un code »)
     langues: ["fr", "ar"],
-    nomSite: { fr: "Ma voiture Tunisie", ar: "مواعيد سيارتك" },
+    nomSite: { fr: "Auto Moto Tunisie", ar: "أوتو موتو تونس" },
     // E-mail automatique (A.17) EN SERVICE depuis le 25/11/2026 ; false = phrases [data-email-auto] cachées et rien envoyé
     emailAuto: true,
     ids: { form: "pass-form", statut: "pass-status", apres: "apres-pass", attente: "commande-attente", nouvelle: "commande-nouvelle" },
     code: { alphabet: PASS.alphabet, longueur: PASS.longueur },
-    // prix + wa : message « J'ai payé 9 DT, je joins la capture du paiement pour Ma voiture Tunisie — code … — Pass Ma voiture (12 mois) — <nom>. »
+    // prix + wa : message « J'ai payé 9 DT, je joins la capture du paiement pour Auto Moto Tunisie — code … — Pass Ma voiture (12 mois) — <nom>. »
     formules: { "Pass Ma voiture - 9 DT - 12 mois": { ar: "باقة سيارتك - 9 د - 12 شهرًا", prix: 9, wa: { fr: "Pass Ma voiture (12 mois)", ar: "باقة سيارتك (12 شهرًا)" } } },
     formuleDefaut: FORMULE,                         // formule unique (champ caché « formule »)
     etapes: ["nom", "telephone", "email", "conditions"],
@@ -47,7 +47,7 @@
     formspree: function (d, c) {
       d.set("email", c.email);
       d.set("code", c.code);
-      d.set("_subject", "Pass Ma voiture — Ma voiture Tunisie — code " + c.code);
+      d.set("_subject", "Pass Ma voiture — Auto Moto Tunisie — code " + c.code);
     },
     // ligne prête à recopier dans le bouton GitHub « pass » (dépôt privé voiture-pass) : le code est activé TEL QUEL
     pourActiver: function (c) { return "action: paye ; nom: " + c.nom + " ; telephone: " + c.tel + " ; email: " + c.email + " ; code: " + c.code; },

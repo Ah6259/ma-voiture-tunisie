@@ -59,6 +59,8 @@ function espaces(d, w) {
     var ov = w.getComputedStyle(n);          // dessin coupé par l'élément lui-même (reflet animé d'un bouton) : ne dépasse pas
     if (ov.overflowX === "visible" && ov.overflowY === "visible") ["::before", "::after"].forEach(function (p) { var cs = w.getComputedStyle(n, p);
       if (cs.content === "none" || cs.content === "normal" || cs.position !== "absolute") return;
+      // 03/12/2026 : zone de toucher INVISIBLE (grille de design : ::after vide, sans fond ni bordure) = rien à voir, pas comptée
+      if (/^["']{2}$/.test(cs.content) && /rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) && !parseFloat(cs.borderTopWidth) && !parseFloat(cs.borderLeftWidth) && cs.backgroundImage === "none" && cs.boxShadow === "none") return;
       var l = parseFloat(cs.left), rt = parseFloat(cs.right); if (l < 0) r.left += l; if (rt < 0) r.right -= rt; });
     return r;
   }

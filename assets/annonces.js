@@ -64,9 +64,27 @@
   const PAR_PAGE = 30;
 
   const etat = { cat: MODE === "location" ? "" : "voiture", etat: "", q: "", moi: "", montres: PAR_PAGE, actif: false };
-  // 03/12/2026 (Ahmed) : un clic sur un modèle du classement (« ?modele=Volkswagen Golf ») ouvre ses annonces
-  try { etat.nom = new URLSearchParams(location.search).get("modele") || ""; } catch (e) { etat.nom = ""; }
+  // 03/12/2026 (Ahmed) : un clic sur un modèle du classement (« ?modele=Volkswagen Golf ») ouvre ses annonces ;
+  // un type de pièce (« ?piece=eclairage », colonne tp de donnees/annonces.json) ouvre les annonces de ce type ; « ?cat=moto » choisit la catégorie
+  let PARAMS = null;
+  try { PARAMS = new URLSearchParams(location.search); } catch (e) { PARAMS = null; }
+  etat.nom = (PARAMS && PARAMS.get("modele")) || "";
+  etat.piece = (PARAMS && PARAMS.get("piece")) || "";
   if (etat.nom) etat.cat = "";
+  if (PARAMS && CATS.some((c) => c[0] === PARAMS.get("cat"))) etat.cat = PARAMS.get("cat");
+  if (etat.piece) etat.cat = "piece";
+  // libellé d'un type de pièce : celui du classement écrit dans la page (une seule langue par page)
+  const nomPiece = (code) => { const a = document.querySelector(`a.tm[href$="piece=${code}"] .tm-nom`); return a ? a.textContent.trim() : code; };
+
+  // 03/12/2026 (Ahmed) : « Les modèles qui ont le plus d'annonces », hausses et prix par gouvernorat : le bloc de la catégorie CHOISIE
+  // (<div class="bloc-cat" data-cat> écrits par tools/blocs_vo.py) ; pièces : titres « Les pièces qui… » (data-pour)
+  function blocsCat() {
+    const c = etat.cat || "voiture";
+    const blocs = document.querySelectorAll(".bloc-cat[data-cat]");
+    const existe = [...blocs].some((b) => b.dataset.cat === c);
+    blocs.forEach((b) => { b.hidden = b.dataset.cat !== (existe ? c : "voiture"); });
+    document.querySelectorAll("[data-pour]").forEach((x) => { x.hidden = x.dataset.pour !== (c === "piece" ? "piece" : "vehicule"); });
+  }
   try { const g = localStorage.getItem(MEMOIRE); if (GOUV.some((x) => x[0] === g)) etat.moi = g; } catch (e) { /* mémoire bloquée */ }
   let DONNEES = null, chargement = null, MAJ = "";
 
@@ -92,17 +110,22 @@
   if (cats && cats.dataset.comptes) cats.dataset.comptes.split(",").forEach((x) => { const p = x.split(":"); if (p[0]) COMPTES[p[0]] = +p[1] || 0; });
   if (Object.keys(COMPTES).length) CATS.sort((a, b) => (COMPTES[b[0]] || 0) - (COMPTES[a[0]] || 0));
   if (cats) {
-    cats.innerHTML = (MODE === "location" ? [["", "Tout", "الكل"]].concat(CATS.slice(0, 5)) : CATS).map((c) =>
+    cats.innerHTML = (MODE === "location" ? [["", "Tout", "الكل"]].concat(CATS.slice(0, 5)) : MODE === "marche" ? CATS.filter((c) => COMPTES[c[0]]) : CATS).map((c) =>
       `<button type="button" data-cat="${c[0]}" aria-pressed="${c[0] === etat.cat}">${c[0] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONES[c[0]]}</svg>` : `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`}<span>${T(c[1], c[2])}</span></button>`).join("");
     cats.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-cat]");
       if (!b) return;
       etat.cat = b.dataset.cat;
+      etat.piece = "";
       cats.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      blocsCat();
+      if (MODE === "marche") return;
       masquer();
       lancer();
     });
   }
+  blocsCat();
+  if (MODE === "marche") return;            // page marche/ : seulement les boutons de catégorie et leurs blocs
   function compterCats() {
     if (!cats || !DONNEES) return;
     const n = {};
@@ -145,17 +168,12 @@
     if (cats) cats.querySelectorAll("button[data-cat]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.cat === etat.cat));
   }
   if (form) form.addEventListener("submit", (e) => {
-    e.preventDefault(); etat.q = $("q").value.trim();
-    charger().then((d) => { if (d) meilleureCategorie(); lancer(); versListe(); });
-  });
-  // exemples de recherche sous la barre (comme Mon agent) : voiture, pièce, utilitaire… ; les liens mènent aux autres services du site
-  const exemples = $("exemples");
-  if (exemples) exemples.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-q]");
-    if (!b) return;
-    $("q").value = b.dataset.q; etat.q = b.dataset.q; etat.cat = b.dataset.cat || "";
-    if (cats) cats.querySelectorAll("button[data-cat]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.cat === etat.cat));
-    lancer(); versListe();
+    e.preventDefault(); etat.q = $("q").value.trim(); etat.piece = "";
+    // 03/12/2026 (Ahmed) : un mot de catégorie tapé (« moto yamaha », « partner utilitaire », « جرار ») choisit la catégorie
+    const r = lireRecherche(etat.q);
+    if (r.cat && MODE !== "location") { etat.cat = r.cat; if (cats) cats.querySelectorAll("button[data-cat]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.cat === etat.cat)); masquer(); }
+    blocsCat();
+    charger().then((d) => { if (d && !r.cat) meilleureCategorie(); blocsCat(); lancer(); versListe(); });
   });
   const voirTout = $("voir-tout");
   if (voirTout) voirTout.addEventListener("click", () => {
@@ -253,6 +271,7 @@
     const p = [];
     if (etat.q) p.push(["q", `« ${etat.q} »`]);
     if (etat.nom) p.push(["nom", etat.nom]);
+    if (etat.piece) p.push(["piece", nomPiece(etat.piece)]);
     if (etat.etat) p.push(["etat", etat.etat === "neuf" ? T("Neuf", "جديد") : T("Occasion", "مستعمل")]);
     if (F("f-gouv")) p.push(["f-gouv", NOM_GOUV[F("f-gouv")]]);
     else if (etat.moi) p.push(["moi", T(`Près de chez moi : ${NOM_GOUV[etat.moi]}`, `قريب مني: ${NOM_GOUV[etat.moi]}`)]);
@@ -270,6 +289,7 @@
     const id = b.dataset.retire;
     if (id === "q") { etat.q = ""; if ($("q")) $("q").value = ""; }
     else if (id === "nom") etat.nom = "";
+    else if (id === "piece") etat.piece = "";
     else if (id === "etat") { etat.etat = ""; if (boutonsEtat) boutonsEtat.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.etat === "")); masquer(); }
     else if (id === "moi") { etat.moi = ""; if (moi) moi.value = ""; try { localStorage.removeItem(MEMOIRE); } catch (x) { /* rien */ } majDeleg(); }
     else if ($(id)) { vider($(id)); if (id === "f-gouv") majDeleg(); if (id === "f-marque") $(id).dispatchEvent(new Event("change")); }
@@ -278,11 +298,23 @@
   });
 
   // ---- recherche : « clio 2020 », « golf 7 diesel », « بيجو 208 »
+  // mots de CATÉGORIE (03/12/2026, Ahmed : « moto yamaha » donnait 5 annonces, « partner utilitaire » 0) : le mot choisit la catégorie et
+  // n'est plus exigé dans le titre ; « tracteur » reste aussi cherché (agricole = aussi moissonneuses…)
+  const MOTS_CAT = [["moto", /^(motos?|scooters?|scouters?|scooteurs?|mobylettes?|cyclomoteurs?|دراجه|دراجة|دراجات|موتور|موتورات|سكوتر)$/],
+    ["utilitaire", /^(utilitaires?|نفعيه|نفعية|نفعيات)$/], ["camion", /^(camions?|poids-lourds?|شاحنه|شاحنة|شاحنات|كميون)$/], ["bus", /^(bus|autobus|minibus|حافله|حافلة|حافلات|كار)$/],
+    ["agricole", /^(tracteurs?|جرار|جرارات|تراكتور)$/, true], ["piece", /^(pieces?|قطعه|قطعة|قطع|غيار)$/], ["chantier", /^(chantier|engins?)$/],
+    ["chariot", /^(chariots?|clark|رافعه|رافعة)$/], ["camping", /^(camping-?cars?|caravanes?)$/], ["voiture", /^(voitures?|سياره|سيارة|سيارات|كرهبه|كرهبة)$/]];
   function lireRecherche(q) {
-    const s = sans(q);
+    const s = sans(q).replace(/camping[ -]car/g, "camping-car").replace(/poids lourds?/g, "poids-lourd");
     const an = (s.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1];
-    const mots = s.replace(/\b(19[89]\d|20[0-2]\d)\b/g, " ").split(/\s+/).filter((m) => m.length > 0);
-    return { an: an ? +an : null, mots };
+    let cat = "";
+    const mots = s.replace(/\b(19[89]\d|20[0-2]\d)\b/g, " ").split(/\s+/).filter((m) => m.length > 0).filter((m) => {
+      const c = MOTS_CAT.find((x) => x[1].test(m));
+      if (!c) return true;
+      if (!cat) cat = c[0];
+      return !!c[2];
+    });
+    return { an: an ? +an : null, mots, cat };
   }
   function correspond(a, r) {
     if (!r.mots.length) return true;
@@ -294,12 +326,12 @@
     const r = lireRecherche(etat.q);
     const gouv = F("f-gouv") || etat.moi;
     const tests = actifs().map(([id, v]) => (a) => TESTS[id](a, v));
-    return (DONNEES || []).filter((a) => (!etat.nom || (a.marque && a.modele && a.marque + " " + a.modele === etat.nom)) && (!etat.cat || a.cat === etat.cat) && (!etat.etat || a.etat === etat.etat) && (!gouv || a.gouv === gouv)
+    return (DONNEES || []).filter((a) => (!etat.nom || (a.marque && a.modele && a.marque + " " + a.modele === etat.nom)) && (!etat.piece || a.tp === etat.piece) && (!etat.cat || a.cat === etat.cat) && (!etat.etat || a.etat === etat.etat) && (!gouv || a.gouv === gouv)
       && (!r.an || (a.annee && Math.abs(a.annee - r.an) <= 2)) && correspond(a, r) && tests.every((t) => t(a)));
   }
   function trier(l) {
     const t = F("f-tri") || "date";
-    const cle = { date: (a) => -(Date.parse(a.date) || 0), affaire: (a) => (a.n ? a.ec : 999), prix: (a) => a.prix || 1e12, "-prix": (a) => -(a.prix || 0), km: (a) => a.km == null ? 1e12 : a.km }[t];
+    const cle = { date: (a) => -(Date.parse(a.date) || 0), affaire: (a) => (a.n ? a.ec : 999), prix: (a) => a.prix || 1e12, "-prix": (a) => -(a.prix || 0), km: (a) => a.km == null ? 1e12 : a.km, annee: (a) => -(a.annee || 0) }[t] || ((a) => -(Date.parse(a.date) || 0));
     return l.slice().sort((x, y) => cle(x) - cle(y));
   }
 
@@ -362,10 +394,10 @@
 
   function afficher() {
     const marche = document.querySelector(".vo .liste-repli");
-    if (marche && MODE !== "location") marche.hidden = !!(etat.q || etat.nom);   // recherche : les annonces d'abord (Ahmed, 03/12/2026)
+    if (marche && MODE !== "location") marche.hidden = !!(etat.q || etat.nom || etat.piece);   // recherche : les annonces d'abord (Ahmed, 03/12/2026)
     const liste = trier(filtrer());
     const r = lireRecherche(etat.q);
-    $("titre-liste").textContent = MODE === "location" ? T("Véhicules à louer", "عربات للكراء") : etat.q ? T(`Résultats pour « ${etat.q} »`, `نتائج «${etat.q}»`) : etat.nom ? T(`Annonces : ${etat.nom}`, `إعلانات: ${etat.nom}`) : T("Toutes les annonces", "كل الإعلانات");
+    $("titre-liste").textContent = MODE === "location" ? T("Véhicules à louer", "عربات للكراء") : etat.q ? T(`Résultats pour « ${etat.q} »`, `نتائج «${etat.q}»`) : etat.nom ? T(`Annonces : ${etat.nom}`, `إعلانات: ${etat.nom}`) : etat.piece ? T(`Annonces : ${nomPiece(etat.piece)}`, `إعلانات: ${nomPiece(etat.piece)}`) : T("Toutes les annonces", "كل الإعلانات");
     $("resume").textContent = liste.length ? T(`${nb(liste.length)} annonces`, `${liste.length} إعلان`) + (etat.moi ? T(` · ${NOM_GOUV[etat.moi]}`, ` · ${NOM_GOUV[etat.moi]}`) : "")
       : T("Aucune annonce ne correspond. Essayez moins de filtres ou toute la Tunisie.", "لا يوجد إعلان مطابق. جرّب تصفية أقل أو كل تونس.");
     estimation(liste, r);
@@ -381,6 +413,8 @@
   }
   // page location : la liste (petit fichier donnees/annonces-location.json) se charge tout de suite
   if (MODE === "location") lancer();
-  if (etat.nom && MODE !== "location") { lancer(); const t = $("titre-liste"); if (t && t.scrollIntoView) setTimeout(() => t.scrollIntoView({ block: "start" }), 50); }
+  if ((etat.nom || etat.piece) && MODE !== "location") { lancer(); const t = $("titre-liste"); if (t && t.scrollIntoView) setTimeout(() => t.scrollIntoView({ block: "start" }), 50); }
+  // 03/12/2026 (Ahmed) : « Trier » visible au-dessus des annonces (comme l'Immobilier) ; un choix relance la liste
+  if ($("f-tri")) $("f-tri").addEventListener("change", lancer);
   window.voAnnonces = { filtrer: () => filtrer(), lancer, etat };          // crochet des tests
 })();

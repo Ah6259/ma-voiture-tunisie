@@ -7,7 +7,9 @@ met à jour l'observatoire (robot/observatoire.py) et écrit :
   donnees/marche.json            ce que montre la page Marché (classement, hausses, prix par gouvernorat) ;
   donnees/historique-modeles.json relevé de chaque semaine (courbes de prix, jamais effacé) ;
   donnees/ia-mesure.json         mesure interne de l'IA du prix (erreur médiane, annonces estimées), historique gardé ;
-  donnees/sources-etat.json      état de chaque source (annonces lues, panne depuis quand).
+  donnees/sources-etat.json      état de chaque source (annonces lues, panne depuis quand) ;
+  donnees/annonces-ecartees.json annonces à prix ABERRANT écartées (03/12/2026, décision d'Ahmed : colonnes + « raison ») : jamais
+                                 montrées ni comptées ; relues à chaque passage (--hors-ligne compris) avec les règles du jour.
 Une source en panne : ses annonces du passage précédent sont GARDÉES (jusqu'à 60 jours) et la panne est notée ; le robot sonne
 rouge seulement si une source est en panne depuis plus de 2 jours (règle § 51) — sortie « panne_longue=oui » pour le robot.
 
@@ -27,6 +29,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
 sys.path.insert(0, ICI)
 import observatoire as OB  # noqa: E402
+import vehicules as V  # noqa: E402
 import prix_ia as IA  # noqa: E402
 import sources as S  # noqa: E402
 
@@ -37,7 +40,9 @@ COLONNES = ["id", "src", "url", "titre", "cat", "tr", "etat", "marque", "modele"
             # 03/12/2026 (panneau de filtres de l'étude) : colonnes COURTES, valeurs codées (vehicules.criteres) : places, portes, carrosserie
             # ou type de moto, drapeaux (1 4x4, 2 populaire, 4 première main, 8 FCR ; 0 = rien écrit), couleur, prix à débattre (1) / fixe (0),
             # équipements (bits de vehicules.EQUIPEMENTS ; 0 = aucun écrit), cylindrée des motos, vendeur (p pro / i particulier) ; null = inconnu
-            "pl", "po", "ca", "fl", "co", "px", "eq", "cc", "vd"]
+            "pl", "po", "ca", "fl", "co", "px", "eq", "cc", "vd",
+            # 03/12/2026 : type de pièce (vehicules.TYPES_PIECE, lu dans le titre ; null = autre)
+            "tp"]
 D = lambda nom: os.path.join(RACINE, "donnees", nom)  # noqa: E731
 
 
@@ -166,11 +171,26 @@ def doublons(annonces):
     return out
 
 
+def relire_titres(annonces):
+    """03/12/2026 : type des pièces et marque / modèle des motos relus dans le TITRE (aussi pour les annonces gardées d'avant et pour
+    --hors-ligne) : la table des motos reconnaissait 37 motos sur 468, la nouvelle (vehicules.MOTO_MARQUES) bien plus."""
+    for a in annonces:
+        if a.get("cat") == "piece":
+            a["tp"] = V.type_piece(a.get("titre"))
+        elif a.get("cat") == "moto":
+            mq, mo = V.moto_marque_modele(a.get("titre"))
+            if mq and (mo or not a.get("modele")):
+                a["marque"], a["modele"] = mq, mo
+
+
 def main(argv):
     jour = dt.date.today().isoformat()
     an = dt.date.today().year
     limite = (dt.date.today() - dt.timedelta(days=S.MAX_AGE_JOURS)).isoformat()
     anciennes = depuis_compact(charger("annonces.json", {"cols": COLONNES, "a": []}))
+    # 03/12/2026 : les annonces écartées au passage précédent sont relues avec les règles du jour (une règle corrigée les rend)
+    deja = {a["id"] for a in anciennes}
+    anciennes += [a for a in depuis_compact(charger("annonces-ecartees.json", {"cols": COLONNES, "a": []})) if a["id"] not in deja]
     etat = charger("sources-etat.json", {})
     if "--hors-ligne" in argv:
         annonces = anciennes
@@ -187,10 +207,14 @@ def main(argv):
                 e.update(erreur=err or "aucune annonce lue", panne_depuis=e.get("panne_depuis") or jour)
         annonces.sort(key=lambda a: a.get("date") or "", reverse=True)
         annonces = doublons(annonces)
+    relire_titres(annonces)
+    rangees = IA.ranger_pieces(annonces)
+    annonces, ecartees = IA.ecarter(annonces, int(jour[:4]))
     mesure = IA.estimer(annonces)
     histo = OB.mettre_a_jour(charger("historique-modeles.json", {}), annonces, jour)
     marche = OB.synthese(annonces, histo, jour)
     marche["ia"] = mesure
+    marche["ecartees"] = IA.bilan_ecartees(ecartees, rangees)
     marche["par_cat"] = {c: sum(1 for a in annonces if a["cat"] == c) for c in sorted({a["cat"] for a in annonces})}
     marche["par_source"] = {s: sum(1 for a in annonces if a["src"] == s) for s in sorted({a["src"] for a in annonces})}
     marche["total"] = len(annonces)
@@ -202,6 +226,8 @@ def main(argv):
         bonnes = [a for a in annonces if a["tr"] == "vente" and a.get("photo") and a.get("prix") and a["cat"] != "piece"][:30]
     ecrire("annonces.json", vers_compact(annonces, jour), compact=True)
     ecrire("annonces-accueil.json", dict(vers_compact(bonnes, jour), genre=genre), compact=True)
+    ecrire("annonces-ecartees.json", dict(vers_compact(ecartees, jour), cols=COLONNES + ["raison"],
+                                          a=[[a.get(c) for c in COLONNES + ["raison"]] for a in ecartees]), compact=True)
     ecrire("annonces-location.json", vers_compact([a for a in annonces if a["tr"] == "location"], jour), compact=True)
     annonces = [a for a in annonces]
     ecrire("marche.json", marche)
@@ -213,7 +239,7 @@ def main(argv):
     if "--hors-ligne" not in argv:
         ecrire("sources-etat.json", etat)
     longue = [n for n, e in etat.items() if e.get("panne_depuis") and (dt.date.fromisoformat(jour) - dt.date.fromisoformat(e["panne_depuis"])).days > 2]
-    print(f"{len(annonces)} annonces ; IA : {mesure['annonces_estimees']} estimées sur {mesure['annonces_utilisables']} utilisables, "
+    print(f"{len(annonces)} annonces ; écartées (prix aberrant) : {len(ecartees)} ; rangées en pièces : {rangees} ; IA : {mesure['annonces_estimees']} estimées sur {mesure['annonces_utilisables']} utilisables, "
           f"erreur médiane {mesure['erreur_mediane_pct']} % ; sources en panne depuis plus de 2 jours : {longue or 'aucune'}")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:

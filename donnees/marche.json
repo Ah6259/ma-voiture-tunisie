@@ -5,19 +5,19 @@
  "top": [
   [
    "Volkswagen Golf",
-   181
+   177
   ],
   [
    "Renault Clio",
-   158
+   152
   ],
   [
    "Volkswagen Polo",
-   139
+   137
   ],
   [
    "Kia Rio",
-   122
+   121
   ],
   [
    "Hyundai i10",
@@ -25,7 +25,7 @@
   ],
   [
    "Kia Sportage",
-   82
+   79
   ],
   [
    "Citroën C3",
@@ -33,7 +33,7 @@
   ],
   [
    "Volkswagen Passat",
-   78
+   75
   ],
   [
    "Ford Fiesta",
@@ -41,35 +41,535 @@
   ],
   [
    "Renault Mégane",
-   71
+   68
   ],
   [
    "Mercedes Classe C",
-   65
+   64
   ],
   [
    "Kia Picanto",
-   60
+   57
   ],
   [
    "Seat Ibiza",
-   57
+   56
   ],
   [
    "Peugeot 208",
-   57
+   56
   ],
   [
    "Peugeot 206",
-   56
+   54
   ]
  ],
  "hausses": [],
  "rapides": [],
  "par_gouv": [],
- "total_ventes": 3811,
+ "total_ventes": 3377,
+ "par_categorie": {
+  "voiture": {
+   "total": 4271,
+   "classees": 3377,
+   "top": [
+    [
+     "Volkswagen Golf",
+     177
+    ],
+    [
+     "Renault Clio",
+     152
+    ],
+    [
+     "Volkswagen Polo",
+     137
+    ],
+    [
+     "Kia Rio",
+     121
+    ],
+    [
+     "Hyundai i10",
+     85
+    ],
+    [
+     "Kia Sportage",
+     79
+    ],
+    [
+     "Citroën C3",
+     78
+    ],
+    [
+     "Volkswagen Passat",
+     75
+    ],
+    [
+     "Ford Fiesta",
+     72
+    ],
+    [
+     "Renault Mégane",
+     68
+    ],
+    [
+     "Mercedes Classe C",
+     64
+    ],
+    [
+     "Kia Picanto",
+     57
+    ],
+    [
+     "Seat Ibiza",
+     56
+    ],
+    [
+     "Peugeot 208",
+     56
+    ],
+    [
+     "Peugeot 206",
+     54
+    ]
+   ],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 1,
+   "debut": "2026-12-02"
+  },
+  "utilitaire": {
+   "total": 375,
+   "classees": 313,
+   "top": [
+    [
+     "Citroën Berlingo",
+     40
+    ],
+    [
+     "Isuzu D-Max",
+     39
+    ],
+    [
+     "Peugeot Partner",
+     37
+    ],
+    [
+     "Volkswagen Caddy",
+     30
+    ],
+    [
+     "Fiat Doblò",
+     19
+    ],
+    [
+     "Ford Ranger",
+     13
+    ],
+    [
+     "Peugeot Expert",
+     13
+    ],
+    [
+     "Toyota Hilux",
+     12
+    ],
+    [
+     "Peugeot Boxer",
+     11
+    ],
+    [
+     "Citroën Jumpy",
+     10
+    ],
+    [
+     "Mitsubishi L200",
+     8
+    ],
+    [
+     "Renault Master",
+     8
+    ],
+    [
+     "Citroën Jumper",
+     7
+    ],
+    [
+     "Mazda BT-50",
+     6
+    ],
+    [
+     "Toyota Hiace",
+     6
+    ]
+   ],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 1,
+   "debut": "2026-12-03"
+  },
+  "moto": {
+   "total": 445,
+   "classees": 204,
+   "top": [
+    [
+     "MBK Ovetto",
+     44
+    ],
+    [
+     "MBK Nitro",
+     20
+    ],
+    [
+     "MBK Booster",
+     11
+    ],
+    [
+     "Peugeot 103",
+     7
+    ],
+    [
+     "Yamaha TMAX",
+     7
+    ],
+    [
+     "Forza FTM",
+     7
+    ],
+    [
+     "Piaggio Ciao",
+     7
+    ],
+    [
+     "Vespa Primavera",
+     6
+    ],
+    [
+     "Piaggio Liberty",
+     6
+    ],
+    [
+     "SYM Jet",
+     5
+    ],
+    [
+     "Aprilia Scarabeo",
+     5
+    ],
+    [
+     "Kawasaki Z",
+     5
+    ],
+    [
+     "Zimota RKS",
+     4
+    ],
+    [
+     "Forza Max",
+     4
+    ],
+    [
+     "Vespa Sprint",
+     4
+    ]
+   ],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 0,
+   "debut": "2026-12-03"
+  },
+  "camion": {
+   "total": 95,
+   "classees": 36,
+   "top": [
+    [
+     "Iveco Daily",
+     14
+    ],
+    [
+     "Isuzu NKR",
+     11
+    ],
+    [
+     "Isuzu NPR",
+     4
+    ]
+   ],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 0,
+   "debut": "2026-12-03"
+  },
+  "bus": {
+   "total": 8,
+   "classees": 3,
+   "top": [],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 0,
+   "debut": "2026-12-03"
+  },
+  "camping": {
+   "total": 0,
+   "classees": 0,
+   "top": [],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 0,
+   "debut": "2026-12-03"
+  },
+  "chantier": {
+   "total": 28,
+   "classees": 2,
+   "top": [],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 0,
+   "debut": "2026-12-03"
+  },
+  "agricole": {
+   "total": 16,
+   "classees": 0,
+   "top": [],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 0,
+   "debut": "2026-12-03"
+  },
+  "chariot": {
+   "total": 2,
+   "classees": 0,
+   "top": [],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [],
+   "semaines": 0,
+   "debut": "2026-12-03"
+  },
+  "piece": {
+   "total": 627,
+   "classees": 504,
+   "top": [
+    [
+     "eclairage",
+     58
+    ],
+    [
+     "moteur",
+     49
+    ],
+    [
+     "autoradio",
+     35
+    ],
+    [
+     "volant",
+     30
+    ],
+    [
+     "jante",
+     28
+    ],
+    [
+     "parechoc",
+     23
+    ],
+    [
+     "electricite",
+     22
+    ],
+    [
+     "accessoires",
+     21
+    ],
+    [
+     "boite",
+     20
+    ],
+    [
+     "porte",
+     19
+    ],
+    [
+     "injection",
+     19
+    ],
+    [
+     "galerie",
+     16
+    ],
+    [
+     "pneu",
+     14
+    ],
+    [
+     "outillage",
+     12
+    ],
+    [
+     "demarreur",
+     11
+    ]
+   ],
+   "hausses": [],
+   "rapides": [],
+   "par_gouv": [
+    {
+     "modele": "eclairage",
+     "gouv": {
+      "manouba": [
+       150,
+       3
+      ],
+      "ben-arous": [
+       200,
+       7
+      ],
+      "ariana": [
+       350,
+       5
+      ],
+      "tunis": [
+       450,
+       13
+      ],
+      "sousse": [
+       110,
+       4
+      ],
+      "bizerte": [
+       1230,
+       3
+      ]
+     }
+    },
+    {
+     "modele": "moteur",
+     "gouv": {
+      "sousse": [
+       1400,
+       3
+      ],
+      "ariana": [
+       1110,
+       3
+      ],
+      "tunis": [
+       800,
+       14
+      ],
+      "ben-arous": [
+       650,
+       6
+      ]
+     }
+    },
+    {
+     "modele": "jante",
+     "gouv": {
+      "ben-arous": [
+       400,
+       3
+      ],
+      "tunis": [
+       500,
+       13
+      ],
+      "ariana": [
+       300,
+       3
+      ]
+     }
+    },
+    {
+     "modele": "autoradio",
+     "gouv": {
+      "tunis": [
+       250,
+       7
+      ],
+      "ben-arous": [
+       300,
+       7
+      ]
+     }
+    },
+    {
+     "modele": "accessoires",
+     "gouv": {
+      "tunis": [
+       160,
+       3
+      ],
+      "ben-arous": [
+       60,
+       4
+      ],
+      "ariana": [
+       180,
+       4
+      ]
+     }
+    },
+    {
+     "modele": "electricite",
+     "gouv": {
+      "ben-arous": [
+       120,
+       3
+      ],
+      "tunis": [
+       250,
+       3
+      ]
+     }
+    },
+    {
+     "modele": "parechoc",
+     "gouv": {
+      "ariana": [
+       200,
+       4
+      ],
+      "ben-arous": [
+       200,
+       3
+      ],
+      "tunis": [
+       500,
+       4
+      ]
+     }
+    },
+    {
+     "modele": "boite",
+     "gouv": {
+      "ben-arous": [
+       480,
+       4
+      ],
+      "sousse": [
+       1500,
+       4
+      ]
+     }
+    }
+   ],
+   "semaines": 1,
+   "debut": "2026-12-03"
+  }
+ },
  "ia": {
-  "annonces_utilisables": 858,
+  "annonces_utilisables": 849,
   "annonces_estimees": 124,
   "erreur_mediane_pct": 8.2,
   "min_comparables": 3,
@@ -83,22 +583,44 @@
    "Trop cher": 19
   }
  },
+ "ecartees": {
+  "total": 162,
+  "par_cat": {
+   "agricole": 3,
+   "camion": 1,
+   "chantier": 1,
+   "moto": 5,
+   "piece": 48,
+   "utilitaire": 15,
+   "voiture": 89
+  },
+  "par_raison": {
+   "prix bouche-trou (11111, 999999, 12345…)": 74,
+   "pas un véhicule": 47,
+   "prix impossible pour l'âge du véhicule": 9,
+   "prix impossible pour la catégorie": 9,
+   "prix partiel (leasing, bon d'achat, acompte, mensualité)": 8,
+   "plus de 3,5 fois le prix des annonces les plus chères du même modèle (zéro de trop)": 8,
+   "demande d'achat, pas une vente": 7
+  },
+  "rangees_en_pieces": 0
+ },
  "par_cat": {
-  "agricole": 19,
+  "agricole": 16,
   "bus": 8,
-  "camion": 97,
-  "chantier": 31,
+  "camion": 96,
+  "chantier": 30,
   "chariot": 2,
-  "moto": 468,
-  "piece": 656,
-  "utilitaire": 394,
-  "voiture": 4409
+  "moto": 459,
+  "piece": 627,
+  "utilitaire": 377,
+  "voiture": 4307
  },
  "par_source": {
   "affare": 18,
-  "tayara": 5857,
-  "tunisie_annonce": 209
+  "tayara": 5704,
+  "tunisie_annonce": 200
  },
- "total": 6084,
- "location": 21
+ "total": 5922,
+ "location": 20
 }

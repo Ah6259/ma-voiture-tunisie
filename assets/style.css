@@ -1,4 +1,4 @@
-/* Ma voiture Tunisie — feuille de style (reprise d'Outils pratiques Tunisie ; couleur principale bleu nuit #2B3990 :
+/* Auto Moto Tunisie (voiture.clicvia.com, avant « Ma voiture Tunisie ») — feuille de style (reprise d'Outils pratiques Tunisie ; couleur principale bleu nuit #2B3990 :
    les variables gardent le nom « --vert » du modèle pour rester alignées avec lui) */
 :root{
   --bg:#F4F6FB; --carte:#FFFFFF; --texte:#121A33; --doux:#5A6280; --ligne:#E0E4F0;
@@ -27,9 +27,12 @@ img,svg{display:block}
 .entete{background:var(--carte);border-bottom:1px solid var(--ligne);position:sticky;top:0;z-index:10}
 .entete .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;height:60px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--texte);font-weight:800;font-size:17px;letter-spacing:-.01em;min-width:0}
-.logo-mark{width:34px;height:34px;flex:none}
-.logo-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logo-nom small{display:block;font-size:11px;font-weight:600;color:var(--doux);letter-spacing:.02em}
+.logo-mark{width:34px;height:34px;flex:none;display:block}
+.logo-mark img{width:100%;height:100%}
+/* 03/12/2026 : nom « Auto Moto Tunisie » jamais coupé (17 px aussi sur téléphone) ; seule la petite phrase dessous peut être cachée */
+.logo-nom{white-space:nowrap;min-width:0}
+.logo-nom small{display:block;font-size:11px;font-weight:600;color:var(--doux);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.logo-nom small{display:none}}
 .langue{flex:none;border:1px solid var(--ligne);background:var(--bg);color:var(--texte);border-radius:999px;
   padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .langue:hover{border-color:var(--vert)}
@@ -207,8 +210,8 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
   .entete-pass .long{display:none} .entete-pass .court{display:inline}
   .langue{padding:6px 10px;font-size:13px}
   .logo-nom small{display:none}
-  .logo{font-size:15px;gap:7px}
-  .logo-mark{width:28px;height:28px}
+  .logo{font-size:17px;gap:8px}
+  .logo-mark{width:32px;height:32px}
 }
 /* résultat masqué (2e calcul personnel du jour sans Pass) : seul l'écran du Pass reste visible */
 body[data-verrou] .resultat > :not(.pass-bloque){display:none!important}
@@ -468,3 +471,20 @@ html[dir="rtl"] .aide-une{right:auto;left:-7px}
 .motif-ligne small{font-size:11px;font-weight:600;opacity:.85;letter-spacing:-.1px}
 .motif-avec-code .a-taper{padding:1px 6px;white-space:nowrap}
 /*PAIEMENT-COMMUN-FIN*/
+
+/* 03/12/2026 — grille de design (UI UX Pro Max, règle d'Ahmed : seulement les règles VÉRIFIABLES, jamais ses styles) :
+   zones à toucher >= 44 px sans changer le dessin (zone invisible ::after), boutons de l'en-tête écartés (zones qui ne se chevauchent pas),
+   contour clavier visible partout. Contrôle : scratchpad design-voiture (captures avant / après). */
+.logo{min-height:44px}
+.partager,.langue,.entete-pass,.menu a{position:relative}
+.partager::after,.langue::after,.entete-pass::after{content:"";position:absolute;inset:-6px}
+.langue{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}
+.entete-boutons{gap:12px}
+.menu a{min-height:34px;display:inline-flex;align-items:center}
+.menu a::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+@media (max-width:420px){ .entete-boutons{gap:12px} }
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
+.menu a:focus-visible{outline-offset:-3px}
+/* nom jamais coupé, même sur les pages du Pass en arabe à 360 px (bouton « الباقة » en plus) */
+.logo-nom{flex:none}
+@media (max-width:380px){ .entete .wrap{gap:6px;padding-inline:14px} .logo{gap:6px} .entete-pass{padding:6px 8px} }

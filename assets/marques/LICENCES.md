@@ -13,3 +13,8 @@ Montrés seulement pour reconnaître la marque (usage d'identification) ; les ma
   - deepal.svg : File:Deepal_global_logo.svg, domaine public, Deepal Automobile Technology
   - dongfeng.svg : File:Dongfeng_Motor_logo.svg, domaine public, Dongfeng Motor Corporation
   - changan.svg : File:Changan_icon.svg, CC BY-SA 4.0, auteur 292Jacob (https://commons.wikimedia.org/wiki/File:Changan_icon.svg)
+
+# Logo du site « Auto Moto Tunisie » (assets/logo.svg, assets/logo-sombre.svg, icônes, 03/12/2026)
+
+- Icônes Tabler (https://tabler.io/icons, licence MIT, © Paweł Kuna) : « wheel » (roue) et « engine » (moteur), outline,
+  assemblées par tools/icone.py (tuile, pastille dorée). Texte de la licence MIT : assets/marques/LICENCE-tabler-icons.txt

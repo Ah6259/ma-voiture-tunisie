@@ -280,3 +280,15 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   (avant : 42 000 éléments, 6,5 s). Test `node tools/test_neuf.mjs` (tests.yml). Fiche technique : clés documentées en tête de `robot/neuf.py`
   (504 versions du catalogue ; jamais texte, photo ni avis ; jamais pour l'IA du prix, ai-train=no). Photos du neuf : décision d'Ahmed attendue (droits).
 - Accueil : grand bouton « Filtres » à la place de l'encart « Mes échéances » (déjà dans le menu). Phrase d'en-tête sur 3 lignes.
+
+## 03/12/2026 — NOUVEAU NOM « Auto Moto Tunisie » / « أوتو موتو تونس » + logo « K » (décisions d'Ahmed) — PAS ENCORE ENVOYÉ
+- Nom affiché partout (en-tête, pied, ©, titres, og:site_name, JSON-LD, manifeste « Auto Moto », 404, llms.txt, vidéo, Formspree `site`) ;
+  ADRESSE INCHANGÉE voiture.clicvia.com (dépôt, dossiers, GoatCounter, mémoires `mv-…` inchangés). Jamais « Clicvia » dans le nom.
+  Le **« Pass Ma voiture » / « باقة سيارتك » garde son nom**. « مواعيد سيارتك » reste seulement comme PHRASE (« les échéances de votre voiture »).
+- Petite phrase sous le nom (écran ≥ 641 px) : « Voitures · Motos · Camions · Pièces — annonces et vrai prix » (remplace « N annonces lues cette nuit »).
+- En-tête téléphone : nom ENTIER à 17 px (jamais coupé, vérifié à 360 px FR/AR, pages du Pass comprises), logo 32 px (34 px sur PC).
+- Logo : roue + pastille dorée avec moteur (icônes Tabler MIT, crédit a-propos + `assets/marques/LICENCES.md` + `LICENCE-tabler-icons.txt`),
+  fabriqué par `python tools/icone.py` : `assets/logo.svg` (tuile #121A33) et `assets/logo-sombre.svg` (tuile blanche, `<picture>` en mode sombre),
+  icônes PNG, apple-touch-icon, favicon.ico. Image d'aperçu : `assets/og-image-v3.jpg` (source `tools/_icone/og.html`, photo du parking créditée).
+- Grille de design (règles vérifiables seulement) : zones à toucher ≥ 44 px (zones invisibles `::after` dans l'en-tête et le menu, filtres 44 px),
+  contour clavier visible, recherche avec contour au focus, « Accueil » du fil d'Ariane invisible sur marche/ et neuf/ corrigé. VERSION 20261203n.

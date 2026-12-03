@@ -57,18 +57,17 @@ const MENU_SITE = [
     // (règle commune : le payant est découvert au moment du besoin). Voir assets/pass.js.
     const passIci = !!document.body && document.body.hasAttribute("data-pass");
     const ici = location.pathname.replace(/index\.html$/, ""), P = site();
-    // 03/12/2026 (Ahmed) : le nombre d'annonces lues cette nuit dans l'en-tête (meta nb-annonces écrite par tools/construire.py)
+    // 03/12/2026 (Ahmed, nouveau nom « Auto Moto Tunisie ») : petite phrase sous le nom quand il y a la place (cachée sur téléphone).
+    // Avant (même jour) : « N annonces lues cette nuit » — le nombre reste écrit sur l'accueil, sous les filtres (meta nb-annonces gardée).
     function sousTitre() {
-      const m = document.querySelector('meta[name="nb-annonces"]'), n = m ? parseInt(m.content, 10) : 0;
-      if (!n) return T("Annonces · prix du marché · échéances", "إعلانات · أسعار السوق · المواعيد");
-      return T(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " annonces lues cette nuit · prix du marché", n + " إعلان مقروء هذه الليلة · أسعار السوق");
+      return T("Voitures · Motos · Camions · Pièces — annonces et vrai prix", "سيارات · دراجات نارية · شاحنات · قطع غيار — إعلانات والسعر الحقيقي");
     }
     const e = document.getElementById("entete");
     if (e) e.innerHTML = `
       <div class="wrap">
         <a class="logo" href="${P || "./"}">
-          <img class="logo-mark" src="${racine}assets/logo.svg" alt="" width="34" height="34">
-          <span class="logo-nom">${T("Ma voiture Tunisie", "مواعيد سيارتك")}
+          <picture class="logo-mark"><source srcset="${racine}assets/logo-sombre.svg" media="(prefers-color-scheme: dark)"><img src="${racine}assets/logo.svg" alt="" width="34" height="34"></picture>
+          <span class="logo-nom">${T("Auto Moto Tunisie", "أوتو موتو تونس")}
             <small>${sousTitre()}</small></span>
         </a>
         <div class="entete-boutons">
@@ -83,7 +82,7 @@ const MENU_SITE = [
     const p = document.getElementById("pied");
     if (p) p.innerHTML = `
       <div class="wrap">
-        <div class="pied-logo"><img src="${racine}assets/logo.svg" alt="" width="24" height="24"> ${T("Ma voiture Tunisie", "مواعيد سيارتك")}</div>
+        <div class="pied-logo"><picture><source srcset="${racine}assets/logo-sombre.svg" media="(prefers-color-scheme: dark)"><img src="${racine}assets/logo.svg" alt="" width="24" height="24"></picture> ${T("Auto Moto Tunisie", "أوتو موتو تونس")}</div>
         <nav>
           <a href="${P}echeances/">${T("Mes échéances et rappels", "مواعيدي والتذكير")}</a>
           <a href="${P}vignette/">${T("Vignette", "معلوم الجولان")}</a>
@@ -105,7 +104,7 @@ const MENU_SITE = [
         <p>${T("Résultats indicatifs : ce site n'est pas un service officiel. Vos dates restent dans votre téléphone, rien n'est envoyé.",
                "نتائج تقريبية: هذا الموقع ليس خدمة رسمية. تبقى تواريخك في هاتفك، لا يُرسل أي شيء.")}</p>
         <p>${T("Photos : Wikimedia Commons, licences libres —", "الصور: ويكيميديا كومنز، رخص حرة —")} <a href="${P}a-propos/#photos">${T("auteurs et licences", "المؤلفون والرخص")}</a>.</p>
-        <p>© 2026 Ma voiture Tunisie — ${T("tous droits réservés.", "جميع الحقوق محفوظة.")}</p>
+        <p>© 2026 Auto Moto Tunisie — ${T("tous droits réservés.", "جميع الحقوق محفوظة.")}</p>
       </div>`;
     document.querySelectorAll(".langue").forEach(b =>
       b.addEventListener("click", () => {
@@ -232,7 +231,7 @@ document.addEventListener("click", e => {
 var BASE_SITE = /\.github\.io$/.test(location.hostname) ? "/ma-voiture-tunisie/" : "/";
 window.goatcounter = window.goatcounter || {};
 window.goatcounter.path = function (p) { return BASE_SITE === "/" ? "/ma-voiture-tunisie" + p : p; };
-window.VIDEO_SITE = {"base": BASE_SITE, "defaut": "fr", "nom": {"fr": "Ma voiture Tunisie", "ar": "مواعيد سيارتك"}};
+window.VIDEO_SITE = {"base": BASE_SITE, "defaut": "fr", "nom": {"fr": "Auto Moto Tunisie", "ar": "أوتو موتو تونس"}};
 /* Bouton « Partager » : partage un LIEN vers la page vidéo du site (vidéo de présentation + gros bouton « Ouvrir le site »)
    + l'adresse du site dans le texte. Menu de partage du téléphone, sinon WhatsApp. Réglages : window.VIDEO_SITE. */
 (function () {

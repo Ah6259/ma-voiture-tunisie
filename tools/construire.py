@@ -31,7 +31,7 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261203k"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261203o"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
@@ -44,7 +44,7 @@ CSP = ("default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self
 
 
 def titre_seo(t, maxi=70):
-    """Titre Google <= 70 caractères : le suffixe « | Ma voiture Tunisie » saute s'il dépasse, puis coupe à un séparateur (règle commune SEO)."""
+    """Titre Google <= 70 caractères : le suffixe « | Auto Moto Tunisie » saute s'il dépasse, puis coupe à un séparateur (règle commune SEO)."""
     t = " ".join(t.split())
     if len(t) <= maxi:
         return t
@@ -122,15 +122,16 @@ def page(chemin_page, meta, corps):
 <link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ma voiture">
+<meta name="apple-mobile-web-app-title" content="Auto Moto">
 <meta name="theme-color" content="#2B3990">
 <meta property="og:title" content="{meta.get('og_titre', meta['titre'])}">
 <meta property="og:description" content="{meta.get('og_description', meta['description'])}">
-<meta property="og:image" content="{BASE}assets/og-image-v2.jpg">
+<meta property="og:image" content="{BASE}assets/og-image-v3.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Auto Moto Tunisie">
 <meta property="og:url" content="{BASE}{chemin_page.rsplit('index.html', 1)[0]}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -150,7 +151,7 @@ def page(chemin_page, meta, corps):
 # ---------------------------------------------------------------------------------------------------------------
 # UNE ADRESSE PAR LANGUE : page bilingue -> page française seule + page arabe seule (ar/…)
 # ---------------------------------------------------------------------------------------------------------------
-NOM_AR = "مواعيد سيارتك"
+NOM_AR = "أوتو موتو تونس"
 BALISE = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)(/?)>", re.S)
 VIDES = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 HTML_SOURCE = re.compile(r'<html lang="fr" dir="ltr" translate="no" data-racine="([^"]*)">')
@@ -273,7 +274,8 @@ def versions(source, chemin, miroir, textes):
     ar = re.sub(r'<meta name="description" content="[^"]*">', lambda x: f'<meta name="description" content="{d}">', ar, count=1)
     ar = re.sub(r'<meta property="og:title" content="[^"]*">', lambda x: f'<meta property="og:title" content="{og_t}">', ar, count=1)
     ar = re.sub(r'<meta property="og:description" content="[^"]*">', lambda x: f'<meta property="og:description" content="{d}">', ar, count=1)
-    ar = ar.replace('<meta name="apple-mobile-web-app-title" content="Ma voiture">', '<meta name="apple-mobile-web-app-title" content="سيارتي">', 1)
+    ar = ar.replace('<meta name="apple-mobile-web-app-title" content="Auto Moto">', '<meta name="apple-mobile-web-app-title" content="أوتو موتو">', 1)
+    ar = ar.replace('<meta property="og:site_name" content="Auto Moto Tunisie">', '<meta property="og:site_name" content="أوتو موتو تونس">', 1)
     return fr, ar
 
 
