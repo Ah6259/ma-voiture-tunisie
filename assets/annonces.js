@@ -189,7 +189,7 @@
       if (c) c.textContent = n ? String(n) : "";
     });
     const nf = $("nf"), total = act.size + (F("f-gouv") ? 1 : 0);
-    if (nf) { nf.textContent = total ? String(total) : ""; nf.hidden = !total; }
+    [nf, $("nf-haut")].forEach(x => { if (x) { x.textContent = total ? String(total) : ""; x.hidden = !total; } });
     if (DONNEES && $("voir-n")) { const n = filtrer().length; $("voir-n").textContent = n ? T(`Voir ${nb(n)} annonces`, `عرض ${n} إعلان`) : T("Aucune annonce : retirez un filtre", "لا يوجد إعلان: احذف تصفية"); }
   }
   function remplirSelects() {
@@ -208,6 +208,8 @@
   function ouvrir() { charger().then(() => { masquer(); panneau.hidden = false; document.body.style.overflow = "hidden"; const f = panneau.querySelector("button[data-ferme]"); if (f) f.focus(); }); }
   function fermer() { panneau.hidden = true; document.body.style.overflow = ""; lancer(); }
   if ($("ouvre-filtres")) $("ouvre-filtres").addEventListener("click", ouvrir);
+  // 03/12/2026 (Ahmed) : grand bouton « Filtres » en haut de l'accueil, à la place de l'encart « Mes échéances » (déjà dans le menu)
+  if ($("ouvre-filtres-haut")) $("ouvre-filtres-haut").addEventListener("click", ouvrir);
   if (panneau) {
     panneau.addEventListener("click", (e) => { if (e.target.closest("[data-ferme]")) fermer(); });
     panneau.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });

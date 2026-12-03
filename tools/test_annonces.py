@@ -296,6 +296,11 @@ check("neuf fiche : clés absentes quand rien n'est écrit (pas de cylindrée, c
       not ({"cm3", "conso", "co2", "reservoir", "coffre", "places"} & set(fv)) and N.analyser_fiche("<html>sans fiche</html>") == {})
 check("neuf fiche : « Anti-patinage » sans ESP écrit ne donne pas « esp » ; « Aide au stationnement » vide ne donne pas « camera »",
       "eq" not in N.analyser_fiche(_fiche([("Anti-patinage", ""), ("Aide au stationnement", "")])))
+check("neuf : la marque n'est jamais répétée au début du modèle (« Avantier Avantier C » -> « C »), toutes marques",
+      N.sans_marque("Avantier Avantier C", "Avantier") == "C" and N.sans_marque("Avantier C", "avantier") == "C"
+      and N.version("Kia", "Kia Picanto", 45000, "u", "2026-12-03")["modele"] == "Picanto"
+      and N.sans_marque("IM5", "IM Motors") == "IM5" and N.sans_marque("Avantier", "Avantier") == "Avantier"
+      and N.sans_marque("Kiara", "Kia") == "Kiara")
 check("neuf catalogue : chaque version porte type_source = catalogue", cat and all(v["type_source"] == "catalogue" for v in cat))
 check("neuf catalogue : jamais les « modèles similaires » d'une autre marque", not any(v["modele"] == "Fabia" for v in cat))
 check("neuf : marque officielle (Kia) jamais lue dans le catalogue", not any("kia" in u for u in lues) and not any(v["marque"].lower() == "kia" for v in cat))

@@ -142,3 +142,4 @@
 .versions li b{white-space:nowrap}
 .js-neuf .fiche-marque{display:none}.js-neuf .fiche-marque.vue{display:block}
 .js-neuf .modele-neuf.cache{display:none}
+.vo button.filtres-haut{width:100%;font:inherit;color:inherit;text-align:start;cursor:pointer;background:var(--carte)}
