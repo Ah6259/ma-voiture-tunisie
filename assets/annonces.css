@@ -186,3 +186,5 @@
 .vo .ex-titre{flex:none;font-size:13px;color:var(--doux)}
 .vo .exemples button,.vo .exemples a{flex:none;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:18px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
 .vo .exemples a{border-style:dashed}
+.vo a.tm{text-decoration:none}
+.vo a.tm .tm-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline}

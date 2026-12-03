@@ -162,7 +162,8 @@ def marque_de(nom):
 
 
 def tete_modele(nom):
-    return f'<span class="tm">{logo_marque(marque_de(nom))}{photo_modele(nom)}{lien_modele(nom)}</span>'
+    # 03/12/2026 (Ahmed) : toucher le logo, la photo ou le nom = les annonces de ce modèle (un seul lien)
+    return f'<a class="tm" href="{VERS_ACCUEIL}?modele={quote(nom)}">{logo_marque(marque_de(nom))}{photo_modele(nom)}<span class="tm-nom">{e(nom)}</span></a>'
 
 
 def photo_exacte(nom, exact):
@@ -197,17 +198,18 @@ def bloc_phrase():
         nom_t, n_t = m["top"][0][0], m["top"][0][1]
         exact = le_plus_frequent(nom_t)
         # 03/12/2026 (Ahmed) : TROIS lignes (nombre lu / modèle le plus proposé / sa version la plus proposée)
-        l2_fr = f"Le plus proposé : {lien_modele(nom_t)} ({nb(n_t)} annonces)"
-        l2_ar = f"الأكثر عرضًا: {lien_modele(nom_t)} ({n_t} إعلان)"
+        l2_fr = f"Le plus proposé : {lien_modele(nom_t)}"
+        l2_ar = f"الأكثر عرضًا: {lien_modele(nom_t)}"
         l3 = ""
         if exact and exact[0] == "generation":
-            l3 = L(f"Surtout la {e(nom_t)} {e(exact[1])} ({nb(exact[2])} annonces).", f"خاصة {e(nom_t)} {e(exact[1])} ({exact[2]} إعلان).")
+            l3 = L(f"Surtout la {e(nom_t)} {e(exact[1])}.", f"خاصة {e(nom_t)} {e(exact[1])}.")
         elif exact:
-            l3 = L(f"Surtout l’année {exact[1]} ({nb(exact[2])} annonces).", f"خاصة سنة {exact[1]} ({exact[2]} إعلان).")
+            l3 = L(f"Surtout l’année {exact[1]}.", f"خاصة سنة {exact[1]}.")
         # 03/12/2026 (Ahmed) : le nombre d'annonces lues va dans l'en-tête (meta nb-annonces -> assets/page.js) ; photo du modèle à droite
         ph = photo_exacte(nom_t, exact)
-        img = (f'<img class="ph-phrase" src="{e(ph)}" alt="" width="132" height="99" loading="eager" decoding="async" referrerpolicy="no-referrer">'
-               if ph else "")
+        # 03/12/2026 (Ahmed) : sans nombre d'annonces ; toucher la photo = les annonces de ce modèle
+        img = (f'<a class="ph-lien" href="{VERS_ACCUEIL}?modele={quote(nom_t)}"><img class="ph-phrase" src="{e(ph)}" alt="{e(nom_t)}" width="132" height="99"'
+               f' loading="eager" decoding="async" referrerpolicy="no-referrer"></a>' if ph else "")
         return (f'<div class="phrase phrase-photo"><p>{L(l2_fr + ".", l2_ar + ".")}' + (f"<br>{l3}" if l3 else "") + f"</p>{img}</div>")
     if not m or not m.get("par_gouv"):
         return f'<p class="phrase">{L("Les prix du marché arrivent avec les premières annonces lues.", "أسعار السوق تصل مع أول الإعلانات.")}</p>'

@@ -93,7 +93,7 @@
   if (Object.keys(COMPTES).length) CATS.sort((a, b) => (COMPTES[b[0]] || 0) - (COMPTES[a[0]] || 0));
   if (cats) {
     cats.innerHTML = (MODE === "location" ? [["", "Tout", "الكل"]].concat(CATS.slice(0, 5)) : CATS).map((c) =>
-      `<button type="button" data-cat="${c[0]}" aria-pressed="${c[0] === etat.cat}">${c[0] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONES[c[0]]}</svg>` : `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`}<span>${T(c[1], c[2])}</span><small data-compte>${COMPTES[c[0]] != null ? nb(COMPTES[c[0]]) : ""}</small></button>`).join("");
+      `<button type="button" data-cat="${c[0]}" aria-pressed="${c[0] === etat.cat}">${c[0] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONES[c[0]]}</svg>` : `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`}<span>${T(c[1], c[2])}</span></button>`).join("");
     cats.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-cat]");
       if (!b) return;
@@ -109,7 +109,8 @@
     DONNEES.forEach((a) => { n[a.cat] = (n[a.cat] || 0) + 1; });
     cats.querySelectorAll("button[data-cat]").forEach((b) => {
       const c = b.dataset.cat ? (n[b.dataset.cat] || 0) : DONNEES.length;
-      b.querySelector("[data-compte]").textContent = nb(c);
+      // 03/12/2026 (Ahmed) : plus de nombre sous les boutons (info inutile pour le visiteur)
+      void c;
     });
   }
   const boutonsEtat = $("etat");
