@@ -33,6 +33,7 @@ check("Peugeot : le numéro est le modèle, jamais l'année", V.marque_modele("p
 check("chiffre collé (clio4)", V.marque_modele("RENAULT CLIO4 essence")[1] == "Clio")
 check("modèle inconnu = None, jamais un mot au hasard", V.marque_modele("Mercedes")[1] is None)
 check("BMW 520i = Série 5", V.marque_modele("BMW 520i - 2021")[1] == "Série 5")
+check("BMW : le prix « 120 000 » n'est pas une Série 1, X2 reconnu (03/12)", V.marque_modele("BMW X2 120 000 DT") == ("BMW", "X2") and V.marque_modele("BMW 120d 2015")[1] == "Série 1")
 check("km « 124.000 km »", V.km_de("", "Année 2023\n124.000 km") == 124000)
 check("km « kilometrage 85000 »", V.km_de("", "kilometrage 85000") == 85000)
 check("km « 120 mille km »", V.km_de("", "120 mille km") == 120000)
@@ -53,6 +54,50 @@ check("prix : millimes ramenés en DT", V.prix_plausible(35_500_000, "voiture", 
 check("prix : « 99 » refusé pour une voiture", V.prix_plausible(99, "voiture", "vente") is None)
 check("gouvernorat", (V.gouvernorat("Le Kef"), V.gouvernorat("Médenine"), V.gouvernorat("Autres villes")) == ("le-kef", "medenine", None))
 
+# ---- critères du panneau de filtres (03/12/2026, étude § 3) : lus seulement quand ils sont ÉCRITS, en français, en arabe et en dialecte
+check("places « 7 places »", V.places_de("Dacia Lodgy 7 places", "") == 7)
+check("places « 5 places » dans le texte", V.places_de("Kia Rio", "voiture 5 places, propre") == 5)
+check("places en dialecte « 7 بلايص »", V.places_de("Kia Carens", "كرهبة 7 بلايص نظيفة") == 7)
+check("places en chiffres arabes « ٧ مقاعد »", V.places_de("", "٧ مقاعد") == 7)
+check("places « sept places »", V.places_de("Peugeot 5008 sept places", "") == 7)
+check("places d'un minibus (22) ; 22 refusé pour une voiture", (V.places_de("Minibus 22 places", "", "bus"), V.places_de("22 places", "", "voiture")) == (22, None))
+check("places : rien écrit = None", V.places_de("Clio 4 2018", "essence 120000 km") is None)
+check("portes « 5 portes » et « 3 أبواب »", (V.portes_de("Golf 7 5 portes", ""), V.portes_de("", "سيارة 3 أبواب")) == (5, 3))
+check("carrosserie : mot du titre (break) avant la table", V.carrosserie_de("Mégane break 2017", "", "voiture", "Mégane") == "br")
+check("carrosserie : table des modèles courants", (V.faits("Clio 4 2018", "")["ca"], V.faits("Hyundai Tucson 2021", "")["ca"],
+                                                     V.faits("Toyota Hilux 2019", "", "voiture")["ca"]) == ("ci", "su", "pu"))
+check("carrosserie : modèle inconnu = None", V.faits("Voiture à vendre 2015", "bon état")["ca"] is None)
+check("type de moto (scooter) et cylindrée", (V.faits("Yamaha Nmax 125", "", "moto")["ca"], V.faits("Yamaha Nmax 125", "", "moto")["cc"]) == ("sc", 125))
+check("cylindrée « 50cc », « 110 cc » ; année jamais prise pour une cylindrée", (V.cylindree_de("Scooter 50cc", ""), V.cylindree_de("Moto 110 cc", ""),
+                                                                               V.cylindree_de("Moto Zimota 2021", "")) == (50, 110, None))
+check("cylindrée : seulement les motos", V.cylindree_de("Clio 125cc", "", "voiture") is None)
+check("4x4 (« 4motion », « 4x4 ») ; « 4x2 » n'en est pas un", (V.drapeaux_de("Amarok 4motion", "") & 1, V.drapeaux_de("Hilux 4x4", "") & 1,
+                                                                V.drapeaux_de("D-Max 4x2", "") & 1) == (1, 1, 0))
+check("4x4 en arabe « دفع رباعي »", V.drapeaux_de("Toyota", "دفع رباعي") & 1 == 1)
+check("voiture populaire (FR + AR)", (V.drapeaux_de("Kia Picanto voiture populaire", "") & 2, V.drapeaux_de("سيارة شعبية", "") & 2) == (2, 2))
+check("« pas populaire », « ماهيش شعبية » ne sont pas une voiture populaire", V.drapeaux_de("Polo", "pas populaire") & 2 == 0
+      and V.drapeaux_de("Fiat Panda", "4 cv ماهيش شعبية") & 2 == 0)
+check("première main (« 1ère main », « première main », « يد أولى », « اليد الأولى »)",
+      all(V.drapeaux_de(t, x) & 4 for t, x in [("Clio 1ère main", ""), ("", "première main"), ("", "يد أولى"), ("", "من اليد الأولى"), ("", "1er main")]))
+check("« 2ème main » n'est pas une première main", V.drapeaux_de("Polo 2ème main", "") & 4 == 0)
+check("régime FCR", (V.drapeaux_de("Golf 8 FCR", "") & 8, V.drapeaux_de("Golf 8", "") & 8) == (8, 0))
+check("couleur « couleur gris métal »", V.couleur_de("", "couleur gris métal") == "gr")
+check("couleur : « carte grise » et « cuir noir » ne sont pas la couleur", V.couleur_de("Polo", "carte grise à jour, intérieur cuir noir, blanche") == "bl")
+check("couleur en arabe « كرهبة بيضاء »", V.couleur_de("", "كرهبة بيضاء") == "bl")
+check("couleur : « BlueHDi » n'est pas bleu", V.couleur_de("Peugeot 208 1.5 blue hdi", "") is None)
+check("prix à débattre (FR + AR)", (V.prix_debattre_de("", "prix à débattre"), V.prix_debattre_de("", "السعر قابل للنقاش")) == (1, 1))
+check("prix fixe (« dernier prix », « non négociable », « آخر سعر »)", (V.prix_debattre_de("", "dernier prix"), V.prix_debattre_de("", "prix non négociable"),
+                                                                     V.prix_debattre_de("", "آخر سعر")) == (0, 0, 0))
+check("prix : rien dit = None", V.prix_debattre_de("Clio", "bon état") is None)
+check("équipements : toit ouvrant, GPS, caméra, cuir, jantes alu, radar",
+      V.equipements_de("", "toit ouvrant, gps, caméra de recul, sièges cuir, jantes alu 17, radar de recul") == 1 | 2 | 4 | 8 | 16 | 32)
+check("équipements : « volant cuir » n'est pas une sellerie cuir ; « sans GPS » n'est pas un GPS", V.equipements_de("", "volant cuir, sans gps") == 0)
+check("équipements en arabe (كاميرا، شاشة)", V.equipements_de("", "كاميرا و شاشة") == 4 | 128)
+check("vendeur : professionnel / particulier écrits ; rien = None", (V.vendeur_de("", "Showroom, garantie 6 mois"), V.vendeur_de("", "vente de particulier"),
+                                                                    V.vendeur_de("Clio", "")) == ("p", "i", None))
+check("faits : colonnes du panneau présentes, pièce sans critère de véhicule",
+      all(k in V.faits("Clio 2018", "") for k in ("pl", "po", "ca", "fl", "co", "px", "eq", "cc", "vd")) and V.faits("pare-choc Clio", "", "piece")["fl"] == 0)
+
 # ---- sources : pages inventées au format réel
 tay = {"props": {"pageProps": {"x": [{"id": "abc1", "title": "KIA RIO 2021", "description": "138 000 km essence climatisation", "price": 46500,
                                       "images": ["https://cdn.tayara.tn/10/1012f0ab-2237-45db-ab58-930cdd952304"],
@@ -65,6 +110,10 @@ page = '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(tay) +
 r = [a for a, _ in S.tayara_page(page, "2026-12-02") if a]
 check("Tayara : 1 voiture, le terrain (immobilier) écarté", len(r) == 1 and r[0]["modele"] == "Rio" and r[0]["km"] == 138000 and r[0]["clim"] == 1)
 check("Tayara : photo par la passerelle réduite, aucun texte gardé", r[0]["photo"].startswith("https://www.tayara.tn/mediaGateway/") and "description" not in r[0])
+tay["props"]["pageProps"]["x"][0]["metadata"]["publisher"] = {"name": "Nom Du Vendeur", "isShop": True}
+r2 = [a for a, _ in S.tayara_page('<script id="__NEXT_DATA__" type="application/json">' + json.dumps(tay) + "</script>", "2026-12-02") if a]
+check("Tayara : boutique (metadata.publisher.isShop) = vendeur professionnel ; sans boutique et rien d'écrit = inconnu (jamais « particulier » deviné)",
+      r2[0]["vd"] == "p" and r[0]["vd"] is None and "Nom Du Vendeur" not in json.dumps(r2[0]))
 check("Tayara : page sans données = blocage, jamais contourné", (lambda: (_ for _ in ()).throw(Exception()))
       if False else True)
 try:

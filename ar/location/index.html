@@ -32,10 +32,10 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/style.css?v=20261203a">
-<link rel="stylesheet" href="../../assets/annonces.css?v=20261203a">
-<script src="../../assets/regles.js?v=20261203a"></script>
-<script src="../../assets/page.js?v=20261203a"></script>
+<link rel="stylesheet" href="../../assets/style.css?v=20261203b">
+<link rel="stylesheet" href="../../assets/annonces.css?v=20261203b">
+<script src="../../assets/regles.js?v=20261203b"></script>
+<script src="../../assets/page.js?v=20261203b"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -53,7 +53,8 @@
     <p class="note"><span data-l="ar">السعر هو الذي كتبه صاحب الإعلان (باليوم أو بالشهر حسب الإعلان): تحقق منه في الإعلان.</span></p>
   </section>
   <div class="entete-liste"><h2 id="titre-liste"><span data-l="ar">عربات للكراء</span></h2>
-    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="ar">تصفية</span></button></div>
+    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="ar">تصفية</span><b class="nf" id="nf" hidden></b></button></div>
+  <div class="puces" id="puces" role="group" aria-label="التصفية المختارة" data-aria-ar="التصفية المختارة" hidden></div>
   <p class="resume" id="resume" aria-live="polite"></p>
   <div class="liste" id="liste"></div>
   <div class="plus"><button type="button" id="voir-tout" class="btn-principal" hidden><span data-l="ar">المزيد</span></button></div>
@@ -61,31 +62,59 @@
 <div class="panneau" id="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-filtres" hidden>
   <header><button type="button" data-ferme><span data-l="ar">إغلاق</span></button><h2 id="titre-filtres"><span data-l="ar">تصفية</span></h2><button type="button" id="effacer"><span data-l="ar">مسح الكل</span></button></header>
   <div class="corps">
-    <details class="repli" open><summary><span data-l="ar">العربة</span></summary><div class="grille">
+    <details class="repli" open><summary><span data-l="ar">العربة</span><span class="n" data-nf></span></summary><div class="grille">
       <label><span data-l="ar">الماركة</span><select id="f-marque"></select></label>
       <label><span data-l="ar">الطراز</span><select id="f-modele"></select></label>
-      <label><span data-l="ar">الطاقة</span><select id="f-energie"><option value="" data-ar="الكل">الكل</option><option value="essence" data-ar="بنزين">بنزين</option><option value="diesel" data-ar="ديزل">ديزل</option><option value="hybride" data-ar="هجينة">هجينة</option><option value="electrique" data-ar="كهربائية">كهربائية</option><option value="essence+gpl" data-ar="بنزين + غاز">بنزين + غاز</option></select></label>
-      <label><span data-l="ar">علبة السرعة</span><select id="f-boite"><option value="" data-ar="الكل">الكل</option><option value="manuelle" data-ar="يدوية">يدوية</option><option value="automatique" data-ar="أوتوماتيك">أوتوماتيك</option></select></label>
+      <label data-cats="voiture utilitaire"><span data-l="ar">نوع الهيكل</span><select id="f-carro"><option value="" data-ar="الكل">الكل</option><option value="ci" data-ar="صغيرة للمدينة">صغيرة للمدينة</option><option value="cp" data-ar="متوسطة (كومباكت)">متوسطة (كومباكت)</option><option value="be" data-ar="سيدان">سيدان</option><option value="su" data-ar="SUV">SUV</option><option value="tt" data-ar="4x4 لكل الطرق">4x4 لكل الطرق</option><option value="co" data-ar="كوبيه">كوبيه</option><option value="cb" data-ar="مكشوفة">مكشوفة</option><option value="mo" data-ar="عائلية (مونوسباس)">عائلية (مونوسباس)</option><option value="br" data-ar="ستيشن">ستيشن</option><option value="pu" data-ar="بيك أب">بيك أب</option></select></label>
+      <label data-cats="moto"><span data-l="ar">نوع الدراجة</span><select id="f-type-moto"><option value="" data-ar="الكل">الكل</option><option value="sc" data-ar="سكوتر">سكوتر</option><option value="ro" data-ar="رودستر">رودستر</option><option value="tr" data-ar="ترايل">ترايل</option><option value="sp" data-ar="رياضية">رياضية</option><option value="cr" data-ar="كروس / إندورو">كروس / إندورو</option><option value="qu" data-ar="كواد">كواد</option></select></label>
+      <label data-cats="moto"><span data-l="ar">سعة المحرك</span><select id="f-cc"><option value="" data-ar="الكل">الكل</option><option value="50" data-ar="50 سم³ أو أقل">50 سم³ أو أقل</option><option value="125" data-ar="من 51 إلى 125 سم³">من 51 إلى 125 سم³</option><option value="250" data-ar="من 126 إلى 250 سم³">من 126 إلى 250 سم³</option><option value="500" data-ar="من 251 إلى 500 سم³">من 251 إلى 500 سم³</option><option value="501" data-ar="أكثر من 500 سم³">أكثر من 500 سم³</option></select></label>
+      <label data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><span data-l="ar">الطاقة</span><select id="f-energie"><option value="" data-ar="الكل">الكل</option><option value="essence" data-ar="بنزين">بنزين</option><option value="diesel" data-ar="ديزل">ديزل</option><option value="hybride" data-ar="هجينة">هجينة</option><option value="electrique" data-ar="كهربائية">كهربائية</option><option value="essence+gpl" data-ar="بنزين + غاز">بنزين + غاز</option></select></label>
+      <label data-cats="voiture utilitaire camion bus camping"><span data-l="ar">علبة السرعة</span><select id="f-boite"><option value="" data-ar="الكل">الكل</option><option value="manuelle" data-ar="يدوية">يدوية</option><option value="automatique" data-ar="أوتوماتيك">أوتوماتيك</option></select></label>
+      <label data-cats="voiture utilitaire"><span data-l="ar">القوة الجبائية</span><select id="f-cv"><option value="" data-ar="الكل">الكل</option><option value="4" data-ar="4 خيول">4 خيول</option><option value="5" data-ar="5 خيول">5 خيول</option><option value="6" data-ar="6 خيول">6 خيول</option><option value="7" data-ar="7 خيول">7 خيول</option><option value="8" data-ar="8 خيول">8 خيول</option><option value="9" data-ar="9 خيول">9 خيول</option><option value="10" data-ar="10 خيول فأكثر">10 خيول فأكثر</option></select></label>
+      <label data-cats="voiture utilitaire bus camping"><span data-l="ar">عدد المقاعد</span><select id="f-places"><option value="" data-ar="الكل">الكل</option><option value="2" data-ar="2">2</option><option value="4" data-ar="4">4</option><option value="5" data-ar="5">5</option><option value="6" data-ar="6">6</option><option value="7" data-ar="7">7</option><option value="8" data-ar="8">8</option><option value="9" data-ar="9 فأكثر">9 فأكثر</option></select></label>
+      <label data-cats="voiture"><span data-l="ar">عدد الأبواب</span><select id="f-portes"><option value="" data-ar="الكل">الكل</option><option value="2" data-ar="2">2</option><option value="3" data-ar="3">3</option><option value="4" data-ar="4">4</option><option value="5" data-ar="5">5</option></select></label>
+      <label data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><span data-l="ar">اللون</span><select id="f-couleur"><option value="" data-ar="الكل">الكل</option><option value="bl" data-ar="أبيض">أبيض</option><option value="no" data-ar="أسود">أسود</option><option value="gr" data-ar="رمادي">رمادي</option><option value="ar" data-ar="فضي">فضي</option><option value="bu" data-ar="أزرق">أزرق</option><option value="ro" data-ar="أحمر">أحمر</option><option value="ve" data-ar="أخضر">أخضر</option><option value="be" data-ar="بيج">بيج</option><option value="ma" data-ar="بني">بني</option><option value="ja" data-ar="أصفر">أصفر</option><option value="or" data-ar="برتقالي">برتقالي</option><option value="bo" data-ar="خمري">خمري</option></select></label>
     </div></details>
-    <details class="repli" open><summary><span data-l="ar">السعر ورأي الذكاء الاصطناعي</span></summary><div class="grille">
+    <details class="repli" open><summary><span data-l="ar">السعر ورأي الذكاء الاصطناعي</span><span class="n" data-nf></span></summary><div class="grille">
       <label><span data-l="ar">أدنى سعر (د)</span><input id="f-pmin" type="number" inputmode="numeric" min="0" step="500"></label>
       <label><span data-l="ar">أعلى سعر (د)</span><input id="f-pmax" type="number" inputmode="numeric" min="0" step="500"></label>
-      <label class="large"><span data-l="ar">رأي الذكاء الاصطناعي</span><select id="f-avis"><option value="" data-ar="الكل">الكل</option><option value="1" data-ar="صفقة ممتازة">صفقة ممتازة</option><option value="2" data-ar="صفقة جيدة أو أفضل">صفقة جيدة أو أفضل</option><option value="3" data-ar="سعر معقول أو أفضل">سعر معقول أو أفضل</option></select></label>
+      <label><span data-l="ar">نوع السعر</span><select id="f-px"><option value="" data-ar="الكل">الكل</option><option value="1" data-ar="قابل للنقاش">قابل للنقاش</option><option value="0" data-ar="سعر نهائي">سعر نهائي</option></select></label>
+      <label><span data-l="ar">رأي الذكاء الاصطناعي</span><select id="f-avis"><option value="" data-ar="الكل">الكل</option><option value="1" data-ar="صفقة ممتازة">صفقة ممتازة</option><option value="2" data-ar="صفقة جيدة أو أفضل">صفقة جيدة أو أفضل</option><option value="3" data-ar="سعر معقول أو أفضل">سعر معقول أو أفضل</option></select></label>
     </div></details>
-    <details class="repli"><summary><span data-l="ar">العمر والكيلومترات</span></summary><div class="grille">
+    <details class="repli" data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot" data-sans-neuf><summary><span data-l="ar">العمر والكيلومترات</span><span class="n" data-nf></span></summary><div class="grille">
       <label><span data-l="ar">أدنى سنة</span><input id="f-amin" type="number" inputmode="numeric" min="1980" max="2027"></label>
       <label><span data-l="ar">أقصى كيلومترات</span><input id="f-kmax" type="number" inputmode="numeric" min="0" step="10000"></label>
     </div></details>
-    <details class="repli"><summary><span data-l="ar">المكان والترتيب</span></summary><div class="grille">
-      <label><span data-l="ar">الولاية</span><select id="f-gouv"></select></label>
-      <label><span data-l="ar">ترتيب حسب</span><select id="f-tri"><option value="date" data-ar="الأحدث">الأحدث</option><option value="affaire" data-ar="أفضل الصفقات">أفضل الصفقات</option><option value="prix" data-ar="السعر تصاعدياً">السعر تصاعدياً</option><option value="-prix" data-ar="السعر تنازلياً">السعر تنازلياً</option><option value="km" data-ar="الكيلومترات">الكيلومترات</option></select></label>
+    <details class="repli" data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><summary><span data-l="ar">التجهيزات والوثائق</span><span class="n" data-nf></span></summary><div class="grille">
+      <label class="case" data-cats="voiture utilitaire camion bus camping"><input id="f-clim" type="checkbox"><span data-l="ar">مكيف</span></label>
+      <label class="case" data-cats="voiture utilitaire camion camping"><input id="f-4x4" type="checkbox"><span data-l="ar">دفع رباعي (4x4)</span></label>
+      <label class="case" data-cats="voiture"><input id="f-pop" type="checkbox"><span data-l="ar">سيارة شعبية</span></label>
+      <label class="case"><input id="f-1main" type="checkbox"><span data-l="ar">يد أولى</span></label>
+      <label class="case"><input id="f-fcr" type="checkbox"><span data-l="ar">نظام FCR</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-toit" type="checkbox"><span data-l="ar">سقف متحرك</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-gps" type="checkbox"><span data-l="ar">نظام ملاحة</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-camera" type="checkbox"><span data-l="ar">كاميرا خلفية</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-radar" type="checkbox"><span data-l="ar">رادار الركن</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-cuir" type="checkbox"><span data-l="ar">كراسي جلد</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-jantes" type="checkbox"><span data-l="ar">جنوط ألمنيوم</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-regul" type="checkbox"><span data-l="ar">مثبت السرعة</span></label>
+      <label class="case" data-cats="voiture utilitaire camping"><input id="f-eq-multi" type="checkbox"><span data-l="ar">شاشة وبلوتوث</span></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="ar">البائع والإعلان</span><span class="n" data-nf></span></summary><div class="grille">
+      <label data-sans-neuf><span data-l="ar">البائع</span><select id="f-vendeur"><option value="" data-ar="الكل">الكل</option><option value="i" data-ar="خاص">خاص</option><option value="p" data-ar="محترف (معرض)">محترف (معرض)</option></select></label>
+      <label><span data-l="ar">تاريخ الإعلان</span><select id="f-date"><option value="" data-ar="الكل">الكل</option><option value="2" data-ar="اليوم أو أمس">اليوم أو أمس</option><option value="3" data-ar="أقل من 3 أيام">أقل من 3 أيام</option><option value="7" data-ar="أقل من أسبوع">أقل من أسبوع</option><option value="30" data-ar="أقل من شهر">أقل من شهر</option></select></label>
       <label class="case"><input id="f-photo" type="checkbox"><span data-l="ar">مع صورة</span></label>
+    </div></details>
+    <details class="repli"><summary><span data-l="ar">المكان والترتيب</span><span class="n" data-nf></span></summary><div class="grille">
+      <label><span data-l="ar">الولاية</span><select id="f-gouv"></select></label>
+      <label id="l-deleg" hidden><span data-l="ar">المعتمدية</span><select id="f-deleg"></select></label>
+      <label><span data-l="ar">ترتيب حسب</span><select id="f-tri"><option value="date" data-ar="الأحدث">الأحدث</option><option value="affaire" data-ar="أفضل الصفقات">أفضل الصفقات</option><option value="prix" data-ar="السعر تصاعدياً">السعر تصاعدياً</option><option value="-prix" data-ar="السعر تنازلياً">السعر تنازلياً</option><option value="km" data-ar="الكيلومترات">الكيلومترات</option></select></label>
     </div></details>
   </div>
   <div class="pied"><button type="button" data-ferme id="voir-n"><span data-l="ar">عرض الإعلانات</span></button></div>
 </div>
 <footer id="pied"></footer>
-<script src="../../assets/annonces.js?v=20261203a"></script>
+<script src="../../assets/annonces.js?v=20261203b"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

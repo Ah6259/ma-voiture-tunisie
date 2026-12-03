@@ -666,7 +666,8 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["vie privée", true, /Vos voitures, vos dates et vos dépenses sont gardées dans votre téléphone/],
     ["mises à jour automatiques", existsSync(join(root, "tools/surveillance.py")), /Un robot surveille chaque jour les annonces officielles/],
     ["site indépendant", true, /Ce site est indépendant/],
-    ["annonces de véhicules (VO.2, 02/12/2026)", existsSync(join(root, "annonces/index.html")), /Annonces de véhicules : voitures, motos[\s\S]*robots\.txt respecté/],
+    ["annonces de véhicules (VO.2, 02/12/2026)", existsSync(join(root, "assets/annonces.js")), /Annonces de véhicules : voitures, motos[\s\S]*robots\.txt respecté/],
+    ["panneau complet des filtres (étude § 3, 03/12/2026)", existsSync(join(root, "tools/panneau-filtres.html")), /puissance fiscale, places, portes, couleur[\s\S]*première main, régime FCR, équipements[\s\S]*critères sans objet sont masqués selon la catégorie[\s\S]*puces au-dessus de la liste/],
     ["IA du prix en 5 niveaux (VO.3)", existsSync(join(root, "assets/annonces.js")), /Avis de prix \(IA du prix\) : chaque annonce est comparée à au moins 3 annonces[\s\S]*29 999 km/],
     ["prix du marché (VO.6)", existsSync(join(root, "marche/index.html")), /Prix du marché : les modèles les plus présents/],
     ["location, neuf, pièces (VO.5, VO.8, VO.10)", existsSync(join(root, "location/index.html")), /Location, prix du neuf, pièces et garages/],
@@ -771,6 +772,63 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     .replace(/<header[\s\S]*?<\/header>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const mots = s.split(" ").filter(Boolean).length;
   check(`${f} : ${mots} mots lisibles sans JavaScript (${min} au moins, pour Google et les IA) et section des échéances`, mots >= min && /class="carte essentiel"/.test(readFileSync(join(root, f), "utf8")));
+}
+
+// 03/12/2026 (reproche d'Ahmed : « nombre de places » manquait) : panneau complet de l'étude § 3 — un filtre places réduit la liste et
+// le bouton « Voir N annonces » suit chaque choix ; un critère sans objet est masqué (motos : places, portes, carrosserie ; « Neuf » : km,
+// année, vendeur) ; une puce par filtre actif, un toucher la retire. Données INVENTÉES (jamais le fichier du jour).
+{
+  const COLS = ["id", "src", "url", "titre", "cat", "tr", "etat", "marque", "modele", "annee", "km", "energie", "boite", "cv", "clim", "gouv", "deleg", "prix",
+    "date", "photo", "est", "n", "nc", "ec", "pl", "po", "ca", "fl", "co", "px", "eq", "cc", "vd"];
+  const L = (o) => COLS.map(c => o[c] === undefined ? null : o[c]);
+  const base = { src: "s", url: "https://exemple.tn/a", tr: "vente", etat: "occasion", gouv: "tunis", date: "2026-12-02", fl: 0, eq: 0 };
+  const FAUX = { maj: "2026-12-03", cols: COLS, a: [
+    L({ ...base, id: "s:1", titre: "Dacia Lodgy", cat: "voiture", marque: "Dacia", modele: "Lodgy", annee: 2018, km: 90000, prix: 42000, pl: 7, ca: "mo", fl: 4, eq: 5, co: "bl", deleg: "La Marsa" }),
+    L({ ...base, id: "s:2", titre: "Kia Rio", cat: "voiture", marque: "Kia", modele: "Rio", annee: 2020, km: 60000, prix: 45000, pl: 5, po: 5, ca: "ci", deleg: "Le Bardo" }),
+    L({ ...base, id: "s:3", titre: "Clio 4", cat: "voiture", marque: "Renault", modele: "Clio", annee: 2017, km: 120000, prix: 33000, ca: "ci", gouv: "sfax", date: "2026-11-01" }),
+    L({ ...base, id: "s:4", titre: "Nmax 125", cat: "moto", marque: "Yamaha", modele: "NMAX", annee: 2021, prix: 9000, ca: "sc", cc: 125 }),
+    L({ ...base, id: "s:5", titre: "Scooter 50cc", cat: "moto", annee: 2019, prix: 2500, ca: "sc", cc: 50 })] };
+  const avant = (w) => { w.fetch = async () => ({ ok: true, json: async () => JSON.parse(JSON.stringify(FAUX)) }); };
+  const attendre = (ms = 40) => new Promise(r => setTimeout(r, ms));
+  for (const lang of ["fr", "ar"]) {
+    const { w, d, js } = await page("index.html", { lang, avant });
+    const vu = (id) => { const e = d.getElementById(id); return !!e && !e.closest("[hidden]:not(#panneau)"); };
+    clic(d, "#ouvre-filtres"); await attendre();
+    const avantN = d.getElementById("voir-n").textContent;
+    saisir(w, d.getElementById("f-places"), "7"); await attendre(5);
+    const apresN = d.getElementById("voir-n").textContent;
+    check(`panneau des filtres ${lang} : critères de l'étude présents (places, portes, carrosserie, puissance fiscale, couleur, équipements, première main, FCR, 4x4, populaire, prix à débattre, vendeur, date, délégation, cylindrée)`,
+      ["f-places", "f-portes", "f-carro", "f-cv", "f-couleur", "f-eq-toit", "f-eq-gps", "f-eq-camera", "f-eq-cuir", "f-eq-jantes", "f-eq-radar", "f-1main", "f-fcr", "f-4x4", "f-pop", "f-px",
+        "f-vendeur", "f-date", "f-deleg", "f-cc", "f-type-moto", "f-clim"].every(id => d.getElementById(id)));
+    check(`panneau des filtres ${lang} : « 7 places » -> le bouton passe de 3 à 1 annonce à l'instant du choix`, /\b3\b/.test(avantN) && /\b1\b/.test(apresN) && !/\b3\b/.test(apresN));
+    clic(d, "#voir-n"); await attendre();
+    const cartes = d.querySelectorAll("#liste article.an").length, puce = d.querySelector('#puces button[data-retire="f-places"]');
+    check(`panneau des filtres ${lang} : la liste n'a plus que la voiture de 7 places et une puce « ${puce ? puce.textContent : "?"} » est en haut de la liste`,
+      cartes === 1 && /Lodgy/.test(d.getElementById("liste").textContent) && !!puce && /7/.test(puce.textContent) && !d.getElementById("puces").hidden
+      && d.getElementById("nf").textContent === "1");
+    puce.click(); await attendre();
+    check(`panneau des filtres ${lang} : un toucher sur la puce retire le filtre (3 voitures, aucune puce, champ remis à zéro)`,
+      d.querySelectorAll("#liste article.an").length === 3 && !d.querySelector("#puces button") && d.getElementById("puces").hidden && d.getElementById("f-places").value === "");
+    check(`panneau des filtres ${lang} : voitures -> places, portes, carrosserie visibles ; type de moto et cylindrée masqués`,
+      vu("f-places") && vu("f-portes") && vu("f-carro") && !vu("f-cc") && !vu("f-type-moto"));
+    saisir(w, d.getElementById("f-portes"), "5");
+    clic(d, '#cats button[data-cat="moto"]'); await attendre();
+    check(`panneau des filtres ${lang} : motos -> places, portes, carrosserie, équipements masqués (et le filtre « portes » remis à zéro) ; cylindrée et type de moto visibles`,
+      !vu("f-places") && !vu("f-portes") && !vu("f-carro") && !vu("f-eq-cuir") && d.getElementById("f-portes").value === "" && vu("f-cc") && vu("f-type-moto")
+      && d.querySelectorAll("#liste article.an").length === 2);
+    saisir(w, d.getElementById("f-cc"), "125"); clic(d, "#voir-n"); await attendre();
+    check(`panneau des filtres ${lang} : cylindrée 51 à 125 cm³ -> la Nmax seule`, d.querySelectorAll("#liste article.an").length === 1 && /NMAX/.test(d.getElementById("liste").textContent));
+    clic(d, '#etat button[data-etat="neuf"]'); await attendre();
+    check(`panneau des filtres ${lang} : « Neuf » -> kilométrage, année et vendeur masqués`, !vu("f-kmax") && !vu("f-amin") && !vu("f-vendeur") && vu("f-px"));
+    clic(d, '#cats button[data-cat="voiture"]'); clic(d, '#etat button[data-etat=""]'); await attendre();
+    saisir(w, d.getElementById("f-gouv"), "tunis"); await attendre(5);
+    check(`panneau des filtres ${lang} : la liste des délégations dépend du gouvernorat (Tunis : La Marsa, Le Bardo)`,
+      vu("f-deleg") && [...d.getElementById("f-deleg").options].map(o => o.value).filter(Boolean).join("|") === "La Marsa|Le Bardo");
+    d.getElementById("f-1main").checked = true; d.getElementById("f-1main").dispatchEvent(new w.Event("change", { bubbles: true }));
+    saisir(w, d.getElementById("f-date"), "7"); clic(d, "#voir-n"); await attendre();
+    check(`panneau des filtres ${lang} : première main + annonce de moins d'une semaine + Tunis -> la Lodgy seule, 3 puces, aucune erreur`,
+      d.querySelectorAll("#liste article.an").length === 1 && d.querySelectorAll("#puces button").length === 3 && js.length === 0);
+  }
 }
 
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);

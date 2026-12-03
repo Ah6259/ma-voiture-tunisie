@@ -281,8 +281,15 @@ def bloc_pieces():
     return out or f'<p class="vide">{L("Liste en préparation.", "القائمة قيد الإعداد.")}</p>'
 
 
+def bloc_panneau():
+    """Panneau des filtres (03/12/2026) : le même pour l'accueil et la location, écrit une fois dans tools/panneau-filtres.html."""
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "panneau-filtres.html"), encoding="utf-8").read()
+    return re.sub(r"^<!--.*?-->\s*", "", t, flags=re.S).strip()
+
+
 BLOCS = {"phrase": bloc_phrase, "chiffres": bloc_chiffres, "top": bloc_top, "hausses": bloc_hausses, "par-gouv": bloc_par_gouv,
-         "bonnes": bloc_bonnes, "titre-liste": bloc_titre_liste, "ia": bloc_ia, "neuf": bloc_neuf, "pieces": bloc_pieces}
+         "bonnes": bloc_bonnes, "titre-liste": bloc_titre_liste, "ia": bloc_ia, "neuf": bloc_neuf, "pieces": bloc_pieces,
+         "panneau": bloc_panneau}
 
 
 def remplir(corps, racine=""):

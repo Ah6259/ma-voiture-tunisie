@@ -19,34 +19,10 @@ scripts: annonces.js
     <p class="note"><span data-l="fr">Le prix est celui écrit par l’annonceur (par jour ou par mois selon l’annonce) : vérifiez-le sur l’annonce.</span><span data-l="ar">السعر هو الذي كتبه صاحب الإعلان (باليوم أو بالشهر حسب الإعلان): تحقق منه في الإعلان.</span></p>
   </section>
   <div class="entete-liste"><h2 id="titre-liste"><span data-l="fr">Véhicules à louer</span><span data-l="ar">عربات للكراء</span></h2>
-    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span></button></div>
+    <button type="button" class="filtres-btn" id="ouvre-filtres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span><b class="nf" id="nf" hidden></b></button></div>
+  <div class="puces" id="puces" role="group" aria-label="Filtres actifs" data-aria-ar="التصفية المختارة" hidden></div>
   <p class="resume" id="resume" aria-live="polite"></p>
   <div class="liste" id="liste"></div>
   <div class="plus"><button type="button" id="voir-tout" class="btn-principal" hidden><span data-l="fr">Voir plus</span><span data-l="ar">المزيد</span></button></div>
 </main>
-<div class="panneau" id="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-filtres" hidden>
-  <header><button type="button" data-ferme><span data-l="fr">Fermer</span><span data-l="ar">إغلاق</span></button><h2 id="titre-filtres"><span data-l="fr">Filtres</span><span data-l="ar">تصفية</span></h2><button type="button" id="effacer"><span data-l="fr">Tout effacer</span><span data-l="ar">مسح الكل</span></button></header>
-  <div class="corps">
-    <details class="repli" open><summary><span data-l="fr">Le véhicule</span><span data-l="ar">العربة</span></summary><div class="grille">
-      <label><span data-l="fr">Marque</span><span data-l="ar">الماركة</span><select id="f-marque"></select></label>
-      <label><span data-l="fr">Modèle</span><span data-l="ar">الطراز</span><select id="f-modele"></select></label>
-      <label><span data-l="fr">Énergie</span><span data-l="ar">الطاقة</span><select id="f-energie"><option value="" data-ar="الكل">Toutes</option><option value="essence" data-ar="بنزين">Essence</option><option value="diesel" data-ar="ديزل">Diesel</option><option value="hybride" data-ar="هجينة">Hybride</option><option value="electrique" data-ar="كهربائية">Électrique</option><option value="essence+gpl" data-ar="بنزين + غاز">Essence + GPL</option></select></label>
-      <label><span data-l="fr">Boîte</span><span data-l="ar">علبة السرعة</span><select id="f-boite"><option value="" data-ar="الكل">Toutes</option><option value="manuelle" data-ar="يدوية">Manuelle</option><option value="automatique" data-ar="أوتوماتيك">Automatique</option></select></label>
-    </div></details>
-    <details class="repli" open><summary><span data-l="fr">Prix et avis de l’IA</span><span data-l="ar">السعر ورأي الذكاء الاصطناعي</span></summary><div class="grille">
-      <label><span data-l="fr">Prix minimum (DT)</span><span data-l="ar">أدنى سعر (د)</span><input id="f-pmin" type="number" inputmode="numeric" min="0" step="500"></label>
-      <label><span data-l="fr">Prix maximum (DT)</span><span data-l="ar">أعلى سعر (د)</span><input id="f-pmax" type="number" inputmode="numeric" min="0" step="500"></label>
-      <label class="large"><span data-l="fr">Avis de l’IA</span><span data-l="ar">رأي الذكاء الاصطناعي</span><select id="f-avis"><option value="" data-ar="الكل">Tous</option><option value="1" data-ar="صفقة ممتازة">Excellente affaire</option><option value="2" data-ar="صفقة جيدة أو أفضل">Bonne affaire ou mieux</option><option value="3" data-ar="سعر معقول أو أفضل">Prix correct ou mieux</option></select></label>
-    </div></details>
-    <details class="repli"><summary><span data-l="fr">Âge et kilométrage</span><span data-l="ar">العمر والكيلومترات</span></summary><div class="grille">
-      <label><span data-l="fr">Année minimum</span><span data-l="ar">أدنى سنة</span><input id="f-amin" type="number" inputmode="numeric" min="1980" max="2027"></label>
-      <label><span data-l="fr">Kilométrage maximum</span><span data-l="ar">أقصى كيلومترات</span><input id="f-kmax" type="number" inputmode="numeric" min="0" step="10000"></label>
-    </div></details>
-    <details class="repli"><summary><span data-l="fr">Lieu et tri</span><span data-l="ar">المكان والترتيب</span></summary><div class="grille">
-      <label><span data-l="fr">Gouvernorat</span><span data-l="ar">الولاية</span><select id="f-gouv"></select></label>
-      <label><span data-l="fr">Trier par</span><span data-l="ar">ترتيب حسب</span><select id="f-tri"><option value="date" data-ar="الأحدث">Plus récentes</option><option value="affaire" data-ar="أفضل الصفقات">Meilleures affaires</option><option value="prix" data-ar="السعر تصاعدياً">Prix croissant</option><option value="-prix" data-ar="السعر تنازلياً">Prix décroissant</option><option value="km" data-ar="الكيلومترات">Kilométrage</option></select></label>
-      <label class="case"><input id="f-photo" type="checkbox"><span data-l="fr">Avec photo</span><span data-l="ar">مع صورة</span></label>
-    </div></details>
-  </div>
-  <div class="pied"><button type="button" data-ferme id="voir-n"><span data-l="fr">Voir les annonces</span><span data-l="ar">عرض الإعلانات</span></button></div>
-</div>
+<!--BLOC:panneau-->

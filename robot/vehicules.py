@@ -133,7 +133,7 @@ MARQUES = {
                                                         r"classe ?b": "Classe B", r"vito": "Vito", r"sprinter": "Sprinter", r"citan": "Citan",
                                                         r"classe ?v": "Classe V", r"classe ?b|\bb ?1[5-8]0": "Classe B", r"ml ?[0-9]{3}|classe ?m": "Classe M",
                                                         r"clk": "CLK", r"cls": "CLS", r"slk": "SLK", r"w ?115": "W115", r"190": "190", r"actros": "Actros", r"axor": "Axor"}),
-    "BMW": (r"bmw|بي ام", {r"serie ?1|\b11[68]i?\b|\b12[05]": "Série 1", r"serie ?2": "Série 2", r"serie ?3|\b3[0-9]{2}[id]\b|\b3[23]0\b|\be ?(46|90)\b|\bf ?30\b|\bg ?20\b": "Série 3",
+    "BMW": (r"bmw|بي ام", {r"serie ?1|\b11[68][id]?\b|\b12[05][id]?\b(?!\s?\d{3}\b)": "Série 1", r"\bx ?1\b": "X1", r"\bx ?2\b": "X2", r"\bx ?3\b": "X3", r"\bx ?4\b": "X4", r"\bx ?5\b": "X5", r"\bx ?6\b": "X6", r"\bx ?7\b": "X7", r"serie ?2": "Série 2", r"serie ?3|\b3[0-9]{2}[id]\b|\b3[23]0\b|\be ?(46|90)\b|\bf ?30\b|\bg ?20\b": "Série 3",
                            r"serie ?4": "Série 4", r"serie ?5|\b5[0-9]{2}[id]?\b|\be ?39\b|\be ?60\b|\bf ?10\b|\bg ?30\b": "Série 5", r"serie ?7": "Série 7", r"x ?1\b": "X1", r"x ?2\b": "X2",
                            r"x ?3\b": "X3", r"x ?4\b": "X4", r"x ?5\b": "X5", r"x ?6\b": "X6", r"i ?3\b": "i3", r"z ?4": "Z4"}),
     "Audi": (r"audi|اودي", {r"a ?1\b": "A1", r"a ?3\b": "A3", r"a ?4\b": "A4", r"a ?5\b": "A5", r"a ?6\b": "A6", r"a ?8\b": "A8",
@@ -474,6 +474,310 @@ def prix_plausible(prix, cat, transaction):
     return int(round(p)) if mini <= p <= maxi else None
 
 
+# ---------------------------------------------------------------- critères du panneau de filtres (03/12/2026, étude « meilleurs sites
+# du monde » § 3, reproche d'Ahmed : « nombre de places » manquait). Même règle : un fait n'existe que s'il est ÉCRIT (titre, texte, ou fait
+# structuré de la source) ; la seule table est celle des carrosseries de modèles courants (une Clio est une citadine, un Hilux un pick-up).
+_CHIFFRES_AR = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
+def brut_ar(t):
+    """Texte brut pour les motifs arabes : chiffres arabes -> 0-9, hamza des alifs et tashkil retirés, minuscules."""
+    t = str(t or "").translate(_CHIFFRES_AR).lower()
+    t = re.sub(r"[أإآ]", "ا", t).replace("ى", "ي")
+    return re.sub(r"[ً-ْـ]", "", t)
+
+
+def _deux(titre, texte):
+    return sans_accents(titre).translate(_CHIFFRES_AR), sans_accents(texte).translate(_CHIFFRES_AR), brut_ar(f"{titre} {texte}")
+
+
+R_PLACES = re.compile(r"(?<![\d.,])(\d{1,2}) ?(?:places?|plc|sieges|seats|personnes)\b|"
+                      r"\b(?:nombre de |nbre de |nb de )?(?:places|sieges)(?: assises)? ?:? ?(\d{1,2})(?![\d.,])")
+R_PLACES_MOT = re.compile(r"\b(deux|quatre|cinq|six|sept|huit|neuf) places\b")
+R_PLACES_AR = re.compile(r"(?<![\d.,])(\d{1,2}) ?(?:بلايص|بلاصات|بلاصه|بلاصة|مقاعد|مقعد|كراسي|كرسي|ركاب|راكب)")
+MOTS_NOMBRES = {"deux": 2, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9}
+
+
+def places_de(titre, texte="", cat="voiture"):
+    """Nombre de places écrit (« 5 places », « 7 بلايص », « 9 sièges ») ; voiture 2 à 9, bus / camping 2 à 70 ; sinon None."""
+    t, x, b = _deux(titre, texte)
+    maxi = 9 if cat in ("voiture", "utilitaire") else 70
+    for s in (t, x):
+        for m in R_PLACES.finditer(s):
+            n = int(m.group(1) or m.group(2))
+            if 2 <= n <= maxi:
+                return n
+        m = R_PLACES_MOT.search(s)
+        if m and MOTS_NOMBRES[m.group(1)] <= maxi:
+            return MOTS_NOMBRES[m.group(1)]
+    for m in R_PLACES_AR.finditer(b):
+        if 2 <= int(m.group(1)) <= maxi:
+            return int(m.group(1))
+    return None
+
+
+R_PORTES = re.compile(r"(?<![\d.,])([2-5]) ?(?:portes?|portieres?)\b|\b(?:nombre de |nbre de |nb de )?portes ?:? ?([2-5])(?![\d.,])")
+R_PORTES_AR = re.compile(r"(?<![\d.,])([2-5]) ?(?:ابواب|بيبان|باب)")
+
+
+def portes_de(titre, texte=""):
+    """Nombre de portes écrit (« 5 portes », « 3p essence », « 5 أبواب ») ; 2 à 5, sinon None."""
+    t, x, b = _deux(titre, texte)
+    for s in (t, x):
+        m = R_PORTES.search(s)
+        if m:
+            return int(m.group(1) or m.group(2))
+    m = R_PORTES_AR.search(b)
+    return int(m.group(1)) if m else None
+
+
+# carrosserie : codes courts (fichier léger) -> noms dans assets/annonces.js
+CARROSSERIES = {"ci": "citadine", "cp": "compacte", "be": "berline", "su": "SUV", "tt": "4x4", "co": "coupé", "cb": "cabriolet",
+                "mo": "monospace", "br": "break", "pu": "pick-up"}
+TYPES_MOTO = {"sc": "scooter", "ro": "roadster", "tr": "trail", "sp": "sportive", "cr": "cross / enduro", "qu": "quad"}
+R_CARRO_MOTS = [("cb", r"cabriolet|cabrio|decapotable|roadster|spider|spyder"), ("co", r"coupe(?! ?(?:circuit|moteur|batterie|courant|carburant))"),
+                ("br", r"break|sw|touring|estate|variant|sportwagon|sports? ?tourer|avant(?= (?:s ?line|quattro|tdi|tfsi))"),
+                ("mo", r"monospace|ludospace|minivan|picasso"), ("pu", r"pick ?-?up|pickup|double cabine|simple cabine|d/cab|s/cab"),
+                ("tt", r"tout[ -]terrain|4x4(?= (?:tout|baroudeur))"), ("su", r"suv|crossover|cross over"),
+                ("be", r"berline|sedan"), ("cp", r"compacte"), ("ci", r"citadine")]
+R_CARRO_AR = [("pu", r"بيك ?اب|بيكاب|دوبل كابين|كابينه مزدوجه"), ("su", r"\bsuv\b|اس يو في"), ("tt", r"رباعيه الدفع"), ("be", r"سيدان")]
+# modèles courants en Tunisie -> carrosserie (marque, motif du nom de modèle) ; le texte de l'annonce passe avant la table
+MODELES_CARRO = {
+    "ci": ["i10", "Picanto", "Celerio", "Alto", "Spark", "Atos", "107", "108", "106", "C1", "Twingo", "up!", "Panda", "500", "Agila",
+           "Clio", "Polo", "208", "207", "206", "i20", "C3", "Rio", "Sandero", "Ibiza", "Corsa", "Fiesta", "Yaris", "Swift", "Fabia", "Getz",
+           "Micra", "Punto", "MG3", "Saxo", "Aveo", "Jazz", "S-Presso", "Space Star", "Ka", "Figo", "Tiago", "Agya", "Fortwo", "Forfour",
+           "Cooper", "One", "A1", "Uno", "Spring", "Dolphin", "Indica", "QQ", "R5", "4L", "Ami", "DS3", "Baleno", "Attrage", "2"],
+    "cp": ["Golf", "308", "307", "Mégane", "Focus", "Astra", "Leon", "i30", "Ceed", "Auris", "Série 1", "Classe A", "A3", "C4", "Scala",
+           "Civic", "Tipo", "MG4", "Bora", "Giulietta", "3", "ID", "Born", "MiTo", "DS4", "Soul"],
+    "be": ["Symbol", "Logan", "Accent", "Elantra", "Cerato", "C-Elysée", "301", "Passat", "Jetta", "Virtus", "Taliant", "Classe C",
+           "Classe E", "Classe S", "Série 3", "Série 5", "Série 7", "A4", "A6", "A8", "Dzire", "Ciaz", "Sunny", "Arrizo", "Emgrand",
+           "Fluence", "Linea", "Optima", "Sonata", "Camry", "Rapid", "Superb", "Octavia", "Insignia", "Laguna", "406", "407", "508", "405",
+           "Corolla", "MG5", "Slavia", "Alsvin", "Toledo", "Cordoba", "Vectra", "Lancer", "Almera", "Tiida", "Siena", "Palio", "Cruze",
+           "Optra", "Lacetti", "Sail", "Accord", "City", "Mondeo", "Fusion", "CLA", "Giulia", "S40", "S60", "Model 3", "Han", "Seal",
+           "6", "R9", "R19", "Prius", "Pegas", "Model S", "190", "W115", "Xsara", "GT"],
+    "su": ["Tucson", "Sportage", "2008", "3008", "5008", "4008", "Duster", "Captur", "Kadjar", "Koleos", "Tiguan", "T-Roc", "T-Cross",
+           "Taigo", "Q2", "Q3", "Q5", "Q7", "Q8", "X1", "X2", "X3", "X4", "X5", "X6", "GLA", "GLC", "GLE", "Creta", "Kona", "Seltos", "Sonet",
+           "Stonic", "Coolray", "Tiggo", "Tiggo 2", "Tiggo 3", "Tiggo 4", "Tiggo 7", "Tiggo 8", "Jolion", "H6", "H2", "ZS", "HS", "RX5", "RX8",
+           "Kuga", "EcoSport", "Puma", "Qashqai", "Juke", "X-Trail", "Kicks", "Magnite", "ASX", "Outlander", "Vitara", "C3 Aircross",
+           "Mokka", "Crossland", "Grandland", "Arona", "Ateca", "Tarraco", "Kamiq", "Karoq", "Kodiaq", "Kushaq", "Renegade", "Compass",
+           "Cherokee", "Evoque", "Velar", "Range Rover Sport", "Macan", "Cayenne", "XC40", "XC60", "XC90", "Bayon", "Venue", "ix35", "ix25",
+           "Santa Fe", "Sorento", "Niro", "Tivoli", "Korando", "Actyon", "Arkana", "Austral", "CX-3", "CX-5", "CX-9", "CR-V", "HR-V",
+           "RAV4", "C-HR", "Atlas", "Azkarra", "Okavango", "Tugella", "Monjaro", "X35", "X55", "X70", "Dashing", "CS35", "CS55",
+           "Atto 3", "Song", "Tang", "KUV", "XUV", "Nexon", "Model Y", "Formentor", "Countryman", "Rush", "Freelander", "Touareg",
+           "Classe M", "Glory", "Iris", "Izis", "S2", "S3"],
+    "tt": ["Land Cruiser", "Pajero", "Patrol", "Wrangler", "Jimny", "Defender", "Discovery", "Classe G", "Fortuner", "Rexton", "Niva",
+           "BJ40", "Scorpio", "Bolero", "MU-X"],
+    "co": ["Scirocco", "TT", "Série 4", "CLK", "CLS", "911", "Série 2"],
+    "cb": ["SLK", "Z4"],
+    "mo": ["Scénic", "Touran", "Zafira", "Lodgy", "Carens", "Ertiga", "Jogger", "Carnival", "Meriva", "Classe V", "Classe B", "Staria",
+           "Traveller", "Rifter"],
+    "pu": ["Hilux", "D-Max", "L200", "Navara", "Ranger", "Amarok", "Landtrek", "Fullback", "T8", "T6", "Wingle", "Poer", "Tunland",
+           "BT-50", "Pik-Up", "NP300", "Strada", "Xenon"]}
+_CARRO_PAR_MODELE = {m: c for c, ms in MODELES_CARRO.items() for m in ms}
+R_MOTO_TYPES = [("qu", r"quad"), ("cr", r"cross|enduro|dirt|motocross|exc|supermotard"),
+                ("sp", r"sportive|ninja|cbr|r1|r6|gsx-?r|yzf|panigale|hayabusa"),
+                ("tr", r"trail|africa twin|tenere|gs ?1[0-9]{3}|v-?strom|transalp|tiger"),
+                ("ro", r"roadster|naked|mt-?0?[79]|mt-?125|z ?[0-9]{3,4}|duke|street ?triple|hornet|cb ?[0-9]{3}"),
+                ("sc", r"scooter|nmax|tmax|xmax|forza|pcx|sh ?1[0-9]{2}|burgman|vespa|kisbee|agility|people|liberty|beverly|medley|"
+                       r"symphony|orbit|crox|booster|jet ?14|fiddle|like|xciting|downtown|primavera|ludix|speedfight|tweet|django")]
+
+
+def carrosserie_de(titre, texte="", cat="voiture", modele=None):
+    """Carrosserie d'une voiture ou d'un utilitaire (code de CARROSSERIES), ou type d'une moto (code de TYPES_MOTO) : mot du titre,
+    puis modèle courant (table), puis mot du texte. None si rien n'est sûr."""
+    t, x, b = _deux(titre, texte)
+    if cat == "moto":
+        for s in (t, x[:300]):
+            for code, p in R_MOTO_TYPES:
+                if re.search(r"\b(?:" + p + r")\b", s):
+                    return code
+        return None
+    if cat not in ("voiture", "utilitaire"):
+        return None
+    for code, p in R_CARRO_MOTS:
+        if re.search(r"\b(?:" + p + r")\b", t):
+            return code
+    if modele and modele in _CARRO_PAR_MODELE:
+        return _CARRO_PAR_MODELE[modele]
+    for code, p in R_CARRO_MOTS:
+        if code != "co" and re.search(r"\b(?:" + p + r")\b", x[:400]):
+            return code
+    for code, p in R_CARRO_AR:
+        if re.search(p, b):
+            return code
+    return None
+
+
+R_4X4 = re.compile(r"\b(4 ?x ?4|4\*4|4 ?wd|awd|4 ?motion|quattro|x ?drive|4 ?matic|all ?grip|transmission integrale|traction integrale|"
+                   r"quatre roues motrices|4 roues motrices|integrale)\b")
+R_4X4_AR = re.compile(r"دفع رباعي|4 ?x ?4|رباعيه الدفع")
+R_POPULAIRE = re.compile(r"\b(voitures? populaires?|populaire|vp populaire)\b")
+R_POPULAIRE_AR = re.compile(r"سياره شعبيه|كرهبه شعبيه|كرهبة شعبية|سيارة شعبية|\bشعبيه\b|\bشعبية\b")
+R_1RE_MAIN = re.compile(r"\b(1 ?(?:ere|er|re|ier|eme)? ?mains?|premiere mains?|premier mains?|first hand|1st hand|1 ?(?:er|ere)? proprietaire|"
+                        r"premier proprietaire|un seul proprietaire)\b")
+R_1RE_MAIN_AR = re.compile(r"(?<!\S)(?:يد|ايد) ?(?:اولي|اوله|الاولي|1)(?!\S)|اليد الاولي|(?<!\S)اول (?:يد|مالك)(?!\S)|مالك واحد")
+R_FCR = re.compile(r"\b(fcr|regime fcr|retour definitif)\b")
+R_FCR_AR = re.compile(r"\bfcr\b|اف سي ار|عوده نهائيه|عودة نهائية")
+FL_4X4, FL_POPULAIRE, FL_1RE_MAIN, FL_FCR = 1, 2, 4, 8
+
+
+def drapeaux_de(titre, texte="", cat="voiture"):
+    """Somme des drapeaux écrits : 1 = 4x4 / transmission intégrale, 2 = voiture populaire, 4 = première main, 8 = régime FCR ; 0 = rien écrit."""
+    t, x, b = _deux(titre, texte)
+    s = t + " | " + x
+    f = 0
+    if cat in ("voiture", "utilitaire", "camion", "camping") and (R_4X4.search(s) or R_4X4_AR.search(b)) and not re.search(r"\b4 ?x ?2\b", s):
+        f |= FL_4X4
+    if cat == "voiture" and (R_POPULAIRE.search(s) or R_POPULAIRE_AR.search(b)) and not re.search(r"\b(non|pas|plus) populaire\b", s) \
+            and not re.search(r"(?:ماهيش|ماهوش|موش|مش|ليست|ليس|غير) ?شعبي", b):
+        f |= FL_POPULAIRE
+    if cat != "piece" and (R_1RE_MAIN.search(s) or R_1RE_MAIN_AR.search(b)):
+        f |= FL_1RE_MAIN
+    if cat != "piece" and (R_FCR.search(s) or R_FCR_AR.search(b)):
+        f |= FL_FCR
+    return f
+
+
+# couleurs : code court -> (motifs français, motifs arabes)
+COULEURS = {"bl": (r"blanc|blanche|white", r"ابيض|بيضاء|بيضا"), "no": (r"noir|noire|black(?! edition| pack| line)", r"اسود|سوداء|كحله|كحلة"),
+            "gr": (r"gris|grise|gray|grey|anthracite", r"رمادي|رصاصي|غري"), "ar": (r"argente|argentee|silver|gris argent|couleur argent", r"فضي|فضيه"),
+            "bu": (r"bleu|bleue|blue(?! ?(?:hdi|motion|efficiency|tooth|tec))", r"ازرق|زرقاء|زرقا"), "ro": (r"rouge|red", r"احمر|حمراء|حمرا"), "ve": (r"vert|verte|green", r"اخضر|خضراء"),
+            "be": (r"beige|champagne", r"بيج"), "ma": (r"marron|brun|brune|brown|chocolat", r"بني|قهوي"), "ja": (r"jaune|yellow", r"اصفر|صفراء"),
+            "or": (r"orange", r"برتقالي"), "bo": (r"bordeaux|bordo|grenat", r"خمري|بوردو")}
+_COUL_FR = [(c, re.compile(r"\b(?:" + fr + r")\b")) for c, (fr, _a) in COULEURS.items()]
+_COUL_AR = [(c, re.compile(ar)) for c, (_f, ar) in COULEURS.items()]
+# une couleur qui n'est pas celle de la carrosserie : cuir noir, toit noir, carte grise, feux rouges, vitres teintées…
+R_PAS_CARROSSERIE = re.compile(r"(cuir|toit|moteur|jantes?|interieur|interieure|sieges?|sellerie|tissu|carte|feux|feu|retro\w*|plaque|tableau|"
+                               r"garnissage|volant|ciel|vitres?|calandre|logo|etrier\w*|pavillon|bande|liseré|liser\w*|tapis|housse\w*|"
+                               r"ecran|boitier|cache|coque|pare[ -]?choc\w*|baguette\w*|moulure\w*|code|zone|liste|ligne|numero)\s+(?:\w+\s+)?$")
+
+
+def couleur_de(titre, texte=""):
+    """Couleur de la carrosserie (code de COULEURS) : « couleur X » d'abord, puis le titre, puis le texte (sans « cuir noir », « carte grise »…)."""
+    t, x, b = _deux(titre, texte)
+    s = t + " | " + x
+    m = re.search(r"\b(?:couleur|coloris|color|colour|teinte|peinture)\s?:?\s?(?:exterieure?\s?:?\s?)?([a-z]+(?: [a-z]+)?)", s)
+    if m:
+        if m.group(1).startswith("argent"):
+            return "ar"
+        for c, rx in _COUL_FR:
+            if rx.match(m.group(1)):
+                return c
+    m = re.search(r"لون(?:ها|ه)?\s?:?\s?(\S+)", b)
+    if m:
+        for c, rx in _COUL_AR:
+            if rx.match(m.group(1)):
+                return c
+    for s in (t, x):
+        for m in sorted(((m, c) for c, rx in _COUL_FR for m in rx.finditer(s)), key=lambda z: z[0].start()):
+            if not R_PAS_CARROSSERIE.search(s[max(0, m[0].start() - 30):m[0].start()]):
+                return m[1]
+    for c, rx in _COUL_AR:
+        if re.search(r"(?:سياره|سيارة|كرهبه|كرهبة|لون|اللون)\s?(?:" + rx.pattern + ")", b):
+            return c
+    for m in sorted(((m, c) for c, rx in _COUL_AR for m in re.finditer(r"(?<!\S)(?:" + rx.pattern + r")(?!\S)", b)), key=lambda z: z[0].start()):
+        if not re.search(r"(?:جلد|كراسي|كرسي|سقف|جنط|جنوط|الداخل|داخليه|بطاقه|بطاقة|ضو|اضواء)\s+(?:\S+\s+)?$", b[max(0, m[0].start() - 25):m[0].start()]):
+            return m[1]
+    return None
+
+
+R_DEBATTRE = re.compile(r"\b(a debattre|negociables?|negotiable|discutables?|prix a discuter|a discuter|nego)\b")
+R_FIXE = re.compile(r"\b(prix (?:fixe|final|ferme|definitif)|dernier prix|non negociables?|pas negociables?|non discutables?|pas de negociation|"
+                    r"sans negociation|prix non discutable)\b")
+R_DEBATTRE_AR = re.compile(r"قابل(?:ه)? للنقاش|قابل(?:ه)? للتفاوض|قابل(?:ه)? للتفاهم|فيه نقاش|فيها نقاش|للنقاش")
+R_FIXE_AR = re.compile(r"غير قابل(?:ه)? للنقاش|غير قابل(?:ه)? للتفاوض|اخر سعر|السوم الاخير|سوم اخير|بدون نقاش|ما فماش نقاش|لا نقاش|حد ثمن|السعر نهائي")
+
+
+def prix_debattre_de(titre, texte=""):
+    """1 = prix à débattre écrit, 0 = prix fixe écrit (« dernier prix », « non négociable »), None = rien dit."""
+    t, x, b = _deux(titre, texte)
+    s = t + " | " + x
+    if R_FIXE.search(s) or R_FIXE_AR.search(b):
+        return 0
+    if R_DEBATTRE.search(s) or R_DEBATTRE_AR.search(b):
+        return 1
+    return None
+
+
+# équipements : bit -> (motif français, motif arabe). « volant cuir » n'est pas une sellerie cuir.
+EQUIPEMENTS = {1: ("toit", r"toit ouvrant|toit panoramique|toit pano|panoramique|sunroof|ouvrant electrique", r"سقف بانورامي|سقف زجاجي|سقف متحرك|toit ouvrant"),
+               2: ("gps", r"gps|navigation|navi|systeme de navigation", r"جي بي اس|ملاحه"),
+               4: ("camera", r"cameras?|camera de recul|camera 360|vision 360|retrocamera", r"كاميرا|كاميره"),
+               8: ("cuir", r"cuir|leather|sellerie cuir|full cuir", r"جلد|كراسي جلد|سالون جلد"),
+               16: ("jantes", r"jantes? (?:en )?(?:alu\w*|alliage|sport\w*|1[4-9]|r ?1[4-9]|de 1[4-9]|par 1[4-9])|jantes? magnesium|jantes alu",
+                    r"جنط|جونط|جنوط"),
+               32: ("radar", r"radars?|capteurs? de recul|capteurs? de stationnement|aide au stationnement|park ?assist|radar de recul",
+                    r"رادار|حساسات"),
+               64: ("regulateur", r"regulateur|cruise control|limiteur de vitesse", r"مثبت السرعه"),
+               128: ("multimedia", r"ecran tactile|carplay|car play|android auto|ecran multimedia|multimedia|bluetooth|ecran \d{1,2} ?pouces",
+                     r"شاشه|شاشة|بلوتوث")}
+_EQ = [(bit, re.compile(r"\b(?:" + fr + r")\b"), re.compile(ar)) for bit, (_n, fr, ar) in EQUIPEMENTS.items()]
+
+
+def equipements_de(titre, texte="", cat="voiture"):
+    """Somme des bits des équipements écrits (EQUIPEMENTS) ; 0 = aucun écrit. Voitures et utilitaires seulement."""
+    if cat not in ("voiture", "utilitaire", "camping"):
+        return 0
+    t, x, b = _deux(titre, texte)
+    s = re.sub(r"\b(volant|pommeau|levier|soufflet)( de vitesses?)?( en)? cuir\b", " ", t + " | " + x)
+    s = re.sub(r"\bsans (gps|camera|radar|cuir|toit ouvrant)\b", " ", s)
+    return sum(bit for bit, fr, ar in _EQ if fr.search(s) or ar.search(b))
+
+
+CYLINDREES = {49, 50, 80, 90, 100, 110, 115, 125, 150, 155, 160, 180, 200, 250, 300, 350, 390, 400, 450, 500, 530, 560, 600, 650, 690, 700,
+              750, 800, 850, 900}
+
+
+def cylindree_de(titre, texte="", cat="moto"):
+    """Cylindrée d'une moto en cm³ : « 125cc », « 50 cm3 », « Nmax 125 » (nombre courant dans le titre) ; None sinon."""
+    if cat != "moto":
+        return None
+    t, x, b = _deux(titre, texte)
+    for s in (t, x):
+        m = re.search(r"(?<![\d.,])(\d{2,4}) ?(?:cc|cm3|cm 3|cm³)\b", s)
+        if m and 45 <= int(m.group(1)) <= 2500:
+            return int(m.group(1))
+    m = re.search(r"(?<![\d.,])(\d{2,4}) ?(?:سي سي|cc)", b)
+    if m and 45 <= int(m.group(1)) <= 2500:
+        return int(m.group(1))
+    for m in re.finditer(r"(?<![\d.,/])(\d{2,4})(?![\d.,]| ?(?:dt|d\b|dinars?|km|klm|mille|m\b|ans?\b|cv|places?))", t):
+        if int(m.group(1)) in CYLINDREES:
+            return int(m.group(1))
+    return None
+
+
+# 03/12/2026 (relu sur 8 286 annonces) : « entretien chez le concessionnaire », « reprise du leasing », « en particulier » ou « 1 seul
+# propriétaire » ne disent PAS qui vend : seuls les mots qui désignent le vendeur sont gardés
+R_PRO = re.compile(r"\b(showroom|show room|notre (?:agence|parc|showroom)|parc auto|auto parc|vendeur professionnel|professionnel de l'?automobile|"
+                   r"agence (?:automobile|auto)|garantie \d+ (?:mois|ans?)|facilites? de paiement|import(?:ateur|ation) direct)\b")
+R_PARTICULIER = re.compile(r"(?<!\ben )\b(particulier|vente particulier|entre particuliers?|de particulier a particulier)\b")
+R_PRO_AR = re.compile(r"معرض|شوروم|تسهيلات في الدفع|بالتقسيط")
+
+
+def vendeur_de(titre, texte=""):
+    """« p » = professionnel, « i » = particulier, quand l'annonce le DIT (le fait structuré de la source passe avant) ; None sinon."""
+    t, x, b = _deux(titre, texte)
+    s = t + " | " + x
+    pro, par = bool(R_PRO.search(s) or R_PRO_AR.search(b)), bool(R_PARTICULIER.search(s))
+    if pro and not par:
+        return "p"
+    if par and not pro:
+        return "i"
+    return None
+
+
+def criteres(titre, texte, cat, modele=None):
+    """Les faits du panneau de filtres (colonnes courtes de donnees/annonces.json)."""
+    if cat == "piece":
+        return {"pl": None, "po": None, "ca": None, "fl": 0, "co": None, "px": prix_debattre_de(titre, texte), "eq": 0, "cc": None,
+                "vd": vendeur_de(titre, texte)}
+    return {"pl": places_de(titre, texte, cat) if cat in ("voiture", "utilitaire", "bus", "camping") else None,
+            "po": portes_de(titre, texte) if cat == "voiture" else None,
+            "ca": carrosserie_de(titre, texte, cat, modele), "fl": drapeaux_de(titre, texte, cat), "co": couleur_de(titre, texte),
+            "px": prix_debattre_de(titre, texte), "eq": equipements_de(titre, texte, cat), "cc": cylindree_de(titre, texte, cat),
+            "vd": vendeur_de(titre, texte)}
+
+
 def faits(titre, texte, indice=None, annee_jour=2026):
     """Tous les faits d'une annonce (dict) ; None si ce n'est pas un véhicule."""
     cat = categorie(titre, texte, indice)
@@ -483,7 +787,9 @@ def faits(titre, texte, indice=None, annee_jour=2026):
     annee = None if cat == "piece" else annee_de(titre, texte, annee_jour + 1)
     km = None if cat in ("piece",) else km_de(titre, texte)
     tr = "vente" if cat == "piece" else transaction_de(titre, texte)
-    return {"cat": cat, "marque": marque, "modele": modele, "annee": annee, "km": km,
-            "energie": None if cat == "piece" else energie_de(titre, texte), "boite": None if cat == "piece" else boite_de(titre, texte),
-            "cv": None if cat == "piece" else cv_de(titre, texte), "clim": None if cat == "piece" else clim_de(titre, texte),
-            "tr": tr, "etat": "occasion" if cat == "piece" else etat_de(titre, texte, km, annee, annee_jour)}
+    f = {"cat": cat, "marque": marque, "modele": modele, "annee": annee, "km": km,
+         "energie": None if cat == "piece" else energie_de(titre, texte), "boite": None if cat == "piece" else boite_de(titre, texte),
+         "cv": None if cat == "piece" else cv_de(titre, texte), "clim": None if cat == "piece" else clim_de(titre, texte),
+         "tr": tr, "etat": "occasion" if cat == "piece" else etat_de(titre, texte, km, annee, annee_jour)}
+    f.update(criteres(titre, texte, cat, modele))
+    return f

@@ -4,7 +4,8 @@
 
 Lecture polie, comme l'Immobilier : User-Agent honnête, 2 s entre deux pages, robots.txt respecté (lu au début), arrêt de la source au
 premier blocage (Cloudflare, captcha, 403, 429) SANS contournement. Seules les pages de LISTE sont lues (une page = 25 à 40 annonces) :
-on garde les FAITS (vehicules.faits), le titre, le prix, le lieu, la date, le lien et la 1re photo (son LIEN chez la source). Ni le texte,
+on garde les FAITS (vehicules.faits ; 03/12/2026 : Tayara dit si l'annonceur est une boutique, metadata.publisher.isShop
+-> vendeur professionnel ; Affare et Tunisie Annonce ne donnent dans leurs listes ni places, ni portes, ni couleur, ni type de vendeur), le titre, le prix, le lieu, la date, le lien et la 1re photo (son LIEN chez la source). Ni le texte,
 ni le téléphone, ni le nom du vendeur ne sont gardés.
 
 Chaque source a une fonction PURE `<source>_page(html, jour)` -> liste d'annonces (testée hors ligne par tools/test_annonces.py) et une
@@ -105,7 +106,7 @@ def tayara_page(page, jour, annee_jour=2026):
         loc = o["location"]
         a = annonce("tayara", num, f"https://www.tayara.tn/item/{num}/", o["title"], o.get("description") or "", o.get("price"),
                     loc.get("governorate"), loc.get("delegation"), date or jour, tayara_photo(o.get("images")),
-                    TAYARA_CODES.get(code), annee_jour)
+                    TAYARA_CODES.get(code), annee_jour, {"vd": "p"} if (meta.get("publisher") or {}).get("isShop") is True else None)
         sortie.append((a, date))
     return sortie
 

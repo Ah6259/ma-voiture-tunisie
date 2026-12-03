@@ -261,3 +261,12 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - Clic sur un modèle (classement, hausses, phrase) -> `/?modele=Marque Modèle` (assets/annonces.js lit le paramètre) ; phrase d'en-tête sur 2 lignes
   avec le modèle EXACT (génération écrite dans les titres, ex. « Golf 7 », sinon l'année la plus fréquente : `le_plus_frequent()` de blocs_vo.py).
 - Tests : `ACC = "echeances/index.html"` dans test_site.mjs, `PAGE_AVIS` dans test_avis.mjs, scénarios du visiteur sur echeances/. VERSION 20261203a.
+
+## 03/12/2026 — PANNEAU DE FILTRES COMPLET (reproche d'Ahmed : « nombre de places » manquait ; étude `../etude design 2026-12-02/…` § 3)
+- Faits lus dans le titre + le texte (`criteres()` de `robot/vehicules.py`, FR + AR + dialecte, rien deviné ; seule table : carrosserie des modèles
+  courants `MODELES_CARRO`) ; source qui dit « boutique » (`metadata.publisher.isShop`) -> vendeur pro. Colonnes courtes de `donnees/annonces.json` : `pl` places,
+  `po` portes, `ca` carrosserie / type de moto, `fl` drapeaux (1 4x4, 2 populaire, 4 1re main, 8 FCR), `co` couleur, `px` 1 à débattre / 0 fixe,
+  `eq` bits des équipements, `cc` cylindrée, `vd` p / i (2,2 -> 2,4 Mo).
+- Panneau écrit UNE fois dans `tools/panneau-filtres.html` (repère `<!--BLOC:panneau-->` des gabarits accueil et location) ; `data-cats` / `data-sans-neuf`
+  = critère masqué et remis à zéro ; puces `#puces` retirables ; nombre sur `#voir-n` et `#nf`. Liste de contrôle (fait / non fait chiffré) en tête de
+  `assets/annonces.js`. Tests : test_annonces.py (phrases réelles FR / AR), bloc « panneau des filtres » de test_site.mjs (FR + AR). VERSION 20261203b.

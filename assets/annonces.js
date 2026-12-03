@@ -1,7 +1,28 @@
 /* Annonces de véhicules (VO.2, 02/12/2026) : recherche, catégories, neuf / occasion, près de chez moi, filtres plein écran, liste
    légère (30 annonces, puis 30 de plus) et estimation du prix avec les règles d'Ahmed (mêmes que robot/prix_ia.py).
    Règle § 60 : la page s'affiche avec les bonnes affaires écrites dans le HTML ; le fichier de TOUTES les annonces
-   (donnees/annonces.json) n'est chargé qu'au premier geste (recherche, catégorie, filtre, « Voir toutes »). */
+   (donnees/annonces.json) n'est chargé qu'au premier geste (recherche, catégorie, filtre, « Voir toutes »).
+
+   LISTE DE CONTRÔLE DU PANNEAU (03/12/2026, étude « meilleurs sites du monde » § 3 ; taux = annonces de vente du 03/12/2026 qui DISENT
+   le fait : 6 063 annonces, dont 4 389 voitures, 394 utilitaires, 468 motos ; critères NON FAITS mesurés sur les 8 791 annonces des pages lues)
+   Tableau de l'étude : nombre sur le bouton « Voir N annonces » à chaque choix FAIT ; puces des filtres actifs retirables FAIT ;
+   critères sans objet masqués selon la catégorie et pour « Neuf » (km, année, vendeur) FAIT ; près de chez moi (gouvernorat) FAIT.
+   Communs : catégorie FAIT (icônes) · neuf / occasion FAIT · marque FAIT · modèle FAIT · prix FAIT · type de prix fixe / à débattre FAIT (9,7 %)
+   · avis de l'IA FAIT · année FAIT · km FAIT · énergie FAIT · boîte FAIT · gouvernorat FAIT · délégation FAIT (60,3 %, liste selon le gouvernorat)
+   · type de vendeur FAIT (2,7 % : annonceurs « boutique » d'une source + « showroom », « particulier »… écrits) · couleur FAIT (9,9 %) · mots-clés FAIT (recherche)
+   · avec photo FAIT (96,5 %) · date de l'annonce FAIT (100 %) · version / finition NON FAIT (écrite dans 9,9 % des voitures, 620 sur 6 256,
+   noms propres à chaque marque : aucune liste sûre).
+   Voitures : carrosserie FAIT (76,5 % des voitures, 30,2 % des utilitaires : mot du titre puis table des modèles courants) · puissance fiscale
+   FAIT (21,1 %) · places FAIT (4,8 %) · portes FAIT (2,6 %) · transmission 4 roues motrices FAIT (case 4x4, 3,6 % ; « 2 roues motrices »
+   presque jamais écrit) · voiture populaire FAIT (1,0 %) · équipements FAIT (24,9 % en citent au moins un : toit ouvrant 8,8 %, GPS 3,8 %,
+   caméra 10,1 %, cuir 6,6 %, jantes alu 11,1 %, radar 10,2 %, régulateur 8,9 %, écran / Bluetooth 12,9 % ; climatisation 17,6 %)
+   · première main FAIT (14,6 %) · régime FCR FAIT (0,2 %, demandé par Ahmed) · dédouanée NON FAIT (0,7 %, 53 sur 7 732 véhicules)
+   · immatriculation RS NON FAIT (0,04 %, 3 sur 7 732).
+   Motos : type FAIT (35,3 %) · cylindrée FAIT (40,4 %).
+   Utilitaires / camions : poids total NON FAIT (1,1 %, 8 sur 717) · charge utile NON FAIT (1,0 %, 7 sur 717) · essieux NON FAIT (2,1 %,
+   3 sur 141 camions) · cabine NON FAIT (2,9 %, 21 sur 717). Bus : places FAIT (3 bus sur 8).
+   Camping-cars : couchages, longueur NON FAIT (aucun camping-car dans les annonces). Agricole / chantier : heures d'utilisation NON FAIT
+   (8 annonces sur 80), puissance en ch NON FAIT (7 sur 76). */
 (function () {
   const main = document.querySelector("main.vo[data-mode]");
   if (!main) return;
@@ -47,7 +68,7 @@
   try { etat.nom = new URLSearchParams(location.search).get("modele") || ""; } catch (e) { etat.nom = ""; }
   if (etat.nom) etat.cat = "";
   try { const g = localStorage.getItem(MEMOIRE); if (GOUV.some((x) => x[0] === g)) etat.moi = g; } catch (e) { /* mémoire bloquée */ }
-  let DONNEES = null, chargement = null;
+  let DONNEES = null, chargement = null, MAJ = "";
 
   function charger() {
     if (DONNEES) return Promise.resolve(DONNEES);
@@ -55,6 +76,7 @@
       $("resume").textContent = T("Chargement des annonces…", "جارٍ تحميل الإعلانات…");
       chargement = fetch(racine + (MODE === "location" ? "donnees/annonces-location.json" : "donnees/annonces.json"), { cache: "no-cache" }).then((r) => r.json()).then((d) => {
         DONNEES = d.a.map((l) => Object.fromEntries(d.cols.map((c, i) => [c, l[i]]))).filter((a) => MODE === "location" ? a.tr === "location" : a.tr !== "location");
+        MAJ = d.maj || "";
         remplirSelects();
         compterCats();
         return DONNEES;
@@ -73,6 +95,7 @@
       if (!b) return;
       etat.cat = b.dataset.cat;
       cats.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      masquer();
       lancer();
     });
   }
@@ -91,6 +114,7 @@
     if (!b) return;
     etat.etat = b.dataset.etat;
     boutonsEtat.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    masquer();
     lancer();
   });
   const moi = $("moi");
@@ -100,6 +124,7 @@
     moi.addEventListener("change", () => {
       etat.moi = moi.value;
       try { moi.value ? localStorage.setItem(MEMOIRE, moi.value) : localStorage.removeItem(MEMOIRE); } catch (e) { /* rien */ }
+      majDeleg();
       lancer();
     });
   }
@@ -111,9 +136,62 @@
     etat.montres += PAR_PAGE; afficher();
   });
 
-  // ---- filtres (panneau plein écran)
+  // ---- filtres (panneau plein écran, tools/panneau-filtres.html) : chaque contrôle « f-… » a son test ; critère sans objet pour la
+  // catégorie choisie (data-cats) ou pour « Neuf » (data-sans-neuf) = masqué ET remis à zéro ; puces des filtres actifs ; « Voir N annonces »
   const panneau = $("panneau");
-  const F = (id) => $(id) ? $(id).value : "";
+  const F = (id) => $(id) ? ($(id).type === "checkbox" ? ($(id).checked ? "1" : "") : $(id).value) : "";
+  const EQ = { "f-eq-toit": 1, "f-eq-gps": 2, "f-eq-camera": 4, "f-eq-cuir": 8, "f-eq-jantes": 16, "f-eq-radar": 32, "f-eq-regul": 64, "f-eq-multi": 128 };
+  const FL = { "f-4x4": 1, "f-pop": 2, "f-1main": 4, "f-fcr": 8 };
+  const CC = { 50: [0, 50], 125: [51, 125], 250: [126, 250], 500: [251, 500], 501: [501, 1e5] };
+  const jour = (iso) => Math.floor((Date.parse(String(iso).slice(0, 10) + "T00:00:00Z") || 0) / 864e5);
+  const TESTS = {
+    "f-marque": (a, v) => a.marque === v, "f-modele": (a, v) => a.modele === v, "f-energie": (a, v) => a.energie === v, "f-boite": (a, v) => a.boite === v,
+    "f-carro": (a, v) => a.ca === v, "f-type-moto": (a, v) => a.ca === v, "f-couleur": (a, v) => a.co === v,
+    "f-cc": (a, v) => a.cc != null && a.cc >= CC[v][0] && a.cc <= CC[v][1],
+    "f-cv": (a, v) => a.cv != null && (+v >= 10 ? a.cv >= 10 : a.cv === +v),
+    "f-places": (a, v) => a.pl != null && (+v >= 9 ? a.pl >= 9 : a.pl === +v), "f-portes": (a, v) => a.po === +v,
+    "f-pmin": (a, v) => a.prix && a.prix >= +v, "f-pmax": (a, v) => a.prix && a.prix <= +v, "f-px": (a, v) => a.px === +v,
+    "f-avis": (a, v) => a.n && a.n <= +v, "f-amin": (a, v) => a.annee && a.annee >= +v, "f-kmax": (a, v) => a.km != null && a.km <= +v,
+    "f-clim": (a) => a.clim === 1, "f-vendeur": (a, v) => a.vd === v, "f-photo": (a) => !!a.photo, "f-deleg": (a, v) => a.deleg === v,
+    "f-date": (a, v) => { const ref = Math.max(jour(new Date().toISOString()), jour(MAJ)); return !!a.date && ref - jour(a.date) < +v; }
+  };
+  Object.keys(EQ).forEach((id) => { TESTS[id] = (a) => ((a.eq || 0) & EQ[id]) === EQ[id]; });
+  Object.keys(FL).forEach((id) => { TESTS[id] = (a) => ((a.fl || 0) & FL[id]) === FL[id]; });
+  const vider = (el) => { if (el.type === "checkbox") el.checked = false; else if (el.tagName === "SELECT") el.selectedIndex = 0; else el.value = ""; };
+  const masque = (el) => !!el.closest("[data-cats][hidden],[data-sans-neuf][hidden],#l-deleg[hidden]");
+  // filtres actifs : [id, valeur] des contrôles visibles et remplis (le gouvernorat est à part : il remplace « Près de chez moi »)
+  const actifs = () => Object.keys(TESTS).filter((id) => $(id) && F(id) !== "" && !masque($(id))).map((id) => [id, F(id)]);
+  function masquer() {
+    if (!panneau) return;
+    panneau.querySelectorAll("[data-cats],[data-sans-neuf]").forEach((el) => {
+      const cats = el.dataset.cats ? el.dataset.cats.split(" ") : null;
+      el.hidden = !!((cats && etat.cat && !cats.includes(etat.cat)) || (el.hasAttribute("data-sans-neuf") && etat.etat === "neuf"));
+      if (el.hidden) el.querySelectorAll("select,input").forEach(vider);
+    });
+    majBouton();
+  }
+  function majDeleg() {
+    const l = $("l-deleg"), s = $("f-deleg");
+    if (!l || !s) return;
+    const g = F("f-gouv") || etat.moi, avant = s.value, n = {};
+    (DONNEES || []).forEach((a) => { if (g && a.gouv === g && a.deleg) n[a.deleg] = (n[a.deleg] || 0) + 1; });
+    const noms = Object.keys(n).sort((x, y) => x.localeCompare(y, "fr"));
+    l.hidden = !noms.length;
+    s.innerHTML = `<option value="">${T("Toutes", "الكل")}</option>` + noms.map((d) => `<option value="${esc(d)}">${esc(d)} (${nb(n[d])})</option>`).join("");
+    s.value = noms.includes(avant) ? avant : "";
+  }
+  function majBouton() {
+    if (!panneau) return;
+    const act = new Set(actifs().map((x) => x[0]));
+    panneau.querySelectorAll("details.repli").forEach((d) => {
+      const n = [...d.querySelectorAll("select[id^=f-],input[id^=f-]")].filter((el) => act.has(el.id) || (el.id === "f-gouv" && el.value)).length;
+      const c = d.querySelector("[data-nf]");
+      if (c) c.textContent = n ? String(n) : "";
+    });
+    const nf = $("nf"), total = act.size + (F("f-gouv") ? 1 : 0);
+    if (nf) { nf.textContent = total ? String(total) : ""; nf.hidden = !total; }
+    if (DONNEES && $("voir-n")) { const n = filtrer().length; $("voir-n").textContent = n ? T(`Voir ${nb(n)} annonces`, `عرض ${n} إعلان`) : T("Aucune annonce : retirez un filtre", "لا يوجد إعلان: احذف تصفية"); }
+  }
   function remplirSelects() {
     const mq = {}, mo = {};
     DONNEES.forEach((a) => { if (a.marque) { mq[a.marque] = (mq[a.marque] || 0) + 1; (mo[a.marque] = mo[a.marque] || {})[a.modele || ""] = 1; } });
@@ -123,16 +201,52 @@
     modeles();
     $("f-marque").addEventListener("change", modeles);
     $("f-gouv").innerHTML = tous + GOUV.map((g) => `<option value="${g[0]}">${T(g[1], g[2])}</option>`).join("");
+    $("f-gouv").addEventListener("change", majDeleg);
+    majDeleg();
+    masquer();
   }
-  function ouvrir() { charger().then(() => { panneau.hidden = false; document.body.style.overflow = "hidden"; const f = panneau.querySelector("button[data-ferme]"); if (f) f.focus(); }); }
+  function ouvrir() { charger().then(() => { masquer(); panneau.hidden = false; document.body.style.overflow = "hidden"; const f = panneau.querySelector("button[data-ferme]"); if (f) f.focus(); }); }
   function fermer() { panneau.hidden = true; document.body.style.overflow = ""; lancer(); }
   if ($("ouvre-filtres")) $("ouvre-filtres").addEventListener("click", ouvrir);
   if (panneau) {
     panneau.addEventListener("click", (e) => { if (e.target.closest("[data-ferme]")) fermer(); });
     panneau.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
-    panneau.addEventListener("change", () => { if (DONNEES) $("voir-n").textContent = T(`Voir ${nb(filtrer().length)} annonces`, `عرض ${filtrer().length} إعلان`); });
-    $("effacer").addEventListener("click", () => { panneau.querySelectorAll("select").forEach((s) => { s.selectedIndex = 0; }); panneau.querySelectorAll("input").forEach((i) => { i.type === "checkbox" ? i.checked = false : i.value = ""; }); });
+    panneau.addEventListener("change", majBouton);
+    panneau.addEventListener("input", majBouton);
+    $("effacer").addEventListener("click", () => { panneau.querySelectorAll("select:not(#f-tri),input").forEach(vider); majDeleg(); majBouton(); });
   }
+
+  // ---- puces des filtres actifs, en haut de la liste : un toucher retire le filtre
+  const puces = $("puces");
+  const libelle = (el) => { const l = el.closest("label"), s = l && l.querySelector("span"); return s ? s.textContent.trim() : ""; };
+  function majPuces() {
+    if (!puces) return;
+    const p = [];
+    if (etat.q) p.push(["q", `« ${etat.q} »`]);
+    if (etat.nom) p.push(["nom", etat.nom]);
+    if (etat.etat) p.push(["etat", etat.etat === "neuf" ? T("Neuf", "جديد") : T("Occasion", "مستعمل")]);
+    if (F("f-gouv")) p.push(["f-gouv", NOM_GOUV[F("f-gouv")]]);
+    else if (etat.moi) p.push(["moi", T(`Près de chez moi : ${NOM_GOUV[etat.moi]}`, `قريب مني: ${NOM_GOUV[etat.moi]}`)]);
+    actifs().forEach(([id, v]) => {
+      const el = $(id);
+      const val = el.type === "checkbox" ? "" : el.tagName === "SELECT" ? el.options[el.selectedIndex].textContent.replace(/ \(\d[\d  ]*\)$/, "").trim() : nb(v);
+      p.push([id, val ? `${libelle(el)} : ${val}` : libelle(el)]);
+    });
+    puces.innerHTML = p.map(([id, t]) => `<button type="button" class="puce" data-retire="${id}" aria-label="${esc(T(`Retirer le filtre ${t}`, `حذف التصفية ${t}`))}">${esc(t)}<span aria-hidden="true">×</span></button>`).join("");
+    puces.hidden = !p.length;
+  }
+  if (puces) puces.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-retire]");
+    if (!b) return;
+    const id = b.dataset.retire;
+    if (id === "q") { etat.q = ""; if ($("q")) $("q").value = ""; }
+    else if (id === "nom") etat.nom = "";
+    else if (id === "etat") { etat.etat = ""; if (boutonsEtat) boutonsEtat.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.etat === "")); masquer(); }
+    else if (id === "moi") { etat.moi = ""; if (moi) moi.value = ""; try { localStorage.removeItem(MEMOIRE); } catch (x) { /* rien */ } majDeleg(); }
+    else if ($(id)) { vider($(id)); if (id === "f-gouv") majDeleg(); if (id === "f-marque") $(id).dispatchEvent(new Event("change")); }
+    majBouton();
+    lancer();
+  });
 
   // ---- recherche : « clio 2020 », « golf 7 diesel », « بيجو 208 »
   function lireRecherche(q) {
@@ -149,14 +263,10 @@
 
   function filtrer() {
     const r = lireRecherche(etat.q);
-    const v = { marque: F("f-marque"), modele: F("f-modele"), energie: F("f-energie"), boite: F("f-boite"), pmin: +F("f-pmin") || 0, pmax: +F("f-pmax") || 0,
-      avis: +F("f-avis") || 0, amin: +F("f-amin") || 0, kmax: +F("f-kmax") || 0, gouv: F("f-gouv"), photo: $("f-photo") && $("f-photo").checked };
-    const gouv = v.gouv || etat.moi;
+    const gouv = F("f-gouv") || etat.moi;
+    const tests = actifs().map(([id, v]) => (a) => TESTS[id](a, v));
     return (DONNEES || []).filter((a) => (!etat.nom || (a.marque && a.modele && a.marque + " " + a.modele === etat.nom)) && (!etat.cat || a.cat === etat.cat) && (!etat.etat || a.etat === etat.etat) && (!gouv || a.gouv === gouv)
-      && (!r.an || (a.annee && Math.abs(a.annee - r.an) <= 2)) && correspond(a, r)
-      && (!v.marque || a.marque === v.marque) && (!v.modele || a.modele === v.modele) && (!v.energie || a.energie === v.energie) && (!v.boite || a.boite === v.boite)
-      && (!v.pmin || (a.prix && a.prix >= v.pmin)) && (!v.pmax || (a.prix && a.prix <= v.pmax)) && (!v.avis || (a.n && a.n <= v.avis))
-      && (!v.amin || (a.annee && a.annee >= v.amin)) && (!v.kmax || (a.km != null && a.km <= v.kmax)) && (!v.photo || a.photo));
+      && (!r.an || (a.annee && Math.abs(a.annee - r.an) <= 2)) && correspond(a, r) && tests.every((t) => t(a)));
   }
   function trier(l) {
     const t = F("f-tri") || "date";
@@ -229,6 +339,7 @@
       : T("Aucune annonce ne correspond. Essayez moins de filtres ou toute la Tunisie.", "لا يوجد إعلان مطابق. جرّب تصفية أقل أو كل تونس.");
     estimation(liste, r);
     compterRecherche(liste);
+    majPuces();
     $("liste").innerHTML = liste.slice(0, etat.montres).map(carte).join("");
     voirTout.hidden = liste.length <= etat.montres;
     voirTout.textContent = T(`Voir ${Math.min(PAR_PAGE, liste.length - etat.montres)} annonces de plus`, `عرض ${Math.min(PAR_PAGE, liste.length - etat.montres)} إعلانات أخرى`);

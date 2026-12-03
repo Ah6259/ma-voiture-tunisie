@@ -9,7 +9,7 @@
   ],
   [
    "Renault Clio",
-   161
+   158
   ],
   [
    "Volkswagen Polo",
@@ -17,19 +17,19 @@
   ],
   [
    "Kia Rio",
-   123
+   122
   ],
   [
    "Hyundai i10",
-   84
+   85
   ],
   [
    "Kia Sportage",
-   83
+   82
   ],
   [
    "Citroën C3",
-   81
+   78
   ],
   [
    "Volkswagen Passat",
@@ -37,26 +37,26 @@
   ],
   [
    "Ford Fiesta",
-   74
-  ],
-  [
-   "Renault Mégane",
    72
   ],
   [
+   "Renault Mégane",
+   71
+  ],
+  [
    "Mercedes Classe C",
-   67
+   65
   ],
   [
    "Kia Picanto",
-   61
-  ],
-  [
-   "Peugeot 208",
    60
   ],
   [
    "Seat Ibiza",
+   57
+  ],
+  [
+   "Peugeot 208",
    57
   ],
   [
@@ -67,38 +67,38 @@
  "hausses": [],
  "rapides": [],
  "par_gouv": [],
- "total_ventes": 3854,
+ "total_ventes": 3811,
  "ia": {
-  "annonces_utilisables": 872,
-  "annonces_estimees": 129,
-  "erreur_mediane_pct": 8.1,
+  "annonces_utilisables": 858,
+  "annonces_estimees": 124,
+  "erreur_mediane_pct": 8.2,
   "min_comparables": 3,
   "ecart_km": 29999,
   "ecart_annee": 2,
   "par_niveau": {
-   "Excellente affaire": 11,
-   "Bonne affaire": 31,
-   "Prix correct": 44,
+   "Excellente affaire": 13,
+   "Bonne affaire": 28,
+   "Prix correct": 41,
    "Un peu cher": 23,
-   "Trop cher": 20
+   "Trop cher": 19
   }
  },
  "par_cat": {
-  "agricole": 21,
+  "agricole": 19,
   "bus": 8,
-  "camion": 99,
+  "camion": 97,
   "chantier": 31,
   "chariot": 2,
-  "moto": 473,
-  "piece": 665,
-  "utilitaire": 399,
-  "voiture": 4463
+  "moto": 468,
+  "piece": 656,
+  "utilitaire": 394,
+  "voiture": 4409
  },
  "par_source": {
   "affare": 18,
-  "tayara": 5931,
-  "tunisie_annonce": 212
+  "tayara": 5857,
+  "tunisie_annonce": 209
  },
- "total": 6161,
+ "total": 6084,
  "location": 21
 }

@@ -33,7 +33,11 @@ import sources as S  # noqa: E402
 PAUSE = 2.0
 MAX_PAGES = {"tayara": 400, "tunisie_annonce": 80, "affare": 40}
 COLONNES = ["id", "src", "url", "titre", "cat", "tr", "etat", "marque", "modele", "annee", "km", "energie", "boite", "cv", "clim",
-            "gouv", "deleg", "prix", "date", "photo", "est", "n", "nc", "ec"]
+            "gouv", "deleg", "prix", "date", "photo", "est", "n", "nc", "ec",
+            # 03/12/2026 (panneau de filtres de l'étude) : colonnes COURTES, valeurs codées (vehicules.criteres) : places, portes, carrosserie
+            # ou type de moto, drapeaux (1 4x4, 2 populaire, 4 première main, 8 FCR ; 0 = rien écrit), couleur, prix à débattre (1) / fixe (0),
+            # équipements (bits de vehicules.EQUIPEMENTS ; 0 = aucun écrit), cylindrée des motos, vendeur (p pro / i particulier) ; null = inconnu
+            "pl", "po", "ca", "fl", "co", "px", "eq", "cc", "vd"]
 D = lambda nom: os.path.join(RACINE, "donnees", nom)  # noqa: E731
 
 
