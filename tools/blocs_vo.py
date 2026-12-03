@@ -120,22 +120,66 @@ def le_plus_frequent(nom):
     return None
 
 
+
+def slug_marque(mq):
+    import unicodedata
+    t = unicodedata.normalize("NFD", mq.lower())
+    return re.sub(r"[^a-z0-9]+", "-", "".join(c for c in t if not unicodedata.combining(c))).strip("-")
+
+
+def logo_marque(mq, taille=28):
+    """Logo de la marque (03/12/2026, Ahmed : « logo de la marque ») : fichier assets/marques/<slug>.svg (logos libres, voir LICENCES.md),
+    sinon pastille avec l'initiale (jamais un logo dessiné par nous)."""
+    sl = slug_marque(mq)
+    if os.path.exists(os.path.join(RACINE, "assets", "marques", sl + ".svg")):
+        return f'<img class="logo-mq" src="{VERS_ACCUEIL}assets/marques/{sl}.svg" alt="" width="{taille}" height="{taille}" loading="lazy" decoding="async">'
+    return f'<span class="logo-mq sans" aria-hidden="true">{e(mq[:1].upper())}</span>'
+
+
+_PHOTOS = None
+
+
+def photo_modele(nom):
+    """Photo d'une annonce récente du modèle (la plus récente année, avec photo) : adresse chez la source, comme dans la liste."""
+    global _PHOTOS
+    if _PHOTOS is None:
+        _PHOTOS = {}
+        for a in lignes(charger("annonces.json")):
+            if a.get("tr") == "vente" and a.get("photo") and a.get("marque") and a.get("modele"):
+                k = a["marque"] + " " + a["modele"]
+                if k not in _PHOTOS or (a.get("annee") or 0) > _PHOTOS[k][0]:
+                    _PHOTOS[k] = (a.get("annee") or 0, a["photo"])
+    x = _PHOTOS.get(nom)
+    return (f'<img class="ph-mo" src="{e(x[1])}" alt="" width="56" height="42" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+            if x else '<span class="ph-mo"></span>')
+
+
+def marque_de(nom):
+    for mq in sorted(V.MARQUES if hasattr(V, "MARQUES") else [], key=len, reverse=True):
+        if nom.startswith(mq + " "):
+            return mq
+    return nom.split(" ")[0]
+
+
+def tete_modele(nom):
+    return f'<span class="tm">{logo_marque(marque_de(nom))}{photo_modele(nom)}{lien_modele(nom)}</span>'
+
 def bloc_phrase():
     m = charger("marche.json")
     if m and m.get("total") and not m.get("par_gouv") and m.get("top"):
         # 03/12/2026 (Ahmed) : sur deux lignes, et le modèle EXACT : la version la plus proposée (année, énergie, boîte) du modèle en tête
         nom_t, n_t = m["top"][0][0], m["top"][0][1]
         exact = le_plus_frequent(nom_t)
+        # 03/12/2026 (Ahmed) : TROIS lignes (nombre lu / modèle le plus proposé / sa version la plus proposée)
         l2_fr = f"Le plus proposé : {lien_modele(nom_t)} ({nb(n_t)} annonces)"
         l2_ar = f"الأكثر عرضًا: {lien_modele(nom_t)} ({n_t} إعلان)"
+        l3 = ""
         if exact and exact[0] == "generation":
-            l2_fr += f", surtout la {e(nom_t)} {e(exact[1])} ({nb(exact[2])} annonces)"
-            l2_ar += f"، خاصة {e(nom_t)} {e(exact[1])} ({exact[2]} إعلان)"
+            l3 = L(f"Surtout la {e(nom_t)} {e(exact[1])} ({nb(exact[2])} annonces).", f"خاصة {e(nom_t)} {e(exact[1])} ({exact[2]} إعلان).")
         elif exact:
-            l2_fr += f", surtout de {exact[1]} ({nb(exact[2])} annonces)"
-            l2_ar += f"، خاصة سنة {exact[1]} ({exact[2]} إعلان)"
+            l3 = L(f"Surtout l’année {exact[1]} ({nb(exact[2])} annonces).", f"خاصة سنة {exact[1]} ({exact[2]} إعلان).")
         return (f'<p class="phrase">{L(f"{nb(m["total"])} annonces lues cette nuit.", f"{m["total"]} إعلان مقروء هذه الليلة.")}'
-                f'<br>{L(l2_fr + ".", l2_ar + ".")}</p>')
+                f'<br>{L(l2_fr + ".", l2_ar + ".")}' + (f"<br>{l3}" if l3 else "") + "</p>")
     if not m or not m.get("par_gouv"):
         return f'<p class="phrase">{L("Les prix du marché arrivent avec les premières annonces lues.", "أسعار السوق تصل مع أول الإعلانات.")}</p>'
     p = m["par_gouv"][0]
@@ -173,7 +217,7 @@ def bloc_top():
         return f'<p class="vide">{L("Pas encore de données.", "لا توجد بيانات بعد.")}</p>'
     mx = top[0][1]
     return '<ol class="classement">' + "".join(
-        f'<li><span>{lien_modele(n)}</span><span class="b" style="width:{max(4, round(c / mx * 100))}%"></span><em>{nb(c)}</em></li>' for n, c in top[:10]) + "</ol>"
+        f'<li>{tete_modele(n)}<span class="b" style="width:{max(4, round(c / mx * 100))}%"></span><em>{nb(c)}</em></li>' for n, c in top[:10]) + "</ol>"
 
 
 def bloc_hausses():
@@ -184,11 +228,11 @@ def bloc_hausses():
     out = ""
     if h:
         out += '<ol class="classement">' + "".join(
-            f'<li><span>{lien_modele(x["modele"])}</span><span></span><em class="{"hausse" if v > 0 else "baisse"}">{"+" if v > 0 else "−" if v < 0 else ""}{str(abs(v)).replace(".", ",")}&nbsp;%</em></li>'
+            f'<li>{tete_modele(x["modele"])}<span></span><em class="{"hausse" if v > 0 else "baisse"}">{"+" if v > 0 else "−" if v < 0 else ""}{str(abs(v)).replace(".", ",")}&nbsp;%</em></li>'
             for x in h for k, v in [max(x["var"].items(), key=lambda kv: int(kv[0]))]) + "</ol>"
     if r:
         out += f'<h3 class="sous">{L("Les prix qui montent le plus vite", "الأسعار الأسرع ارتفاعاً")}</h3><ol class="classement">' + "".join(
-            f'<li><span>{lien_modele(x["modele"])}</span><span></span><em class="{"hausse" if x["pente"] > 0 else "baisse"}">{"+" if x["pente"] > 0 else "−"}{str(abs(x["pente"])).replace(".", ",")}&nbsp;% {L("par mois", "في الشهر")}</em></li>'
+            f'<li>{tete_modele(x["modele"])}<span></span><em class="{"hausse" if x["pente"] > 0 else "baisse"}">{"+" if x["pente"] > 0 else "−"}{str(abs(x["pente"])).replace(".", ",")}&nbsp;% {L("par mois", "في الشهر")}</em></li>'
             for x in r[:8]) + "</ol>"
     return out
 
@@ -231,39 +275,79 @@ def bloc_ia():
 
 
 def bloc_neuf():
+    """Prix du neuf (03/12/2026, reproche d'Ahmed « pas bien organisé, manque les logos, liste trop longue ») : comme les sites de référence :
+    recherche + budget + énergie, les moins chères, grille de logos (marques les plus présentes en Tunisie d'abord, toutes les marques
+    au toucher), puis chaque marque en cartes de modèles (« à partir de », versions repliées). Tout est dans le HTML (Google) ;
+    assets/neuf.js montre une marque à la fois et filtre."""
     d = charger("neuf.json") or {}
     vs = d.get("versions") or []
     if not vs:
         return f'<p class="vide">{L("Aucun prix officiel du neuf n’est encore publié ici : nous ne montrons que les prix lus sur le site officiel de l’importateur de la marque, avec la date de lecture.", "لم يُنشر بعد أي سعر رسمي للسيارات الجديدة هنا: لا نعرض إلا الأسعار المقروءة في الموقع الرسمي لمورّد العلامة، مع تاريخ القراءة.")}</p>'
     par = {}
     for v in vs:
-        par.setdefault(v["marque"], []).append(v)
-    # 02/12/2026 : marque sans source officielle utilisable -> catalogue spécialisé (accord de l'éditeur) ; son NOM n'est jamais
-    # affiché (dépôt public, test des noms concurrents) : lien dans le href seulement, texte « voir la source »
+        par.setdefault(v["marque"], {}).setdefault(v["modele"], []).append(v)
     pages = {s.get("marque"): s.get("url") for s in d.get("sources") or [] if s.get("type_source") == "catalogue"}
-    out = ""
-    for mq in sorted(par, key=str.lower):
-        catalogue = par[mq][0].get("type_source") == "catalogue"
+    # popularité = nombre d'annonces de la marque lues cette nuit (vente)
+    pop = {}
+    for x in lignes(charger("annonces.json")):
+        if x.get("tr") == "vente" and x.get("marque"):
+            pop[x["marque"]] = pop.get(x["marque"], 0) + 1
 
-        def nom(v):
-            if not v.get("version") or v["version"].startswith("à partir de"):
-                return f'{e(v["modele"])} <small>{L("à partir de", "ابتداءً من")}</small>'
-            return f'{e(v["modele"])} <small>{e(v["version"])}</small>'
-        rows = "".join(f'<tr><td>{nom(v)}</td><td>{dt_(v["prix"])}</td></tr>' for v in sorted(par[mq], key=lambda v: (v["prix"], v["modele"])))
+    def energie(v):
+        t = (v.get("energie") or "").lower()
+        return ("el" if "électrique" in t and "hybride" not in t and "reev" not in t else "hy" if "hybride" in t or "reev" in t
+                else "di" if "diesel" in t else "es" if "essence" in t else "")
+
+    def min_prix(mq):
+        return min(v["prix"] for mo in par[mq].values() for v in mo)
+
+    def tuile(mq):
+        nmo = len(par[mq])
+        return (f'<a class="tuile" href="#marque-{slug_marque(mq)}" data-marque="{slug_marque(mq)}">{logo_marque(mq, 40)}<b>{e(mq)}</b>'
+                f'<small>{L("dès", "من")} {dt_(min_prix(mq))}</small></a>')
+    marques = sorted(par, key=str.lower)
+    populaires = sorted(marques, key=lambda m: (-pop.get(m, 0), m.lower()))[:12]
+    out = (f'<div class="outils-neuf"><label class="vis-cache" for="neuf-q">{L("Marque ou modèle", "العلامة أو الطراز")}</label><input type="search" id="neuf-q" placeholder="" data-ph-fr="Marque ou modèle (ex. Clio, Tucson)" data-ph-ar="العلامة أو الطراز">'
+           f'<label class="vis-cache" for="neuf-budget">{L("Budget", "الميزانية")}</label><select id="neuf-budget"><option value="">{L("Tous les budgets", "كل الميزانيات")}</option>'
+           + "".join(f'<option value="{b}">{L("jusqu’à " + nb(b) + " DT", "حتى " + str(b) + " د")}</option>' for b in (60000, 80000, 100000, 150000, 200000, 300000))
+           + f'</select><label class="vis-cache" for="neuf-en">{L("Énergie", "الطاقة")}</label><select id="neuf-en"><option value="">{L("Toutes énergies", "كل أنواع الطاقة")}</option>'
+           f'<option value="es">{L("Essence", "بنزين")}</option><option value="di">{L("Diesel", "ديزل")}</option>'
+           f'<option value="hy">{L("Hybride", "هجينة")}</option><option value="el">{L("Électrique", "كهربائية")}</option></select>'
+           f'<p class="n-neuf" id="neuf-n" aria-live="polite"></p></div>')
+    # les moins chères
+    moins = sorted(((min(v["prix"] for v in mo), mq, m) for mq in par for m, mo in par[mq].items()))[:8]
+    out += (f'<h2 class="sous" id="moins-cheres">{L("Les voitures neuves les moins chères", "أرخص السيارات الجديدة")}</h2><div class="cartes-mini">'
+            + "".join(f'<a class="mini" href="#marque-{slug_marque(mq)}" data-marque="{slug_marque(mq)}">{logo_marque(mq)}<span><b>{e(mq)} {e(m)}</b>'
+                      f'<small>{L("dès", "من")} {dt_(p)}</small></span></a>' for p, mq, m in moins) + "</div>")
+    out += (f'<h2 class="sous">{L("Marques les plus présentes en Tunisie", "العلامات الأكثر حضوراً في تونس")}</h2>'
+            f'<div class="grille-marques" id="populaires">{"".join(tuile(m) for m in populaires)}</div>'
+            f'<details class="repli toutes"><summary>{L("Toutes les marques", "كل العلامات")}<span class="n">{len(marques)}</span></summary>'
+            f'<div class="grille-marques">{"".join(tuile(m) for m in marques)}</div></details>')
+    out += '<div id="fiches-marques">'
+    for mq in marques:
+        catalogue = next(iter(par[mq].values()))[0].get("type_source") == "catalogue"
+        v0 = next(iter(par[mq].values()))[0]
+        src = (pages.get(mq) or v0.get("source", "")) if catalogue else v0.get("source", "")
         if catalogue:
-            src = pages.get(mq) or par[mq][0].get("source", "")
             note = (f'{L("Source : catalogue spécialisé des prix du neuf (avec son accord)", "المصدر: دليل متخصص لأسعار السيارات الجديدة (بموافقته)")} — '
                     f'<a href="{e(src)}" target="_blank" rel="noopener nofollow">{L("voir la source", "عرض المصدر")}</a>, ')
-            entete = L("Prix neuf", "سعر الجديد")
         else:
-            src = par[mq][0].get("source", "")
             note = (f'{L("Source : site officiel de l’importateur", "المصدر: الموقع الرسمي للمورّد")} — <a href="{e(src)}" target="_blank" rel="noopener nofollow">'
-                    f'{e(re.sub(r"^https?://(www\.)?", "", src).split("/")[0])}</a>, ')
-            entete = L("Prix officiel", "السعر الرسمي")
-        out += (f'<details class="repli"><summary>{e(mq)}<span>{len(par[mq])} {L("versions", "نسخ")}</span></summary><table class="bareme">'
-                f'<tr><th>{L("Modèle et version", "الطراز والنسخة")}</th><th>{entete}</th></tr>{rows}</table>'
-                f'<p class="note">{note}{L("lu le", "قُرئ في")} {date_fr(par[mq][0].get("lu_le"))}</p></details>')
-    return out
+                    f'{e(re.sub(r"^https?://(www[.])?", "", src).split("/")[0])}</a>, ')
+        cartes = ""
+        for m, mo in sorted(par[mq].items(), key=lambda kv: min(v["prix"] for v in kv[1])):
+            mo = sorted(mo, key=lambda v: v["prix"])
+            ens = sorted({energie(v) for v in mo} - {""})
+            vers = "".join(f'<li><span>{e(v["version"]) if v.get("version") and not v["version"].startswith("à partir de") else L("version d’entrée", "النسخة الأساسية")}</span>'
+                           f'<b>{dt_(v["prix"])}</b></li>' for v in mo)
+            cartes += (f'<article class="modele-neuf" data-q="{e((mq + " " + m).lower())}" data-min="{mo[0]["prix"]}" data-en="{" ".join(ens)}">'
+                       f'<h3>{e(m)}</h3><p class="des-prix">{L("à partir de", "ابتداءً من")} <b>{dt_(mo[0]["prix"])}</b></p>'
+                       + (f'<ul class="versions">{vers}</ul>' if len(mo) > 1 or (mo[0].get("version") and not mo[0]["version"].startswith("à partir de")) else "")
+                       + "</article>")
+        out += (f'<section class="fiche-marque" id="marque-{slug_marque(mq)}"><h2>{logo_marque(mq, 40)}<span>{e(mq)}</span>'
+                f'<small>{len(par[mq])} {L("modèles", "طرازات")} · {L("dès", "من")} {dt_(min_prix(mq))}</small></h2>'
+                f'<div class="cartes-neuf">{cartes}</div><p class="note">{note}{L("lu le", "قُرئ في")} {date_fr(v0.get("lu_le"))}</p></section>')
+    return out + "</div>"
 
 
 def bloc_pieces():

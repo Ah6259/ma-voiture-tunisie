@@ -200,6 +200,14 @@ def _logo(slug, nom):
     return f'<a href="/fr/neuf/{slug}">\n<picture><source srcset="x.webp"><img src="x.png" alt="{nom}"></picture></a>'
 
 
+def _fiche(lignes):
+    """Bloc « Fiche technique » comme sur le catalogue : <th>intitulé</th><td>valeur</td>."""
+    corps = "".join(f"<tr>\n<th>{t}</th>\n<td>{v}</td>\n</tr>\n" for t, v in lignes)
+    return (f'<div class="technical-details" id="specs"><div class="bloc-title"><h3>Fiche technique</h3></div>'
+            f'<table><thead><tr><th colspan="2">Caractéristiques</th></tr></thead><tbody>{corps}</tbody></table></div>'
+            '<div class="similar-models-widget"><h2>Modèles similaires</h2></div>')
+
+
 PAGES_NEUF = {
     _CAT: _logo("kia", "KIA") + _logo("renault", "Renault") + _logo("great-wall", "GWM"),
     _CAT + "/renault": (_carte("/fr/neuf/renault/kwid/1.0-l-outsider", "Renault Kwid Populaire", "30 209")
@@ -215,6 +223,19 @@ PAGES_NEUF = {
         '"fuelType":"Essence","model":"Renault Kwid","name":"Renault Kwid 1.0 L Outsider","offers":{"@type":"Offer","price":30209,"priceCurrency":"TND"}}</script>'
         '<table><tr><th>Energie </th><td>Essence</td></tr><tr><th>Puissance fiscale</th><td>4 <span class="attribute-suffix">CV</span></td></tr>'
         '<tr><th>Boîte</th><td>Manuelle</td></tr></table>'),
+    # pages des versions du tableau (fiche technique, phrases réelles du catalogue, 03/12/2026)
+    _CAT + "/renault/clio/1.0-bvm": (
+        '<script type="application/ld+json">{"@type":"Car","model":"Renault Clio","name":"Renault Clio 1.0 L TCe 100 BVM","offers":{"price":66950}}</script>'
+        + _fiche([("Carrosserie", "Citadine"), ("Garantie", "3 ans ou 100.000 km"), ("Nombre de places", "5"), ("Nombre de portes", "5"),
+                  ("Energie ", "Essence"), ("Puissance fiscale", '6 <span class="attribute-suffix">CV</span>'),
+                  ("Puissance (ch.din)", '100 <span class="attribute-suffix">CH</span>'),
+                  ("Couple", '160 <span class="attribute-suffix">nm</span> 2750 <span class="attribute-suffix">tr/min</span>'),
+                  ("Cylindrée", '999 <span class="attribute-suffix">CM³</span>'), ("Boîte", "Manuelle"), ("Nombre de rapports", "5"),
+                  ("Transmission", "Traction"), ("Volume du coffre", '391 <span class="attribute-suffix">L</span>'),
+                  ("Consommation mixte", '5.3 <span class="attribute-suffix">L/100 km</span>'), ("Climatisation", "Manuelle"), ("ABS", "")])),
+    _CAT + "/renault/clio/1.0-bva": (
+        '<script type="application/ld+json">{"@type":"Car","model":"Renault Clio","name":"Renault Clio 1.0 L TCe 100 BVA","offers":{"price":83000}}</script>'
+        + _fiche([("Puissance (ch.din)", '100 <span class="attribute-suffix">CH</span>')])),
     _CAT + "/great-wall": (_carte("/fr/neuf/great-wall/jolion/1.5", "GWM Haval Jolion", "79 900")
                            + _carte("/fr/neuf/great-wall/poer/2.0-at", "GWM Poer AT", "120 000")),
     _CAT + "/great-wall/poer/2.0-at": (
@@ -236,6 +257,45 @@ check("neuf catalogue : versions lues dans le tableau du modèle (nom + prix + b
 kw = cles.get(("Renault", "Kwid", "1.0 L Outsider"), {})
 check("neuf catalogue : page d'une version unique (prix, énergie, CV, boîte, populaire)",
       (kw.get("prix"), kw.get("energie"), kw.get("cv"), kw.get("boite"), kw.get("populaire")) == (30209, "essence", 4, "manuelle", True))
+cl = cles.get(("Renault", "Clio", "1.0 L TCe 100 BVM"), {})
+check("neuf fiche : page de la version du tableau lue (prix égal) -> fiche, CV et énergie écrits, source = page de la version",
+      cl.get("fiche", {}).get("ch") == 100 and cl.get("cv") == 6 and cl.get("energie") == "essence"
+      and cl.get("source", "").endswith("/clio/1.0-bvm") and "_page" not in cl)
+check("neuf fiche : faits lus (couple, cylindrée, boîte, rapports, coffre, conso, garantie, places, portes, carrosserie)",
+      {k: cl.get("fiche", {}).get(k) for k in ("nm", "cm3", "boite", "rapports", "transmission", "coffre", "conso", "gar_ans", "gar_km", "places", "portes", "carrosserie")}
+      == {"nm": 160, "cm3": 999, "boite": "manuelle", "rapports": 5, "transmission": "traction", "coffre": 391, "conso": 5.3,
+          "gar_ans": 3, "gar_km": 100000, "places": 5, "portes": 5, "carrosserie": "Citadine"})
+check("neuf fiche : équipements en codes courts, clim manuelle = « clim »", cl.get("fiche", {}).get("eq") == ["abs", "clim"])
+bva = cles.get(("Renault", "Clio", "1.0 L TCe 100 BVA"), {})
+check("neuf fiche : prix différent entre tableau et page -> prix du tableau gardé, SANS fiche, source inchangée",
+      bva.get("prix") == 82400 and "fiche" not in bva and bva.get("source", "").endswith("/renault/clio") and "_page" not in bva)
+check("neuf fiche : aucune clé vide ni texte descriptif", all(v not in (None, "", []) for x in cat for v in x.get("fiche", {}).values()))
+_ve = _fiche([("Carrosserie", "Utilitaire"), ("Garantie", "5 ans ou 150000 km | Batterie garantie 8 ans ou 150000 km"),
+              ("Nombre de portes", "2 | 1 porte latérale coulissante"), ("Energie ", "Electrique"),
+              ("Puissance (ch.din)", '160 <span class="attribute-suffix">CH</span>'), ("Batterie", '50 <span class="attribute-suffix">kWh</span>'),
+              ("Couple", '225 <span class="attribute-suffix">nm</span> 0 <span class="attribute-suffix">tr/min</span>'),
+              ("Boîte", "Automatique"), ("Transmission", "Propulsion"), ("Longueur", '4555 <span class="attribute-suffix">mm</span>'),
+              ("Vitesse maxi", '120 <span class="attribute-suffix">KM/H</span>'), ("0-100 Km/h", '8.9 <span class="attribute-suffix">s</span>'),
+              ("Autonomie électrique (WLTP)", '322 <span class="attribute-suffix">km</span>'),
+              ("Consommation électrique (WLTP)", '23.7 <span class="attribute-suffix">kWh/100 km</span>'),
+              ("Anti-patinage", "ESP"), ("Aide au stationnement", "Radar de recul | Radar avant | Caméra de recul"),
+              ("Connectivité", "USB | USB-C | Android Auto | Apple Carplay | Bluetooth"), ("Ecran central", "Tactile | 10.25 pouces"),
+              ("Climatisation", "Automatique | Bizone"), ("Jantes", "En aluminium | 19''"), ("Toit", "Panoramique"),
+              ("Régulateur de vitesse", ""), ("Frein de stationnement", "Éléctrique"), ("Disponibilité", "Disponible")])
+fv = N.analyser_fiche(_ve)
+check("neuf fiche : voiture électrique (batterie, autonomie, kWh/100 km, garantie batterie, 0-100, vitesse maxi)",
+      {k: fv.get(k) for k in ("energie", "ch", "batt", "nm", "boite", "transmission", "long", "vmax", "acc", "autonomie", "kwh100",
+                              "gar_ans", "gar_km", "gar_bat_ans", "gar_bat_km", "portes", "ecran_po", "jantes_po")}
+      == {"energie": "électrique", "ch": 160, "batt": 50.0, "nm": 225, "boite": "automatique", "transmission": "propulsion", "long": 4555,
+          "vmax": 120, "acc": 8.9, "autonomie": 322, "kwh100": 23.7, "gar_ans": 5, "gar_km": 150000, "gar_bat_ans": 8, "gar_bat_km": 150000,
+          "portes": 2, "ecran_po": 10.25, "jantes_po": 19})
+check("neuf fiche : équipements listés -> codes (clim auto, caméra, radars, CarPlay, toit pano, ESP écrit, jantes alu…)",
+      fv.get("eq") == ["esp", "clim_auto", "ecran", "carplay", "android_auto", "bluetooth", "camera", "radar_ar", "radar_av",
+                       "regulateur", "jantes_alu", "toit_pano", "frein_elec"])
+check("neuf fiche : clés absentes quand rien n'est écrit (pas de cylindrée, conso, CO2 inventées)",
+      not ({"cm3", "conso", "co2", "reservoir", "coffre", "places"} & set(fv)) and N.analyser_fiche("<html>sans fiche</html>") == {})
+check("neuf fiche : « Anti-patinage » sans ESP écrit ne donne pas « esp » ; « Aide au stationnement » vide ne donne pas « camera »",
+      "eq" not in N.analyser_fiche(_fiche([("Anti-patinage", ""), ("Aide au stationnement", "")])))
 check("neuf catalogue : chaque version porte type_source = catalogue", cat and all(v["type_source"] == "catalogue" for v in cat))
 check("neuf catalogue : jamais les « modèles similaires » d'une autre marque", not any(v["modele"] == "Fabia" for v in cat))
 check("neuf : marque officielle (Kia) jamais lue dans le catalogue", not any("kia" in u for u in lues) and not any(v["marque"].lower() == "kia" for v in cat))

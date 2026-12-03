@@ -671,6 +671,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["IA du prix en 5 niveaux (VO.3)", existsSync(join(root, "assets/annonces.js")), /Avis de prix \(IA du prix\) : chaque annonce est comparée à au moins 3 annonces[\s\S]*29 999 km/],
     ["prix du marché (VO.6)", existsSync(join(root, "marche/index.html")), /Prix du marché : les modèles les plus présents/],
     ["location, neuf, pièces (VO.5, VO.8, VO.10)", existsSync(join(root, "location/index.html")), /Location, prix du neuf, pièces et garages/],
+    ["prix du neuf : logos, recherche, budget (03/12/2026)", existsSync(join(root, "assets/neuf.js")), /logos des marques, recherche par modèle, budget et énergie/],
     ["éditeur Clicvia (données pour Google, 22/11/2026)", /clicvia\.com\/#organisation/.test(acc), /Publié par Clicvia/]];
   const manque = FONCTIONS.filter(([, sur, re]) => sur && !re.test(ap)).map(([n]) => n);
   check(`page « Comment fonctionne le site ? » à jour : titre et chaque fonction du site expliquée (${FONCTIONS.length} fonctions)` + (manque.length ? " — manque : " + manque.join(", ") : ""),
