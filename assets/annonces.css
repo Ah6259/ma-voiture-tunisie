@@ -172,3 +172,6 @@
 .versions .v-sans{display:flex;justify-content:space-between;gap:8px}
 .fiche-v{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0 4px;padding:8px;border-radius:8px;background:var(--fond,rgba(127,127,127,.08));font-size:13px}
 .fiche-v div{min-width:0}.fiche-v dt{color:var(--doux);font-size:12px}.fiche-v dd{margin:0;font-weight:600}
+.resume-mq{grid-column:1/-1;list-style:none;margin:0;padding:0}
+.resume-mq li{padding:8px 0;border-top:1px dashed var(--ligne)}.resume-mq li span{color:var(--doux);font-size:14px}
+.fiche-v .large{grid-column:1/-1}

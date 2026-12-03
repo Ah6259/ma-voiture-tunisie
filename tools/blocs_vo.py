@@ -308,66 +308,6 @@ def _boite_neuf(v):
     return "a" if "auto" in t else "m" if "manu" in t else ""
 
 
-def _fiche_html(f):
-    """Chiffres clés d'une version (seulement ce qui est écrit dans la fiche technique)."""
-    if not f:
-        return ""
-    def dec(x):
-        return str(x).replace(".", ",")
-    items = []
-    def ajoute(fr, ar, val_fr, val_ar=None):
-        items.append(f"<div><dt>{L(fr, ar)}</dt><dd>{L(val_fr, val_ar if val_ar is not None else val_fr)}</dd></div>")
-    if f.get("ch"):
-        ajoute("Puissance", "القوة", f'{f["ch"]} ch' + (f' · {f["nm"]} Nm' if f.get("nm") else ""), f'{f["ch"]} حصان' + (f' · {f["nm"]} Nm' if f.get("nm") else ""))
-    if f.get("cv"):
-        ajoute("Puissance fiscale", "القوة الجبائية", f'{f["cv"]} CV', f'{f["cv"]} خيول')
-    if f.get("cm3"):
-        ajoute("Cylindrée", "سعة المحرك", f'{nb(f["cm3"])} cm³', f'{f["cm3"]} سم³')
-    if f.get("boite"):
-        b_fr = ("Automatique" if "auto" in f["boite"] else "Manuelle") + (f' ({f["rapports"]} rapports)' if f.get("rapports") else "")
-        b_ar = ("أوتوماتيكية" if "auto" in f["boite"] else "يدوية") + (f' ({f["rapports"]} سرعات)' if f.get("rapports") else "")
-        ajoute("Boîte", "علبة السرعة", b_fr, b_ar)
-    if f.get("transmission"):
-        tr = {"traction": ("Traction (avant)", "دفع أمامي"), "propulsion": ("Propulsion (arrière)", "دفع خلفي"),
-              "integrale": ("Intégrale", "دفع رباعي"), "intégrale": ("Intégrale", "دفع رباعي"), "4x4": ("4x4", "4x4")}.get(f["transmission"])
-        if tr:
-            ajoute("Transmission", "نظام الدفع", *tr)
-    if f.get("conso"):
-        ajoute("Consommation", "الاستهلاك", f'{dec(f["conso"])} L/100 km', f'{dec(f["conso"])} ل/100 كم')
-    if f.get("kwh100"):
-        ajoute("Consommation", "الاستهلاك", f'{dec(f["kwh100"])} kWh/100 km')
-    if f.get("autonomie"):
-        ajoute("Autonomie électrique", "المدى الكهربائي", f'{nb(f["autonomie"])} km' + (f' · {dec(f["batt"])} kWh' if f.get("batt") else ""),
-               f'{f["autonomie"]} كم' + (f' · {dec(f["batt"])} kWh' if f.get("batt") else ""))
-    if f.get("places") or f.get("portes"):
-        ajoute("Places / portes", "المقاعد / الأبواب", f'{f.get("places", "—")} / {f.get("portes", "—")}')
-    if f.get("coffre"):
-        ajoute("Coffre", "صندوق الأمتعة", f'{nb(f["coffre"])} L', f'{f["coffre"]} ل')
-    if f.get("long"):
-        dims = " × ".join(str(f[k]) for k in ("long", "larg", "haut") if f.get(k))
-        ajoute("Dimensions (L × l × h)", "الأبعاد (ط × ع × ا)", f"{dims} mm", f"{dims} مم")
-    if f.get("reservoir"):
-        ajoute("Réservoir", "خزان الوقود", f'{f["reservoir"]} L', f'{f["reservoir"]} ل')
-    if f.get("vmax") or f.get("acc"):
-        ajoute("Vitesse maxi / 0-100", "السرعة القصوى / 0-100", f'{f.get("vmax", "—")} km/h / {dec(f["acc"]) + " s" if f.get("acc") else "—"}',
-               f'{f.get("vmax", "—")} كم/س / {dec(f["acc"]) + " ث" if f.get("acc") else "—"}')
-    if f.get("co2"):
-        ajoute("CO₂", "CO₂", f'{f["co2"]} g/km', f'{f["co2"]} غ/كم')
-    if f.get("gar_ans"):
-        ajoute("Garantie", "الضمان", f'{f["gar_ans"]} ans' + (f' ou {nb(f["gar_km"])} km' if f.get("gar_km") else ""),
-               f'{f["gar_ans"]} سنوات' + (f' أو {f["gar_km"]} كم' if f.get("gar_km") else ""))
-    if f.get("gar_bat_ans"):
-        ajoute("Garantie batterie", "ضمان البطارية", f'{f["gar_bat_ans"]} ans' + (f' ou {nb(f["gar_bat_km"])} km' if f.get("gar_bat_km") else ""),
-               f'{f["gar_bat_ans"]} سنوات' + (f' أو {f["gar_bat_km"]} كم' if f.get("gar_bat_km") else ""))
-    if f.get("ecran_po"):
-        ajoute("Écran central", "الشاشة المركزية", f'{dec(f["ecran_po"])} pouces', f'{dec(f["ecran_po"])} بوصة')
-    noms = {c: (fr, ar) for c, fr, ar in EQ_NEUF}
-    eq = [noms[c] for c in (f.get("eq") or []) if c in noms]
-    if eq:
-        ajoute("Équipements", "التجهيزات", ", ".join(x[0] for x in eq), "، ".join(x[1] for x in eq))
-    return f'<dl class="fiche-v">{"".join(items)}</dl>' if items else ""
-
-
 def bloc_neuf():
     """Prix du neuf. 03/12/2026 (Ahmed) : « pas bien organisé, manque les logos, liste trop longue », puis « améliorer le filtre » et
     « le visiteur veut le plus possible d'infos sur chaque modèle » : comme les sites de référence : recherche, filtres en boutons
@@ -437,28 +377,14 @@ def bloc_neuf():
         else:
             note = (f'{L("Source : site officiel de l’importateur", "المصدر: الموقع الرسمي للمورّد")} — <a href="{e(src)}" target="_blank" rel="noopener nofollow">'
                     f'{e(re.sub(r"^https?://(www[.])?", "", src).split("/")[0])}</a>, ')
+        # 03/12/2026 : § 60 (6,5 s et 42 000 éléments avec toutes les fiches) : la page garde UNE ligne par modèle (texte lu par Google) ;
+        # versions et fiches techniques sont écrites par assets/neuf.js depuis donnees/neuf.json au 1er geste
         cartes = ""
         for m, mo in sorted(par[mq].items(), key=lambda kv: min(v["prix"] for v in kv[1])):
-            mo = sorted(mo, key=lambda v: v["prix"])
-            lis = ""
-            for v in mo:
-                f = v.get("fiche") or {}
-                nom_v = e(v["version"]) if v.get("version") and not v["version"].startswith("à partir de") else L("version d’entrée", "النسخة الأساسية")
-                attrs = (f' data-p="{v["prix"]}" data-en="{_energie_neuf(v)}" data-ca="{_carro_neuf(v, m)}" data-bo="{_boite_neuf(v)}"'
-                         f' data-pl="{f.get("places", "")}" data-tr="{"4" if f.get("transmission") in ("integrale", "intégrale", "4x4") else ""}"'
-                         f' data-eq="{" ".join(f.get("eq") or [])}" data-ch="{f.get("ch", "")}" data-co="{f.get("conso", "")}"')
-                fh = _fiche_html(f)
-                court = " · ".join(x for x in (f'{f["ch"]} ch' if f.get("ch") else "", ("auto" if "auto" in (f.get("boite") or "") else "manuelle") if f.get("boite") else "",
-                                               f'{str(f["conso"]).replace(".", ",")} L/100' if f.get("conso") else "") if x)
-                if fh:
-                    lis += (f'<li{attrs}><details><summary><span>{nom_v}' + (f'<small>{court}</small>' if court else "") + f'</span><b>{dt_(v["prix"])}</b></summary>{fh}</details></li>')
-                else:
-                    lis += f'<li{attrs}><div class="v-sans"><span>{nom_v}</span><b>{dt_(v["prix"])}</b></div></li>'
-            cartes += (f'<article class="modele-neuf" data-q="{e((mq + " " + m).lower())}" data-mq="{slug_marque(mq)}">'
-                       f'<p class="mq-carte">{logo_marque(mq)}{e(mq)}</p>'
-                       f'<h3>{e(m)}</h3><p class="des-prix">{L("à partir de", "ابتداءً من")} <b>{dt_(mo[0]["prix"])}</b>'
-                       f' <small>· {len(mo)} {L("versions" if len(mo) > 1 else "version", "نسخ" if len(mo) > 1 else "نسخة")}</small></p>'
-                       f'<ul class="versions">{lis}</ul></article>')
+            n = len(mo)
+            cartes += (f'<li data-mo="{e(m)}" data-ca="{_carro_neuf(mo[0], m)}"><b>{e(m)}</b> <span>{L("à partir de", "ابتداءً من")} {dt_(min(v["prix"] for v in mo))}'
+                       f' · {n} {L("versions" if n > 1 else "version", "نسخ" if n > 1 else "نسخة")}</span></li>')
+        cartes = f'<ul class="resume-mq">{cartes}</ul>'
         out += (f'<section class="fiche-marque" id="marque-{slug_marque(mq)}"><h2>{logo_marque(mq, 40)}<span>{e(mq)}</span>'
                 f'<small>{len(par[mq])} {L("modèles", "طرازات")} · {L("dès", "من")} {dt_(min_prix(mq))}</small></h2>'
                 f'<div class="cartes-neuf">{cartes}</div><p class="note">{note}{L("lu le", "قُرئ في")} {date_fr(v0.get("lu_le"))}</p></section>')
