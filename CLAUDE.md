@@ -281,7 +281,7 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   (504 versions du catalogue ; jamais texte, photo ni avis ; jamais pour l'IA du prix, ai-train=no). Photos du neuf : décision d'Ahmed attendue (droits).
 - Accueil : grand bouton « Filtres » à la place de l'encart « Mes échéances » (déjà dans le menu). Phrase d'en-tête sur 3 lignes.
 
-## 03/12/2026 — NOUVEAU NOM « Auto Moto Tunisie » / « أوتو موتو تونس » + logo « K » (décisions d'Ahmed) — PAS ENCORE ENVOYÉ
+## 03/12/2026 — NOUVEAU NOM « Auto Moto Tunisie » / « أوتو موتو تونس » + logo « K » (décisions d'Ahmed) — EN LIGNE le 03/12/2026
 - Nom affiché partout (en-tête, pied, ©, titres, og:site_name, JSON-LD, manifeste « Auto Moto », 404, llms.txt, vidéo, Formspree `site`) ;
   ADRESSE INCHANGÉE voiture.clicvia.com (dépôt, dossiers, GoatCounter, mémoires `mv-…` inchangés). Jamais « Clicvia » dans le nom.
   Le **« Pass Ma voiture » / « باقة سيارتك » garde son nom**. « مواعيد سيارتك » reste seulement comme PHRASE (« les échéances de votre voiture »).
@@ -295,7 +295,7 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - Grille de design (règles vérifiables seulement) : zones à toucher ≥ 44 px (zones invisibles `::after` dans l'en-tête et le menu, filtres 44 px),
   contour clavier visible, recherche avec contour au focus, « Accueil » du fil d'Ariane invisible sur marche/ et neuf/ corrigé. VERSION 20261203n.
 
-## 03/12/2026 — FILTRES SUR PLACE comme l'Immobilier (Ahmed : « pourquoi le filtre ouvre une nouvelle fenêtre ? ») — PAS ENCORE ENVOYÉ
+## 03/12/2026 — FILTRES SUR PLACE comme l'Immobilier (Ahmed : « pourquoi le filtre ouvre une nouvelle fenêtre ? ») — EN LIGNE le 03/12/2026 (version 20261203r, ANOMALIES 0)
 - Plus de panneau plein écran (accueil, location, neuf) : bloc commun `coquille_filtres()` de `tools/blocs_vo.py` = essentiels visibles (marque, modèle,
   prix min / max) + `<details class="plus-filtres" id="plus-filtres">` « + Plus de filtres » (nombre `#nf` des choix faits dedans, « Tout effacer » `#effacer`)
   + bouton `#voir-n` « Voir les N annonces / versions » DESSOUS. Annonces : `tools/panneau-filtres.html` (essentiels avant `<!--PLUS-->`, groupes `fieldset.groupe-f`
@@ -304,3 +304,7 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   de la liste ; données au 1er geste dans le bloc (§ 60). Neuf : lignes des modèles à UN span (3 800 -> 2 900 éléments). Photo du modèle si neuf.json a
   `photo` (+ `photo_credit` texte ou {auteur, licence, lien}), lazy / no-referrer, sinon logo ; image qui ne charge pas -> logo.
   Tests : test_neuf.mjs (48), bloc « filtres sur place » de test_site.mjs, FONCTIONS. VERSION 20261203q.
+- **Photos des voitures neuves (03/12/2026, décision d'Ahmed)** : catalogue spécialisé AVEC accord d'abord (photo par son LIEN, jamais copiée ;
+  `python robot/neuf.py --photos`, `robot/neuf_photos.py`), Wikimedia libre en DERNIER recours (`--photos-commons`, crédit auteur + licence sous la photo).
+  351 modèles sur 352 (DFSK E5 sans photo -> logo). À revoir : BYD Tang (photo de 2016). CSP img-src : catalogue + upload.wikimedia.org.
+  Cartes neuf : nom de marque = `vs[0].marque` (les marques sans logo ont une pastille d'initiale dans le titre).

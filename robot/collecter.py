@@ -242,7 +242,7 @@ def main(argv):
     print(f"{len(annonces)} annonces ; écartées (prix aberrant) : {len(ecartees)} ; rangées en pièces : {rangees} ; IA : {mesure['annonces_estimees']} estimées sur {mesure['annonces_utilisables']} utilisables, "
           f"erreur médiane {mesure['erreur_mediane_pct']} % ; sources en panne depuis plus de 2 jours : {longue or 'aucune'}")
     if os.environ.get("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as f:
             f.write(f"panne_longue={'oui' if longue else 'non'}\n")
     return 0
 
