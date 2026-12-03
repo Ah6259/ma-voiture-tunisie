@@ -477,12 +477,17 @@ html[dir="rtl"] .aide-une{right:auto;left:-7px}
    contour clavier visible partout. Contrôle : scratchpad design-voiture (captures avant / après). */
 .logo{min-height:44px}
 .partager,.langue,.entete-pass,.menu a{position:relative}
-.partager::after,.langue::after,.entete-pass::after{content:"";position:absolute;inset:-6px}
-.langue{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}
-.entete-boutons{gap:12px}
+.entete-pass::after{content:"";position:absolute;inset:-6px}
+/* bouton de langue et partage : 40 px visibles + 2 px invisibles autour = 44 px à toucher ; jamais plus de 2 px qui dépassent (sinon
+   telephone.mjs voit un texte qui « déborde », 03/12/2026) */
+.partager::after,.langue::after{content:"";position:absolute;inset:-2px}
+.partager,.langue{width:40px;height:40px;min-width:40px;min-height:40px;padding:0}
+@media (max-width:420px){.partager,.langue{width:40px;height:40px}}
+.langue{display:inline-flex;align-items:center;justify-content:center}
+.entete-boutons{gap:8px}
 .menu a{min-height:34px;display:inline-flex;align-items:center}
 .menu a::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
-@media (max-width:420px){ .entete-boutons{gap:12px} }
+@media (max-width:420px){ .entete-boutons{gap:8px} }
 a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
 .menu a:focus-visible{outline-offset:-3px}
 /* nom jamais coupé, même sur les pages du Pass en arabe à 360 px (bouton « الباقة » en plus) */
