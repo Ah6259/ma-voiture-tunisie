@@ -143,3 +143,32 @@
 .js-neuf .fiche-marque{display:none}.js-neuf .fiche-marque.vue{display:block}
 .js-neuf .modele-neuf.cache{display:none}
 .vo button.filtres-haut{width:100%;font:inherit;color:inherit;text-align:start;cursor:pointer;background:var(--carte)}
+/* 03/12/2026 : filtres du neuf en boutons, résultats triés, fiche technique de chaque version */
+.titre-f{flex:1 1 100%;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--doux)}
+.choix{flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.choix::-webkit-scrollbar{display:none}
+.choix button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.choix button[aria-pressed=true]{background:var(--jaune,#F2B705);border-color:var(--jaune,#F2B705);color:#1F2329;font-weight:700}
+.choix button:disabled{opacity:.4;cursor:default}
+.choix .cpt{font-size:12px;opacity:.75}
+.plus-f{flex:1 1 100%;border:1px solid var(--ligne);border-radius:12px;padding:0 12px;background:var(--carte)}
+.plus-f>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.plus-f .nf{min-width:22px;text-align:center;border-radius:11px;background:var(--jaune,#F2B705);color:#1F2329;font-size:13px;line-height:22px}
+.barre-res{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.barre-res .n-neuf{flex:1 1 auto;font-weight:700;color:inherit}
+.barre-res select{min-height:40px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);color:inherit;font:inherit;padding:0 8px}
+.barre-res .effacer{min-height:40px;border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.cartes-neuf.resultats{padding:0 16px 16px}
+.mq-carte{display:none;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;color:var(--doux)}
+.mq-carte .logo-mq{width:22px;height:22px;padding:2px}
+.resultats .mq-carte{display:flex}
+.modele-neuf .des-prix small{font-size:13px}
+.versions details>summary{display:flex;justify-content:space-between;gap:8px;list-style:none;cursor:pointer}
+.versions details>summary::-webkit-details-marker{display:none}
+.versions details>summary>span{min-width:0}
+.versions details>summary small{display:block;color:var(--doux);font-size:12px}
+.versions details>summary b::after{content:" ▾";font-size:11px;opacity:.6}
+.versions details[open]>summary b::after{content:" ▴"}
+.versions .v-sans{display:flex;justify-content:space-between;gap:8px}
+.fiche-v{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0 4px;padding:8px;border-radius:8px;background:var(--fond,rgba(127,127,127,.08));font-size:13px}
+.fiche-v div{min-width:0}.fiche-v dt{color:var(--doux);font-size:12px}.fiche-v dd{margin:0;font-weight:600}

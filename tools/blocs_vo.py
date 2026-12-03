@@ -274,11 +274,106 @@ def bloc_ia():
             f'<p class="note">{L(f"Écart habituel entre le prix demandé et le prix estimé : {str(ia["erreur_mediane_pct"]).replace(".", ",")}&nbsp;% (mesuré chaque nuit sur {nb(ia["annonces_estimees"])} annonces, chacune estimée sans elle-même).", f"الفارق المعتاد بين السعر المطلوب والسعر المقدّر: {ia["erreur_mediane_pct"]}٪ (يُقاس كل ليلة على {ia["annonces_estimees"]} إعلان، كل إعلان يُقدَّر دونه).")}</p>')
 
 
+CARRO_NEUF = [("ci", "Citadine", "سيارة مدينة"), ("cp", "Compacte", "مدمجة"), ("be", "Berline", "سيدان"), ("su", "SUV", "SUV"),
+              ("br", "Break", "ستايشن"), ("mo", "Monospace", "عائلية"), ("pu", "Pick-up", "بيك آب"), ("co", "Coupé / cabriolet", "كوبيه / مكشوفة"),
+              ("ut", "Utilitaire", "نفعية")]
+EQ_NEUF = [("camera", "Caméra de recul", "كاميرا خلفية"), ("carplay", "Apple CarPlay", "Apple CarPlay"), ("android_auto", "Android Auto", "Android Auto"),
+           ("gps", "GPS", "GPS"), ("clim_auto", "Clim automatique", "مكيف أوتوماتيكي"), ("regulateur", "Régulateur de vitesse", "مثبت السرعة"),
+           ("toit_pano", "Toit panoramique", "سقف بانورامي"), ("cuir", "Sièges cuir", "مقاعد جلد"), ("sans_cle", "Démarrage sans clé", "تشغيل بدون مفتاح"),
+           ("freinage_auto", "Freinage d’urgence auto", "فرملة طوارئ آلية"), ("angle_mort", "Angle mort", "مراقبة النقطة العمياء")]
+BUDGETS = [("0-60000", "Moins de 60 000 DT", "أقل من 60000 د"), ("60000-80000", "60 à 80 000 DT", "60 إلى 80 ألف د"),
+           ("80000-120000", "80 à 120 000 DT", "80 إلى 120 ألف د"), ("120000-200000", "120 à 200 000 DT", "120 إلى 200 ألف د"),
+           ("200000-0", "Plus de 200 000 DT", "أكثر من 200000 د")]
+
+
+def _energie_neuf(v):
+    t = ((v.get("fiche") or {}).get("energie") or v.get("energie") or "").lower()
+    return ("el" if "électrique" in t and "hybride" not in t and "reev" not in t else "hy" if "hybride" in t or "reev" in t
+            else "di" if "diesel" in t else "es" if "essence" in t else "")
+
+
+def _carro_neuf(v, modele):
+    t = ((v.get("fiche") or {}).get("carrosserie") or "").lower()
+    for code, motif in (("pu", "pick"), ("ut", "utilitaire|fourgon|van "), ("mo", "monospace|ludospace|minivan"), ("br", "break"),
+                        ("co", "coupé|coupe|cabrio|roadster"), ("su", "suv|crossover|4x4|tout-terrain"), ("be", "berline|sedan"),
+                        ("cp", "compacte|hatch"), ("ci", "citadine|mini")):
+        if re.search(motif, t):
+            return code
+    c = V._CARRO_PAR_MODELE.get(modele)
+    return {"tt": "su", "cb": "co"}.get(c, c) or ""
+
+
+def _boite_neuf(v):
+    t = ((v.get("fiche") or {}).get("boite") or v.get("boite") or "").lower()
+    return "a" if "auto" in t else "m" if "manu" in t else ""
+
+
+def _fiche_html(f):
+    """Chiffres clés d'une version (seulement ce qui est écrit dans la fiche technique)."""
+    if not f:
+        return ""
+    def dec(x):
+        return str(x).replace(".", ",")
+    items = []
+    def ajoute(fr, ar, val_fr, val_ar=None):
+        items.append(f"<div><dt>{L(fr, ar)}</dt><dd>{L(val_fr, val_ar if val_ar is not None else val_fr)}</dd></div>")
+    if f.get("ch"):
+        ajoute("Puissance", "القوة", f'{f["ch"]} ch' + (f' · {f["nm"]} Nm' if f.get("nm") else ""), f'{f["ch"]} حصان' + (f' · {f["nm"]} Nm' if f.get("nm") else ""))
+    if f.get("cv"):
+        ajoute("Puissance fiscale", "القوة الجبائية", f'{f["cv"]} CV', f'{f["cv"]} خيول')
+    if f.get("cm3"):
+        ajoute("Cylindrée", "سعة المحرك", f'{nb(f["cm3"])} cm³', f'{f["cm3"]} سم³')
+    if f.get("boite"):
+        b_fr = ("Automatique" if "auto" in f["boite"] else "Manuelle") + (f' ({f["rapports"]} rapports)' if f.get("rapports") else "")
+        b_ar = ("أوتوماتيكية" if "auto" in f["boite"] else "يدوية") + (f' ({f["rapports"]} سرعات)' if f.get("rapports") else "")
+        ajoute("Boîte", "علبة السرعة", b_fr, b_ar)
+    if f.get("transmission"):
+        tr = {"traction": ("Traction (avant)", "دفع أمامي"), "propulsion": ("Propulsion (arrière)", "دفع خلفي"),
+              "integrale": ("Intégrale", "دفع رباعي"), "intégrale": ("Intégrale", "دفع رباعي"), "4x4": ("4x4", "4x4")}.get(f["transmission"])
+        if tr:
+            ajoute("Transmission", "نظام الدفع", *tr)
+    if f.get("conso"):
+        ajoute("Consommation", "الاستهلاك", f'{dec(f["conso"])} L/100 km', f'{dec(f["conso"])} ل/100 كم')
+    if f.get("kwh100"):
+        ajoute("Consommation", "الاستهلاك", f'{dec(f["kwh100"])} kWh/100 km')
+    if f.get("autonomie"):
+        ajoute("Autonomie électrique", "المدى الكهربائي", f'{nb(f["autonomie"])} km' + (f' · {dec(f["batt"])} kWh' if f.get("batt") else ""),
+               f'{f["autonomie"]} كم' + (f' · {dec(f["batt"])} kWh' if f.get("batt") else ""))
+    if f.get("places") or f.get("portes"):
+        ajoute("Places / portes", "المقاعد / الأبواب", f'{f.get("places", "—")} / {f.get("portes", "—")}')
+    if f.get("coffre"):
+        ajoute("Coffre", "صندوق الأمتعة", f'{nb(f["coffre"])} L', f'{f["coffre"]} ل')
+    if f.get("long"):
+        dims = " × ".join(str(f[k]) for k in ("long", "larg", "haut") if f.get(k))
+        ajoute("Dimensions (L × l × h)", "الأبعاد (ط × ع × ا)", f"{dims} mm", f"{dims} مم")
+    if f.get("reservoir"):
+        ajoute("Réservoir", "خزان الوقود", f'{f["reservoir"]} L', f'{f["reservoir"]} ل')
+    if f.get("vmax") or f.get("acc"):
+        ajoute("Vitesse maxi / 0-100", "السرعة القصوى / 0-100", f'{f.get("vmax", "—")} km/h / {dec(f["acc"]) + " s" if f.get("acc") else "—"}',
+               f'{f.get("vmax", "—")} كم/س / {dec(f["acc"]) + " ث" if f.get("acc") else "—"}')
+    if f.get("co2"):
+        ajoute("CO₂", "CO₂", f'{f["co2"]} g/km', f'{f["co2"]} غ/كم')
+    if f.get("gar_ans"):
+        ajoute("Garantie", "الضمان", f'{f["gar_ans"]} ans' + (f' ou {nb(f["gar_km"])} km' if f.get("gar_km") else ""),
+               f'{f["gar_ans"]} سنوات' + (f' أو {f["gar_km"]} كم' if f.get("gar_km") else ""))
+    if f.get("gar_bat_ans"):
+        ajoute("Garantie batterie", "ضمان البطارية", f'{f["gar_bat_ans"]} ans' + (f' ou {nb(f["gar_bat_km"])} km' if f.get("gar_bat_km") else ""),
+               f'{f["gar_bat_ans"]} سنوات' + (f' أو {f["gar_bat_km"]} كم' if f.get("gar_bat_km") else ""))
+    if f.get("ecran_po"):
+        ajoute("Écran central", "الشاشة المركزية", f'{dec(f["ecran_po"])} pouces', f'{dec(f["ecran_po"])} بوصة')
+    noms = {c: (fr, ar) for c, fr, ar in EQ_NEUF}
+    eq = [noms[c] for c in (f.get("eq") or []) if c in noms]
+    if eq:
+        ajoute("Équipements", "التجهيزات", ", ".join(x[0] for x in eq), "، ".join(x[1] for x in eq))
+    return f'<dl class="fiche-v">{"".join(items)}</dl>' if items else ""
+
+
 def bloc_neuf():
-    """Prix du neuf (03/12/2026, reproche d'Ahmed « pas bien organisé, manque les logos, liste trop longue ») : comme les sites de référence :
-    recherche + budget + énergie, les moins chères, grille de logos (marques les plus présentes en Tunisie d'abord, toutes les marques
-    au toucher), puis chaque marque en cartes de modèles (« à partir de », versions repliées). Tout est dans le HTML (Google) ;
-    assets/neuf.js montre une marque à la fois et filtre."""
+    """Prix du neuf. 03/12/2026 (Ahmed) : « pas bien organisé, manque les logos, liste trop longue », puis « améliorer le filtre » et
+    « le visiteur veut le plus possible d'infos sur chaque modèle » : comme les sites de référence : recherche, filtres en boutons
+    (budget, énergie, carrosserie, boîte, places, transmission, équipements) avec nombre, tri ; grille de logos (une marque à la fois) ;
+    cartes de modèles avec chaque version et sa fiche technique (faits ÉCRITS par la source seulement). Tout est dans le HTML (Google) ;
+    assets/neuf.js filtre et trie."""
     d = charger("neuf.json") or {}
     vs = d.get("versions") or []
     if not vs:
@@ -287,46 +382,54 @@ def bloc_neuf():
     for v in vs:
         par.setdefault(v["marque"], {}).setdefault(v["modele"], []).append(v)
     pages = {s.get("marque"): s.get("url") for s in d.get("sources") or [] if s.get("type_source") == "catalogue"}
-    # popularité = nombre d'annonces de la marque lues cette nuit (vente)
     pop = {}
     for x in lignes(charger("annonces.json")):
         if x.get("tr") == "vente" and x.get("marque"):
             pop[x["marque"]] = pop.get(x["marque"], 0) + 1
 
-    def energie(v):
-        t = (v.get("energie") or "").lower()
-        return ("el" if "électrique" in t and "hybride" not in t and "reev" not in t else "hy" if "hybride" in t or "reev" in t
-                else "di" if "diesel" in t else "es" if "essence" in t else "")
-
     def min_prix(mq):
         return min(v["prix"] for mo in par[mq].values() for v in mo)
 
     def tuile(mq):
-        nmo = len(par[mq])
         return (f'<a class="tuile" href="#marque-{slug_marque(mq)}" data-marque="{slug_marque(mq)}">{logo_marque(mq, 40)}<b>{e(mq)}</b>'
                 f'<small>{L("dès", "من")} {dt_(min_prix(mq))}</small></a>')
+
+    def puces(groupe, choix, multi=False):
+        return (f'<div class="choix" data-f="{groupe}"{" data-multi" if multi else ""}>'
+                + "".join(f'<button type="button" data-v="{c}" aria-pressed="false">{L(fr, ar)}<small class="cpt"></small></button>' for c, fr, ar in choix)
+                + "</div>")
     marques = sorted(par, key=str.lower)
     populaires = sorted(marques, key=lambda m: (-pop.get(m, 0), m.lower()))[:12]
-    out = (f'<div class="outils-neuf"><label class="vis-cache" for="neuf-q">{L("Marque ou modèle", "العلامة أو الطراز")}</label><input type="search" id="neuf-q" placeholder="" data-ph-fr="Marque ou modèle (ex. Clio, Tucson)" data-ph-ar="العلامة أو الطراز">'
-           f'<label class="vis-cache" for="neuf-budget">{L("Budget", "الميزانية")}</label><select id="neuf-budget"><option value="">{L("Tous les budgets", "كل الميزانيات")}</option>'
-           + "".join(f'<option value="{b}">{L("jusqu’à " + nb(b) + " DT", "حتى " + str(b) + " د")}</option>' for b in (60000, 80000, 100000, 150000, 200000, 300000))
-           + f'</select><label class="vis-cache" for="neuf-en">{L("Énergie", "الطاقة")}</label><select id="neuf-en"><option value="">{L("Toutes énergies", "كل أنواع الطاقة")}</option>'
-           f'<option value="es">{L("Essence", "بنزين")}</option><option value="di">{L("Diesel", "ديزل")}</option>'
-           f'<option value="hy">{L("Hybride", "هجينة")}</option><option value="el">{L("Électrique", "كهربائية")}</option></select>'
-           f'<p class="n-neuf" id="neuf-n" aria-live="polite"></p></div>')
-    # les moins chères
+    out = (f'<div class="outils-neuf" id="outils-neuf">'
+           f'<label class="vis-cache" for="neuf-q">{L("Marque ou modèle", "العلامة أو الطراز")}</label>'
+           f'<input type="search" id="neuf-q" placeholder="" data-ph-fr="Marque ou modèle (ex. Clio, Tucson)" data-ph-ar="العلامة أو الطراز">'
+           f'<p class="titre-f">{L("Budget", "الميزانية")}</p>{puces("budget", BUDGETS)}'
+           f'<p class="titre-f">{L("Énergie", "الطاقة")}</p>{puces("en", [("es", "Essence", "بنزين"), ("di", "Diesel", "ديزل"), ("hy", "Hybride", "هجينة"), ("el", "Électrique", "كهربائية")], True)}'
+           f'<p class="titre-f">{L("Carrosserie", "الهيكل")}</p>{puces("ca", CARRO_NEUF, True)}'
+           f'<details class="plus-f"><summary>{L("Plus de critères", "معايير أخرى")}<b class="nf" id="neuf-nplus" hidden></b></summary>'
+           f'<p class="titre-f">{L("Boîte", "علبة السرعة")}</p>{puces("bo", [("m", "Manuelle", "يدوية"), ("a", "Automatique", "أوتوماتيكية")])}'
+           f'<p class="titre-f">{L("Places", "المقاعد")}</p>{puces("pl", [("2-4", "2 à 4", "2 إلى 4"), ("5", "5", "5"), ("6-9", "6 et plus", "6 وأكثر")])}'
+           f'<p class="titre-f">{L("Transmission", "نظام الدفع")}</p>{puces("tr", [("4", "4x4 / intégrale", "دفع رباعي")])}'
+           f'<p class="titre-f">{L("Équipements", "التجهيزات")}</p>{puces("eq", EQ_NEUF, True)}'
+           f'<p class="note">{L("Boîte, places, transmission et équipements : seulement quand la fiche technique de la version les donne.", "علبة السرعة والمقاعد ونظام الدفع والتجهيزات: فقط عندما تذكرها البطاقة التقنية للنسخة.")}</p></details>'
+           f'<div class="barre-res"><p class="n-neuf" id="neuf-n" aria-live="polite"></p>'
+           f'<label class="vis-cache" for="neuf-tri">{L("Trier", "ترتيب")}</label><select id="neuf-tri" hidden>'
+           f'<option value="prix">{L("Prix croissant", "السعر تصاعدياً")}</option><option value="prix-">{L("Prix décroissant", "السعر تنازلياً")}</option>'
+           f'<option value="ch">{L("Plus puissantes", "الأقوى")}</option><option value="conso">{L("Moins gourmandes", "الأقل استهلاكاً")}</option></select>'
+           f'<button type="button" class="effacer" id="neuf-effacer" hidden>{L("Tout effacer", "مسح الكل")}</button></div></div>'
+           f'<div class="cartes-neuf resultats" id="neuf-resultats" hidden></div>')
     moins = sorted(((min(v["prix"] for v in mo), mq, m) for mq in par for m, mo in par[mq].items()))[:8]
-    out += (f'<h2 class="sous" id="moins-cheres">{L("Les voitures neuves les moins chères", "أرخص السيارات الجديدة")}</h2><div class="cartes-mini">'
+    out += (f'<div id="neuf-accueil"><h2 class="sous" id="moins-cheres">{L("Les voitures neuves les moins chères", "أرخص السيارات الجديدة")}</h2><div class="cartes-mini">'
             + "".join(f'<a class="mini" href="#marque-{slug_marque(mq)}" data-marque="{slug_marque(mq)}">{logo_marque(mq)}<span><b>{e(mq)} {e(m)}</b>'
                       f'<small>{L("dès", "من")} {dt_(p)}</small></span></a>' for p, mq, m in moins) + "</div>")
     out += (f'<h2 class="sous">{L("Marques les plus présentes en Tunisie", "العلامات الأكثر حضوراً في تونس")}</h2>'
             f'<div class="grille-marques" id="populaires">{"".join(tuile(m) for m in populaires)}</div>'
             f'<details class="repli toutes"><summary>{L("Toutes les marques", "كل العلامات")}<span class="n">{len(marques)}</span></summary>'
-            f'<div class="grille-marques">{"".join(tuile(m) for m in marques)}</div></details>')
+            f'<div class="grille-marques">{"".join(tuile(m) for m in marques)}</div></details></div>')
     out += '<div id="fiches-marques">'
     for mq in marques:
-        catalogue = next(iter(par[mq].values()))[0].get("type_source") == "catalogue"
         v0 = next(iter(par[mq].values()))[0]
+        catalogue = v0.get("type_source") == "catalogue"
         src = (pages.get(mq) or v0.get("source", "")) if catalogue else v0.get("source", "")
         if catalogue:
             note = (f'{L("Source : catalogue spécialisé des prix du neuf (avec son accord)", "المصدر: دليل متخصص لأسعار السيارات الجديدة (بموافقته)")} — '
@@ -337,13 +440,25 @@ def bloc_neuf():
         cartes = ""
         for m, mo in sorted(par[mq].items(), key=lambda kv: min(v["prix"] for v in kv[1])):
             mo = sorted(mo, key=lambda v: v["prix"])
-            ens = sorted({energie(v) for v in mo} - {""})
-            vers = "".join(f'<li><span>{e(v["version"]) if v.get("version") and not v["version"].startswith("à partir de") else L("version d’entrée", "النسخة الأساسية")}</span>'
-                           f'<b>{dt_(v["prix"])}</b></li>' for v in mo)
-            cartes += (f'<article class="modele-neuf" data-q="{e((mq + " " + m).lower())}" data-min="{mo[0]["prix"]}" data-en="{" ".join(ens)}">'
-                       f'<h3>{e(m)}</h3><p class="des-prix">{L("à partir de", "ابتداءً من")} <b>{dt_(mo[0]["prix"])}</b></p>'
-                       + (f'<ul class="versions">{vers}</ul>' if len(mo) > 1 or (mo[0].get("version") and not mo[0]["version"].startswith("à partir de")) else "")
-                       + "</article>")
+            lis = ""
+            for v in mo:
+                f = v.get("fiche") or {}
+                nom_v = e(v["version"]) if v.get("version") and not v["version"].startswith("à partir de") else L("version d’entrée", "النسخة الأساسية")
+                attrs = (f' data-p="{v["prix"]}" data-en="{_energie_neuf(v)}" data-ca="{_carro_neuf(v, m)}" data-bo="{_boite_neuf(v)}"'
+                         f' data-pl="{f.get("places", "")}" data-tr="{"4" if f.get("transmission") in ("integrale", "intégrale", "4x4") else ""}"'
+                         f' data-eq="{" ".join(f.get("eq") or [])}" data-ch="{f.get("ch", "")}" data-co="{f.get("conso", "")}"')
+                fh = _fiche_html(f)
+                court = " · ".join(x for x in (f'{f["ch"]} ch' if f.get("ch") else "", ("auto" if "auto" in (f.get("boite") or "") else "manuelle") if f.get("boite") else "",
+                                               f'{str(f["conso"]).replace(".", ",")} L/100' if f.get("conso") else "") if x)
+                if fh:
+                    lis += (f'<li{attrs}><details><summary><span>{nom_v}' + (f'<small>{court}</small>' if court else "") + f'</span><b>{dt_(v["prix"])}</b></summary>{fh}</details></li>')
+                else:
+                    lis += f'<li{attrs}><div class="v-sans"><span>{nom_v}</span><b>{dt_(v["prix"])}</b></div></li>'
+            cartes += (f'<article class="modele-neuf" data-q="{e((mq + " " + m).lower())}" data-mq="{slug_marque(mq)}">'
+                       f'<p class="mq-carte">{logo_marque(mq)}{e(mq)}</p>'
+                       f'<h3>{e(m)}</h3><p class="des-prix">{L("à partir de", "ابتداءً من")} <b>{dt_(mo[0]["prix"])}</b>'
+                       f' <small>· {len(mo)} {L("versions" if len(mo) > 1 else "version", "نسخ" if len(mo) > 1 else "نسخة")}</small></p>'
+                       f'<ul class="versions">{lis}</ul></article>')
         out += (f'<section class="fiche-marque" id="marque-{slug_marque(mq)}"><h2>{logo_marque(mq, 40)}<span>{e(mq)}</span>'
                 f'<small>{len(par[mq])} {L("modèles", "طرازات")} · {L("dès", "من")} {dt_(min_prix(mq))}</small></h2>'
                 f'<div class="cartes-neuf">{cartes}</div><p class="note">{note}{L("lu le", "قُرئ في")} {date_fr(v0.get("lu_le"))}</p></section>')

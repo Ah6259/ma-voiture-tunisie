@@ -294,6 +294,10 @@ check("neuf fiche : équipements listés -> codes (clim auto, caméra, radars, C
                        "regulateur", "jantes_alu", "toit_pano", "frein_elec"])
 check("neuf fiche : clés absentes quand rien n'est écrit (pas de cylindrée, conso, CO2 inventées)",
       not ({"cm3", "conso", "co2", "reservoir", "coffre", "places"} & set(fv)) and N.analyser_fiche("<html>sans fiche</html>") == {})
+_ss = N.analyser_fiche(_fiche([("Bouton Start & Stop", "Démarrage mains libres"), ("Emissions de CO2", "136.7 g/km")]))
+check("neuf fiche : « Bouton Start & Stop » = démarrage sans clé (pas le système Start & Stop) ; CO2 décimal arrondi",
+      _ss.get("eq") == ["sans_cle"] and _ss.get("co2") == 137
+      and N.analyser_fiche(_fiche([("Système Start & Stop", "")])).get("eq") == ["start_stop"])
 check("neuf fiche : « Anti-patinage » sans ESP écrit ne donne pas « esp » ; « Aide au stationnement » vide ne donne pas « camera »",
       "eq" not in N.analyser_fiche(_fiche([("Anti-patinage", ""), ("Aide au stationnement", "")])))
 check("neuf : la marque n'est jamais répétée au début du modèle (« Avantier Avantier C » -> « C »), toutes marques",
