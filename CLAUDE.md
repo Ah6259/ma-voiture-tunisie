@@ -308,3 +308,6 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   `python robot/neuf.py --photos`, `robot/neuf_photos.py`), Wikimedia libre en DERNIER recours (`--photos-commons`, crédit auteur + licence sous la photo).
   351 modèles sur 352 (DFSK E5 sans photo -> logo). À revoir : BYD Tang (photo de 2016). CSP img-src : catalogue + upload.wikimedia.org.
   Cartes neuf : nom de marque = `vs[0].marque` (les marques sans logo ont une pastille d'initiale dans le titre).
+
+## 05/12/2026 — DESIGN.1 accueil (grille UI UX Pro Max, avant / après validé par Ahmed : « oui »)
+- Titre `h1.titre-vo` VISIBLE (avant caché) ; noms des modèles du classement sur 2 lignes (plus « Volkswag… ») ; « ce mois » sans retour à la ligne ; photo qui ne se charge pas = vignette neutre `.ph-vide` (écouteur `error` de fin d'assets/annonces.js, jamais d'image cassée) ; ordinateur ≥ 1024 px : page de 1 120 px, catégories sur une ligne, annonces sur 2 colonnes. Bloc « DESIGN.1 » de fin d'assets/annonces.css ; test « DESIGN.1 » de tools/test_site.mjs (vérifié par sabotage). VERSION 20261205a. Restent (à proposer) : onglets du menu 34 px -> 44, petits liens du pied, 13 tailles de texte.

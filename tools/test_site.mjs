@@ -910,5 +910,18 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     [...dm.querySelectorAll(".bloc-cat")].filter(b => !b.hidden).every(b => b.dataset.cat === "piece") && dm.querySelectorAll(".bloc-cat:not([hidden])").length === 4 && jm.length === 0);
 }
 
+// DESIGN.1 (05/12/2026, essai avant / après validé par Ahmed) : titre visible, noms des modèles entiers, jamais d'image cassée
+{
+  const css = lire("assets/annonces.css");
+  const js = lire("assets/annonces.js");
+  for (const f of ["index.html", "ar/index.html"]) {
+    const h = lire(f);
+    check(`DESIGN.1 ${f} : le titre principal est VISIBLE (h1.titre-vo, jamais caché)`, /<h1 class="titre-vo">/.test(h) && !/<h1 class="vis-cache">/.test(h));
+  }
+  check("DESIGN.1 : nom des modèles du classement sur 2 lignes au plus, jamais coupé à une ligne", /\.vo a\.tm \.tm-nom\{white-space:normal;[^}]*-webkit-line-clamp:2/.test(css));
+  check("DESIGN.1 : « ce mois » des parties repliées sans retour à la ligne", /summary \.n\{white-space:nowrap\}/.test(css));
+  check("DESIGN.1 : une photo qui ne se charge pas devient une vignette neutre (ph-vide)", /addEventListener\("error"/.test(js) && /ph-vide/.test(js) && /\.ph-vide[,{]/.test(css));
+}
+
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);
 process.exit(erreurs ? 1 : 0);
