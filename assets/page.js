@@ -291,3 +291,18 @@ window.VIDEO_SITE = {"base": BASE_SITE, "defaut": "fr", "nom": {"fr": "Auto Moto
   try { new MutationObserver(function () { setTimeout(traduire, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); } catch (x) {}
 })();
 /* <<< vidéo de présentation */
+// DESIGN.1 point 7 (05/12/2026) : rangée qui défile (menu du haut, catégories) -> classe « deborde-fin » tant qu'il reste à voir au bout
+(function () {
+  const SEL = ".menu .wrap, .vo .categories";
+  function maj() {
+    document.querySelectorAll(SEL).forEach((el) => {
+      const reste = el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft);
+      el.classList.toggle("deborde-fin", reste > 4);
+    });
+  }
+  window.majDebordement = maj;                                    // crochet des tests
+  document.addEventListener("scroll", maj, true);
+  window.addEventListener("resize", maj);
+  window.addEventListener("load", maj);
+  document.addEventListener("DOMContentLoaded", () => { maj(); setTimeout(maj, 800); });
+})();

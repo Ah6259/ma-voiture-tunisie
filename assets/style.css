@@ -493,3 +493,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 /* nom jamais coupé, même sur les pages du Pass en arabe à 360 px (bouton « الباقة » en plus) */
 .logo-nom{flex:none}
 @media (max-width:380px){ .entete .wrap{gap:6px;padding-inline:14px} .logo{gap:6px} .entete-pass{padding:6px 8px} }
+/* DESIGN.1 points 6 et 7 (05/12/2026, « fais 6 et 7 » d'Ahmed) :
+   6. liens du pied de page : 44 px à toucher (ils faisaient 21 px) ;
+   7. une rangée qui défile (menu, catégories) s'estompe du côté où il reste à voir : le visiteur comprend qu'il peut glisser. */
+footer nav{gap:0 16px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+.deborde-fin{-webkit-mask-image:linear-gradient(to right,#000 78%,transparent);mask-image:linear-gradient(to right,#000 78%,transparent)}
+[dir="rtl"] .deborde-fin{-webkit-mask-image:linear-gradient(to left,#000 78%,transparent);mask-image:linear-gradient(to left,#000 78%,transparent)}

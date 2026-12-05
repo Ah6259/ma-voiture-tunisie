@@ -920,6 +920,9 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   }
   check("DESIGN.1 : nom des modèles du classement sur 2 lignes au plus, jamais coupé à une ligne", /\.vo a\.tm \.tm-nom\{white-space:normal;[^}]*-webkit-line-clamp:2/.test(css));
   check("DESIGN.1 : « ce mois » des parties repliées sans retour à la ligne", /summary \.n\{white-space:nowrap\}/.test(css));
+  const st = lire("assets/style.css"), pj = lire("assets/page.js");
+  check("DESIGN.1 point 6 : liens du pied de page à 44 px à toucher", /footer nav a\{min-height:44px/.test(st));
+  check("DESIGN.1 point 7 : rangée qui défile estompée au bout (menu + catégories, aussi en arabe)", /\.deborde-fin\{[^}]*mask-image/.test(st) && /\[dir="rtl"\] \.deborde-fin/.test(st) && /\.menu \.wrap, \.vo \.categories/.test(pj) && /deborde-fin/.test(pj));
   check("DESIGN.1 : une photo qui ne se charge pas devient une vignette neutre (ph-vide)", /addEventListener\("error"/.test(js) && /ph-vide/.test(js) && /\.ph-vide[,{]/.test(css));
 }
 
