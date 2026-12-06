@@ -324,3 +324,5 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   À 390 px : formulaire à 1 563 px au lieu de 2 057 (FR), 1 395 au lieu de 1 839 (AR). Tests « juste sous l'offre » et « vendeur nommé » (FR + AR). VERSION 20261206b.
 - Carte de prix = vrai bouton (`button.tarif[data-choisir-formule]`, module commun `cartesFormules`) : elle amène au formulaire (curseur dans « nom ») ;
   test « la carte de prix est un vrai bouton » (FR + AR).
+- « Comment ça marche ? » COMPACT (règle commune § 66.6, Ahmed 06/12/2026) : `section.comment-pass` > `details.comment-pli` replié, titre + pastille « N étapes » ;
+  style en fin d'assets/style.css (avant PAIEMENT-COMMUN) ; test « compact (§ 66) » (vérifié par sabotage).
