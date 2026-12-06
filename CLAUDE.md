@@ -311,3 +311,9 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 
 ## 05/12/2026 — DESIGN.1 accueil (grille UI UX Pro Max, avant / après validé par Ahmed : « oui »)
 - Titre `h1.titre-vo` VISIBLE (avant caché) ; noms des modèles du classement sur 2 lignes (plus « Volkswag… ») ; « ce mois » sans retour à la ligne ; photo qui ne se charge pas = vignette neutre `.ph-vide` (écouteur `error` de fin d'assets/annonces.js, jamais d'image cassée) ; ordinateur ≥ 1024 px : page de 1 120 px, catégories sur une ligne, annonces sur 2 colonnes. Bloc « DESIGN.1 » de fin d'assets/annonces.css ; test « DESIGN.1 » de tools/test_site.mjs (vérifié par sabotage). VERSION 20261205a. Points 6-7 faits le 05/12 (VERSION 20261205b) : liens du pied à 44 px ; rangée qui défile (menu, catégories) estompée au bout (`deborde-fin`, fin de assets/page.js, aussi en arabe) ; le menu et les boutons Partager / langue avaient déjà leur zone invisible de 44 px (03/12). Reste : 13 tailles de texte (point 8).
+
+## 06/12/2026 — « Neuf » de la recherche des annonces = page « Voitures neuves » (capture d'Ahmed : « X1 » + « Neuf » ne donnait pas le même résultat)
+- Avant : « Neuf » filtrait les ANNONCES (champ etat = neuf) au lieu du catalogue du neuf. Maintenant (assets/annonces.js `adresseNeuf`, `lienNeuf`) :
+  voitures / utilitaires -> « Neuf » ouvre neuf/ (ar/neuf/) avec ?q=&marque=&modele=&pmin=&pmax=&energie=&carro=&boite= (lus par la fin d'assets/neuf.js,
+  valeur inconnue ignorée) ; motos, camions… (absents de donnees/neuf.json) -> annonces « neuf » + phrase honnête ; « Les deux » -> lien « prix du neuf »
+  de la même recherche. Test « Neuf » de tools/test_site.mjs (FR + AR, vraies données du neuf, vérifié par 2 sabotages) + FONCTIONS. VERSION 20261206a.

@@ -296,6 +296,27 @@
   q.addEventListener("focus", charger);
   q.addEventListener("input", function () { charger().then(filtrer); });
   tri.addEventListener("change", function () { tout = true; charger().then(filtrer); });
-  if (location.hash.indexOf("#marque-") === 0) { choisir(location.hash.slice(8), true); charger().then(filtrer); }
+  // 06/12/2026 (Ahmed : « Neuf » des annonces = MÊME résultat que cette page) : l'adresse peut porter la recherche et les filtres
+  // (?q=X1&marque=bmw&modele=X1&pmin=&pmax=&energie=&carro=&boite=, écrits par assets/annonces.js) ; valeur inconnue = ignorée
+  var demande = false;
+  try {
+    var P = new URLSearchParams(location.search);
+    if (P.get("q")) { q.value = P.get("q").slice(0, 80); demande = true; }
+    var poser = function (id, v) {
+      var x = $(id); if (!x || !v) return;
+      if (x.tagName === "SELECT") { if (![].some.call(x.options, function (o) { return o.value === v; })) return; }
+      else if (!/^\d{1,9}$/.test(v)) return;
+      x.value = v; demande = true;
+    };
+    poser("n-marque", P.get("marque")); if ($("n-modele")) remplirModeles();
+    var mo = P.get("modele");
+    if (mo && $("n-modele")) {
+      if ([].some.call($("n-modele").options, function (o) { return o.value === mo; })) { $("n-modele").value = mo; demande = true; }
+      else if (!q.value) { q.value = mo.slice(0, 80); demande = true; }   // modèle des annonces absent du catalogue : cherché comme texte
+    }
+    ["pmin", "pmax", "energie", "carro", "boite"].forEach(function (k) { poser("n-" + k, P.get(k)); });
+  } catch (e) { demande = false; }
+  if (demande) charger().then(function () { applique = choisis(); tout = true; filtrer(); versResultats(); });
+  else if (location.hash.indexOf("#marque-") === 0) { choisir(location.hash.slice(8), true); charger().then(filtrer); }
   window.chargerNeuf = charger; // crochet des tests
 })();

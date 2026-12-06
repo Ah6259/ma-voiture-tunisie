@@ -676,6 +676,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["filtres sur place comme l'Immobilier, sans fenêtre (03/12/2026)", /plus-filtres/.test(readFileSync(join(root, "index.html"), "utf8")), /Filtres sur place, comme sur notre site Immobilier[\s\S]*« \+ Plus de filtres » qui s'ouvre dans la page[\s\S]*aucune fenêtre ne s'ouvre/],
     ["exemple animé dans la barre de recherche + mot de catégorie (03/12/2026)", existsSync(join(root, "assets/recherche-exemples.js")), /une phrase d'exemple s'écrit toute seule[\s\S]{0,200}un mot de catégorie tapé/],
     ["classements, hausses et prix par gouvernorat PAR CATÉGORIE (03/12/2026)", /class="bloc-cat" data-cat="piece"/.test(readFileSync(join(root, "index.html"), "utf8")), /Ces trois parties suivent la catégorie choisie[\s\S]*pour Pièces, les types de pièces qui ont le plus d'annonces[\s\S]*jamais un chiffre inventé/],
+    ["« Neuf » des annonces = page Voitures neuves (06/12/2026)", /window\.adresseNeuf/.test(readFileSync(join(root, "assets/annonces.js"), "utf8")), /« Neuf » dans la recherche des annonces[\s\S]*le résultat est exactement celui de cette page[\s\S]*« Les deux » montre les annonces avec un lien vers les prix du neuf/],
     ["éditeur Clicvia (données pour Google, 22/11/2026)", /clicvia\.com\/#organisation/.test(acc), /Publié par Clicvia/]];
   const manque = FONCTIONS.filter(([, sur, re]) => sur && !re.test(ap)).map(([n]) => n);
   check(`page « Comment fonctionne le site ? » à jour : titre et chaque fonction du site expliquée (${FONCTIONS.length} fonctions)` + (manque.length ? " — manque : " + manque.join(", ") : ""),
@@ -841,6 +842,52 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     clic(d, '#puces button[data-retire="*"]'); await attendre();
     check(`filtres sur place ${lang} : la puce « Tout effacer » retire tout (3 voitures, aucune puce, champs vides)`,
       d.querySelectorAll("#liste article.an").length === 3 && d.getElementById("puces").hidden && d.getElementById("f-1main").checked === false && d.getElementById("f-gouv").value === "");
+  }
+}
+
+// 06/12/2026 (Ahmed, capture : « X1 » + « Neuf » sur l'accueil ne donnait pas le résultat de « Voitures neuves ») : « Neuf » d'une
+// recherche de voitures / utilitaires = EXACTEMENT les versions de neuf/ pour la même recherche (vraies données de donnees/neuf.json) ;
+// motos, camions… (absents du catalogue) : « Neuf » reste sur les annonces et le dit ; « Les deux » : lien vers le neuf de la recherche.
+{
+  const COLS = ["id", "src", "url", "titre", "cat", "tr", "etat", "marque", "modele", "annee", "km", "prix", "date", "gouv"];
+  const L = (o) => COLS.map(c => o[c] === undefined ? null : o[c]);
+  const FAUX = { maj: "2026-12-05", cols: COLS, a: [
+    L({ id: "s:1", src: "s", url: "https://exemple.tn/1", titre: "BMW X1 2019", cat: "voiture", tr: "vente", etat: "occasion", marque: "BMW", modele: "X1", annee: 2019, km: 80000, prix: 120000, date: "2026-12-04", gouv: "tunis" }),
+    L({ id: "s:2", src: "s", url: "https://exemple.tn/2", titre: "Scooter neuf", cat: "moto", tr: "vente", etat: "neuf", annee: 2026, prix: 4000, date: "2026-12-04", gouv: "tunis" })] };
+  const attendre = (ms = 40) => new Promise(r => setTimeout(r, ms));
+  const NEUF = JSON.parse(readFileSync(join(root, "donnees/neuf.json"), "utf8"));
+  const norme = (t) => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const attendu = NEUF.versions.filter(v => norme(v.marque + " " + v.modele).includes("x1")).length;
+  for (const lang of ["fr", "ar"]) {
+    let va = null;
+    const avant = (w) => { w.fetch = async () => ({ ok: true, json: async () => JSON.parse(JSON.stringify(FAUX)) }); w.allerVers = (u) => { va = u; }; };
+    const { w, d, js } = await page("index.html", { lang, avant });
+    d.getElementById("q").value = "X1";
+    clic(d, '#cats button[data-cat="voiture"]'); await attendre();
+    clic(d, '#etat button[data-etat="neuf"]'); await attendre();
+    const cible = va ? new URL(va, w.location.href).href : "";
+    check(`« Neuf » ${lang} (voitures, « X1 ») : ouvre la page Voitures neuves avec la recherche (${cible})`,
+      cible === BASE + (lang === "ar" ? "ar/" : "") + "neuf/?q=X1" && js.length === 0);
+    // la page neuf/ ouverte à cette adresse montre exactement les versions du catalogue pour « X1 »
+    const brut = readFileSync(join(root, (lang === "ar" ? "ar/" : "") + "neuf/index.html"), "utf8");
+    const dn = new JSDOM(brut.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), { runScripts: "outside-only", url: cible || BASE + "neuf/" });
+    const wn = dn.window; wn.HTMLElement.prototype.scrollIntoView = () => {};
+    wn.fetch = () => Promise.resolve({ json: () => Promise.resolve(JSON.parse(JSON.stringify(NEUF))) });
+    wn.eval(readFileSync(join(root, "assets/neuf.js"), "utf8")); await attendre(120);
+    const vues = [...wn.document.querySelectorAll("#neuf-resultats .modele-neuf .versions li")].filter(li => !li.hidden && !li.closest(".modele-neuf").hidden && li.closest("#neuf-resultats")).length;
+    check(`« Neuf » ${lang} : neuf/?q=X1 montre les ${attendu} versions « X1 » du catalogue (vu : ${vues}), comme la page Voitures neuves`,
+      attendu > 0 && vues === attendu && !wn.document.getElementById("neuf-resultats").hidden && wn.document.getElementById("neuf-q").value === "X1");
+    // motos : pas dans le catalogue du neuf -> on reste, annonces « neuf » + phrase honnête
+    va = null;
+    clic(d, '#cats button[data-cat="moto"]'); await attendre();
+    clic(d, '#etat button[data-etat="neuf"]'); await attendre();
+    const ln = d.getElementById("lien-neuf");
+    check(`« Neuf » ${lang} (motos) : pas de changement de page, la moto neuve et la phrase « pas de motos dans le catalogue du neuf »`,
+      va === null && d.querySelectorAll("#liste article.an").length === 1 && !!ln && !ln.hidden && /(utilitaires|النفعية)/.test(ln.textContent));
+    clic(d, '#cats button[data-cat="voiture"]'); clic(d, '#etat button[data-etat=""]'); await attendre();
+    const a = d.querySelector("#lien-neuf a");
+    check(`« Les deux » ${lang} : les annonces + un lien vers les prix du neuf de la même recherche`,
+      !!a && /neuf\/(\?|$)/.test(a.getAttribute("href")) && !d.getElementById("lien-neuf").hidden);
   }
 }
 

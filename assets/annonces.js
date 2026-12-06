@@ -136,10 +136,56 @@
       void c;
     });
   }
+  // 06/12/2026 (Ahmed : « Neuf » doit donner le MÊME résultat que la page « Voitures neuves ») : pour les voitures et les utilitaires,
+  // « Neuf » ouvre neuf/ (ar/neuf/ sur la page arabe) avec la recherche et les filtres que neuf/ comprend (q, marque, modele, pmin, pmax,
+  // energie, carro, boite : lus par assets/neuf.js) ; le catalogue du neuf (donnees/neuf.json) n'a ni motos, ni camions, ni bus… :
+  // pour ces catégories, « Neuf » garde les annonces qui disent « neuf » et le dit. « Les deux » : annonces + lien vers le neuf.
+  const CATS_NEUF = ["voiture", "utilitaire"];
+  const ENERGIE_N = { essence: "es", diesel: "di", hybride: "hy", electrique: "el" }, BOITE_N = { manuelle: "m", automatique: "a" };
+  const slugN = (t) => sans(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  function adresseNeuf() {
+    const q = (($("q") && $("q").value.trim()) || etat.q || "");
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    const mq = F("f-marque"), mo = F("f-modele");
+    if (mq) p.set("marque", slugN(mq));
+    if (mo) p.set("modele", mo);
+    if (F("f-pmin")) p.set("pmin", F("f-pmin"));
+    if (F("f-pmax")) p.set("pmax", F("f-pmax"));
+    if (ENERGIE_N[F("f-energie")]) p.set("energie", ENERGIE_N[F("f-energie")]);
+    if (BOITE_N[F("f-boite")]) p.set("boite", BOITE_N[F("f-boite")]);
+    const ca = F("f-carro") || (etat.cat === "utilitaire" && !q ? "ut" : "");
+    if (ca) p.set("carro", ca);
+    const s = p.toString();
+    return (window.racinePages ? window.racinePages() : racine) + "neuf/" + (s ? "?" + s : "");
+  }
+  window.adresseNeuf = adresseNeuf;   // crochet des tests
+  function lienNeuf() {
+    let l = $("lien-neuf");
+    if (!l && $("resume")) { l = document.createElement("p"); l.id = "lien-neuf"; l.className = "lien-neuf"; $("resume").after(l); }
+    if (!l) return;
+    const cat = etat.cat || "voiture";
+    if (MODE !== "vente" || etat.piece) { l.hidden = true; return; }
+    if (etat.etat === "neuf" && !CATS_NEUF.includes(cat)) {
+      l.textContent = T("Le catalogue des prix du neuf n'a que des voitures et des utilitaires : voici les annonces qui disent « neuf ».",
+        "دليل أسعار الجديد لا يضم إلا السيارات والعربات النفعية: هذه الإعلانات التي تذكر «جديد».");
+      l.hidden = false; return;
+    }
+    if (etat.etat === "" && CATS_NEUF.includes(cat)) {
+      l.innerHTML = `<a href="${esc(adresseNeuf())}">${T("Voir aussi les prix du neuf (catalogue officiel) pour cette recherche ›", "شاهد أيضاً أسعار الجديد (الدليل الرسمي) لهذا البحث ›")}</a>`;
+      l.hidden = false; return;
+    }
+    l.hidden = true;
+  }
   const boutonsEtat = $("etat");
   if (boutonsEtat) boutonsEtat.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-etat]");
     if (!b) return;
+    if (b.dataset.etat === "neuf" && MODE === "vente" && !etat.piece && CATS_NEUF.includes(etat.cat || "voiture")) {
+      const u = adresseNeuf();
+      if (window.allerVers) return window.allerVers(u);
+      location.href = u; return;
+    }
     etat.etat = b.dataset.etat;
     boutonsEtat.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
     masquer();
@@ -411,6 +457,7 @@
     estimation(liste, r);
     compterRecherche(liste);
     majPuces();
+    lienNeuf();
     $("liste").innerHTML = liste.slice(0, etat.montres).map(carte).join("");
     voirTout.hidden = liste.length <= etat.montres;
     voirTout.textContent = T(`Voir ${Math.min(PAR_PAGE, liste.length - etat.montres)} annonces de plus`, `عرض ${Math.min(PAR_PAGE, liste.length - etat.montres)} إعلانات أخرى`);

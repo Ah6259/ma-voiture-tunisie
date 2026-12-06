@@ -199,3 +199,7 @@
   .vo .liste-annonces,.vo #liste{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
   .vo .an+.an{border-top:0}.vo .an{border-bottom:1px solid var(--ligne)}
 }
+
+/* 06/12/2026 : lien vers les prix du neuf (« Les deux ») ou phrase « pas dans le catalogue du neuf » (assets/annonces.js, lienNeuf) */
+.lien-neuf{margin:6px 0 10px;font-size:.95rem;color:var(--texte,inherit)}
+.lien-neuf a{display:inline-block;min-height:24px;padding:2px 0}
