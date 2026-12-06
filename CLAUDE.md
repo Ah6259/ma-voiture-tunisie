@@ -326,3 +326,6 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   test « la carte de prix est un vrai bouton » (FR + AR).
 - « Comment ça marche ? » COMPACT (règle commune § 66.6, Ahmed 06/12/2026) : `section.comment-pass` > `details.comment-pli` replié, titre + pastille « N étapes » ;
   style en fin d'assets/style.css (avant PAIEMENT-COMMUN) ; test « compact (§ 66) » (vérifié par sabotage).
+- **06/12/2026 (suite)** : « Neuf » d'une recherche « Mercedes » : les annonces écrivent « Mercedes », le catalogue « Mercedes-Benz » -> la marque était ignorée.
+  Fin d'assets/neuf.js : une marque absente de la liste prend la SEULE marque du catalogue qui commence pareil (« mercedes » -> « mercedes-benz ») ;
+  test « neuf/?marque=mercedes » (FR + AR) de tools/test_site.mjs. VERSION 20261206d (branche `retouches`, en attente de « mets en ligne »).
