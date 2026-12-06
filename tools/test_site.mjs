@@ -445,7 +445,19 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
       && !/brancherFormulairePass|nouveauCodeCommande|envoyerEmail/.test(lire("assets/pass.js")));
     const { w } = await page("pass/index.html");
     check(`module commun du Pass : branché sur le formulaire (version ${w.PassCommun && w.PassCommun.version}), réglage du site « voiture »`,
-      !!w.PassCommun && w.PassCommun.reglage && w.PassCommun.reglage.site === "voiture" && w.document.getElementById("pass-form").getAttribute("data-branche") === "1"); }
+      !!w.PassCommun && w.PassCommun.reglage && w.PassCommun.reglage.site === "voiture" && w.document.getElementById("pass-form").getAttribute("data-branche") === "1");
+
+  // 06/12/2026 (Ahmed : les cartes de prix ressemblent à des boutons mais ne font rien) : la carte de prix est un VRAI bouton qui amène au formulaire
+  // (formule unique = le champ caché du formulaire, inchangé) et met le curseur dans le 1er champ (FR + AR)
+  for (const lang of ["fr", "ar"]) {
+    const { w: wc } = await page("pass/index.html", { lang }), dc = wc.document, c = dc.querySelector("#tarifs button.tarif[data-choisir-formule]");
+    const f = dc.querySelector('#pass-form input[name="formule"]');
+    const ok1 = !!c && c.type === "button" && !!f && c.getAttribute("data-choisir-formule") === f.value;
+    if (c) c.click();
+    check(`pass/ (${lang}) : la carte de prix est un vrai bouton : formule du formulaire, carte marquée, curseur dans le formulaire`,
+      ok1 && c.getAttribute("aria-pressed") === "true" && dc.getElementById("pass-form").contains(dc.activeElement) && dc.activeElement.name === "nom");
+  }
+  }
   const emailsEnvoyes = [];   // JSON envoyés au service d'e-mail (FR puis AR), revérifiés plus bas par le VRAI verifier() du Worker
   for (const lang of ["fr", "ar"]) {
     const L = lang === "ar" ? " (ar/)" : "";

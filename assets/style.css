@@ -250,6 +250,10 @@ html[dir="rtl"] .btn-pass-grand svg{transform:scaleX(-1)}
 .tarif{background:var(--vert-tres-clair);border:1.5px solid #F2B33D;border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
 .tarif b{display:block;font-size:30px;color:var(--vert);line-height:1.2}
 .tarif > span{font-size:14px;font-weight:700;color:var(--doux)}
+/* carte de prix = vrai bouton (Ahmed, 06/12/2026) : elle amène au formulaire de commande */
+button.tarif{font:inherit;color:inherit;cursor:pointer;display:block;width:100%;-webkit-tap-highlight-color:transparent}
+.tarif:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
+button.tarif:active{transform:translateY(1px)}
 .avantages{margin:0 0 10px;padding-inline-start:20px}
 .avantages li{margin:5px 0}
 .paiement{margin:12px 0 0}
