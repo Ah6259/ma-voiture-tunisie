@@ -988,6 +988,17 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     [...dm.querySelectorAll(".bloc-cat")].filter(b => !b.hidden).every(b => b.dataset.cat === "piece") && dm.querySelectorAll(".bloc-cat:not([hidden])").length === 4 && jm.length === 0);
 }
 
+// DESIGN.1 point 8 (06/12/2026) : échelle de texte de l'accueil = 12 · 13 · 14 · 16 · 17 · 18 · 21 · 24 px ; le bloc de fin d'annonces.css s'y tient
+{
+  const cssA = readFileSync(join(root, "assets/annonces.css"), "utf8");
+  const bloc = cssA.slice(cssA.indexOf("DESIGN.1 point 8"));
+  const tailles = [...bloc.matchAll(/font-size:([^;}]+)/g)].map(m => m[1].trim());
+  const permises = new Set(["12px", "13px", "14px", "16px", "17px", "18px", "21px", "24px"]);
+  check(`DESIGN.1 point 8 : tailles de texte du bloc dans l'échelle (${tailles.join(", ")})`, tailles.length >= 8 && tailles.every(t => permises.has(t)));
+  const cssS = readFileSync(join(root, "assets/style.css"), "utf8");
+  check("DESIGN.1 point 8 : pied de page à 13 px, petite ligne sous le nom à 12 px, barème mobile à 12 px",
+    /footer\{[^}]*font-size:13px\}/.test(cssS) && /\.logo-nom small\{display:block;font-size:12px/.test(cssS) && /table\.bareme th\{font-size:12px;letter-spacing:0\}/.test(cssS));
+}
 // DESIGN.1 (05/12/2026, essai avant / après validé par Ahmed) : titre visible, noms des modèles entiers, jamais d'image cassée
 {
   const css = lire("assets/annonces.css");

@@ -31,7 +31,7 @@ img,svg{display:block}
 .logo-mark img{width:100%;height:100%}
 /* 03/12/2026 : nom « Auto Moto Tunisie » jamais coupé (17 px aussi sur téléphone) ; seule la petite phrase dessous peut être cachée */
 .logo-nom{white-space:nowrap;min-width:0}
-.logo-nom small{display:block;font-size:11px;font-weight:600;color:var(--doux);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+.logo-nom small{display:block;font-size:12px;font-weight:600;color:var(--doux);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){.logo-nom small{display:none}}
 .langue{flex:none;border:1px solid var(--ligne);background:var(--bg);color:var(--texte);border-radius:999px;
   padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -123,7 +123,7 @@ html[dir="rtl"] .outil .fleche{transform:scaleX(-1)}
 .liens{margin:4px 0 18px}
 
 /* ---- pied de page ---- */
-footer{background:var(--carte);border-top:1px solid var(--ligne);margin-top:24px;padding:22px 0 30px;color:var(--doux);font-size:13.5px}
+footer{background:var(--carte);border-top:1px solid var(--ligne);margin-top:24px;padding:22px 0 30px;color:var(--doux);font-size:13px}
 footer .pied-logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--texte);margin-bottom:8px}
 footer .pied-logo svg{width:24px;height:24px}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0}
@@ -317,7 +317,7 @@ html[dir="rtl"] .abo input[name=telephone],html[dir="rtl"] .abo input[name=code]
 .video-lecteur{display:block;height:min(58vh,640px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;margin:0 auto 18px;border-radius:18px;background:#111;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .btn-video-site{display:block;max-width:360px;margin:0 auto 12px;padding:16px;border-radius:14px;background:var(--vert);color:#fff;font-weight:800;font-size:1.15rem;text-decoration:none}
 .btn-video-partager{display:block;width:100%;max-width:360px;margin:0 auto;padding:13px;border-radius:14px;border:2px solid var(--vert);background:#fff;color:var(--vert);font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit}
-.lien-video{text-align:center;font-size:.9rem;margin:18px 0 6px}.lien-video a{color:inherit;text-decoration:underline}
+.lien-video{text-align:center;font-size:14px;margin:18px 0 6px}.lien-video a{color:inherit;text-decoration:underline}
 
 /* === BOUTON DE PAIEMENT — commun à tous les sites d'Ahmed (07/10/2026) : reconnaissable au premier coup d'œil.
    Or en dégradé (comme une pièce), contour brun foncé, relief qui s'enfonce au clic, reflet toutes les 5 s. === */
@@ -413,7 +413,7 @@ table.bareme tr.ici td{background:var(--vert-clair);font-weight:800}
 details.plus-km{margin:0 0 12px}
 table.bareme td:last-child:not(.m){white-space:normal;text-align:start}
 /* 18/10/2026 (visiteur simulé) : le barème de la vignette dépassait l'écran du téléphone (415 px pour 390) : serré sur petit écran */
-@media (max-width:480px){table.bareme{font-size:13px}table.bareme th,table.bareme td{padding:7px 3px}table.bareme th{font-size:10.5px;letter-spacing:0}}
+@media (max-width:480px){table.bareme{font-size:13px}table.bareme th,table.bareme td{padding:7px 3px}table.bareme th{font-size:12px;letter-spacing:0}}
 
 /* « Votre avis » : e-mail obligatoire et confirmation bien visible dans la carte après l'envoi (15/10/2026) */
 .avis-merci{background:#E7F4EC;border:2px solid #1F7A47;border-radius:14px;padding:16px 18px;max-width:620px;color:#14301F}

@@ -203,3 +203,14 @@
 /* 06/12/2026 : lien vers les prix du neuf (« Les deux ») ou phrase « pas dans le catalogue du neuf » (assets/annonces.js, lienNeuf) */
 .lien-neuf{margin:6px 0 10px;font-size:.95rem;color:var(--texte,inherit)}
 .lien-neuf a{display:inline-block;min-height:24px;padding:2px 0}
+
+/* DESIGN.1 point 8 (06/12/2026, « fais tous » d'Ahmed) : échelle de texte de l'accueil ramenée de 13 tailles à 7 au téléphone :
+   12 · 13 · 14 · 16 · 17 (nom du site, règle d'Ahmed) · 18 · 21 px. Test « DESIGN.1 point 8 » de tools/test_site.mjs. */
+.vo .jauge p small{font-size:12px}
+.vo .groupe-f legend{font-size:16px}
+.vo table.bareme{font-size:14px}
+.vo .logo-mq.sans{font-size:14px}
+.vo .an h3{font-size:16px}
+.vo .btn-voir{font-size:18px}
+.vo .titre-vo{font-size:21px}@media (min-width:1024px){.vo .titre-vo{font-size:24px}}
+.vo table.bareme th{font-size:12px}
