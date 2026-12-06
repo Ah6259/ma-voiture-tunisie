@@ -308,7 +308,13 @@
       else if (!/^\d{1,9}$/.test(v)) return;
       x.value = v; demande = true;
     };
-    poser("n-marque", P.get("marque")); if ($("n-modele")) remplirModeles();
+    // marque des annonces écrite plus court que celle du catalogue (« mercedes » = « mercedes-benz ») : une seule marque qui commence pareil
+    var mqv = P.get("marque");
+    if (mqv && $("n-marque") && ![].some.call($("n-marque").options, function (o) { return o.value === mqv; })) {
+      var proches = [].filter.call($("n-marque").options, function (o) { return o.value && (o.value.indexOf(mqv + "-") === 0 || mqv.indexOf(o.value + "-") === 0); });
+      if (proches.length === 1) mqv = proches[0].value;
+    }
+    poser("n-marque", mqv); if ($("n-modele")) remplirModeles();
     var mo = P.get("modele");
     if (mo && $("n-modele")) {
       if ([].some.call($("n-modele").options, function (o) { return o.value === mo; })) { $("n-modele").value = mo; demande = true; }

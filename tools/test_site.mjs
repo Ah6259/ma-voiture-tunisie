@@ -902,6 +902,12 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     const vues = [...wn.document.querySelectorAll("#neuf-resultats .modele-neuf .versions li")].filter(li => !li.hidden && !li.closest(".modele-neuf").hidden && li.closest("#neuf-resultats")).length;
     check(`« Neuf » ${lang} : neuf/?q=X1 montre les ${attendu} versions « X1 » du catalogue (vu : ${vues}), comme la page Voitures neuves`,
       attendu > 0 && vues === attendu && !wn.document.getElementById("neuf-resultats").hidden && wn.document.getElementById("neuf-q").value === "X1");
+    // 06/12/2026 : marque des annonces plus courte que celle du catalogue (« Mercedes » / « Mercedes-Benz ») : retrouvée quand même
+    const dm = new JSDOM(brut.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), { runScripts: "outside-only", url: BASE + (lang === "ar" ? "ar/" : "") + "neuf/?marque=mercedes" });
+    dm.window.HTMLElement.prototype.scrollIntoView = () => {};
+    dm.window.fetch = () => Promise.resolve({ json: () => Promise.resolve(JSON.parse(JSON.stringify(NEUF))) });
+    dm.window.eval(readFileSync(join(root, "assets/neuf.js"), "utf8")); await attendre(120);
+    check(`« Neuf » ${lang} : neuf/?marque=mercedes choisit « Mercedes-Benz » du catalogue`, dm.window.document.getElementById("n-marque").value === "mercedes-benz");
     // motos : pas dans le catalogue du neuf -> on reste, annonces « neuf » + phrase honnête
     va = null;
     clic(d, '#cats button[data-cat="moto"]'); await attendre();
