@@ -331,4 +331,4 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   test « neuf/?marque=mercedes » (FR + AR) de tools/test_site.mjs. VERSION 20261206d, EN LIGNE le 06/12/2026 (tests verts).
 - **06/12/2026 — DESIGN.1 point 8 (« fais tous » d'Ahmed)** : accueil ramené de 13 tailles de texte à 7 au téléphone (12 · 13 · 14 · 16 · 17 nom du site · 18 · 21 px ;
   + 24 px pour le titre sur ordinateur) : bloc « DESIGN.1 point 8 » de fin d'assets/annonces.css + pied 13 px, petite ligne sous le nom 12 px, barème mobile 12 px
-  (style.css). Test « DESIGN.1 point 8 » de tools/test_site.mjs. VERSION 20261206e (branche `retouches`, capture avant / après montrée à Ahmed).
+  (style.css). Test « DESIGN.1 point 8 » de tools/test_site.mjs. VERSION 20261206e, EN LIGNE le 06/12/2026 (capture avant / après validée par Ahmed).
