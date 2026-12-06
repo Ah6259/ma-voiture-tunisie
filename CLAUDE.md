@@ -317,3 +317,8 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   voitures / utilitaires -> « Neuf » ouvre neuf/ (ar/neuf/) avec ?q=&marque=&modele=&pmin=&pmax=&energie=&carro=&boite= (lus par la fin d'assets/neuf.js,
   valeur inconnue ignorée) ; motos, camions… (absents de donnees/neuf.json) -> annonces « neuf » + phrase honnête ; « Les deux » -> lien « prix du neuf »
   de la même recherche. Test « Neuf » de tools/test_site.mjs (FR + AR, vraies données du neuf, vérifié par 2 sabotages) + FONCTIONS. VERSION 20261206a.
+
+## 06/12/2026 — « Plus de confiance » sur le Pass (étude « Pass sans achat » d'Ahmed ; branche `retouches`, pas encore en ligne)
+- Vendeur nommé dans l'étape de paiement (module commun 2026-12-06a, texte `paieVendeur` : « Vendu par Clicvia (clicvia.com), éditeur de sites gratuits en Tunisie »).
+- pass/ (gabarit `tools/gabarits/pass.html`) : formulaire juste sous l'offre (avant « Comment ça marche ? », qui dit maintenant « ci-dessus ») ; « J'ai un code » reste en haut.
+  À 390 px : formulaire à 1 563 px au lieu de 2 057 (FR), 1 395 au lieu de 1 839 (AR). Tests « juste sous l'offre » et « vendeur nommé » (FR + AR). VERSION 20261206b.
