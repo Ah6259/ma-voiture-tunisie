@@ -51,7 +51,7 @@ jobs:
       - name: Publier les pages
         if: steps.pages.outputs.ok == 'oui'
         run: |
-          git add -A index.html marche neuf location pieces-reparateurs ar sitemap.xml donnees/lastmod.json
+          git add -A index.html marche neuf location pieces-reparateurs ar sitemap.xml donnees/lastmod.json a-propos achat-vente carburant echeances entretien pass vignette visite-technique video tools/modele-video.html
           git diff --cached --quiet || git commit -q -m "Pages des annonces du $(date +%d/%m/%Y)"
           git pull -q --rebase --autostash -X theirs
           git push -q
