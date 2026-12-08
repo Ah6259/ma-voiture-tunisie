@@ -31,7 +31,7 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261206e"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261208a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)

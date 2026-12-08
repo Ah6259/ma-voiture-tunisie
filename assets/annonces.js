@@ -474,12 +474,14 @@
   window.voAnnonces = { filtrer: () => filtrer(), lancer, etat };          // crochet des tests
 })();
 // DESIGN.1 (05/12/2026) : une photo d'annonce ou de modèle qui ne se charge pas devient une vignette neutre (jamais une image cassée)
-document.addEventListener("error", (ev) => {
-  const im = ev.target;
+// 08/12/2026 : une photo déjà en échec AVANT ce script (réponse d'erreur rapide de la source) est aussi remplacée au chargement
+function voPhotoVide(im) {
   if (!im || im.tagName !== "IMG" || !im.closest || !im.closest(".vo")) return;
   if (!(im.classList.contains("ph-mo") || im.closest(".photo") || im.classList.contains("ph-phrase"))) return;
   const v = document.createElement("span");
   v.className = (im.className ? im.className + " " : "") + "ph-vide";
   v.setAttribute("aria-hidden", "true");
   im.replaceWith(v);
-}, true);
+}
+document.addEventListener("error", (ev) => voPhotoVide(ev.target), true);
+[].slice.call(document.images || []).forEach((im) => { if (im.complete && im.getAttribute("src") && im.naturalWidth === 0) voPhotoVide(im); });
