@@ -740,7 +740,8 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     if (!/[؀-ۿ]/.test(de) || de.length < 40 || de.length > 170) mal.push(c + ` : description arabe (${de.length})`);
     if (titresAr.has(t)) mal.push(c + " : même titre arabe que " + titresAr.get(t)); titresAr.set(t, c);
     // liens relatifs de la page arabe : fichiers à la racine, pages dans ar/ ; tout doit exister
-    for (const m of ar.matchAll(/\b(?:href|src)="(?![a-z]+:|\/\/|#|\?)([^"#?]*)[^"]*"/g)) {
+    // (LANGUES.LIENS 10/12/2026 : seul le lien <a hreflang="fr"> « هذه الصفحة بالفرنسية » mène volontairement à la page française)
+    for (const m of ar.replace(/<p class="autre-langue wrap"><a href="[^"]*" hreflang="fr" rel="alternate">[^<]*<\/a><\/p>/, "").matchAll(/\b(?:href|src)="(?![a-z]+:|\/\/|#|\?)([^"#?]*)[^"]*"/g)) {
       const cible = join(root, "ar", c, m[1]);
       if (!existsSync(cible) || (statSync(cible).isDirectory() && !existsSync(join(cible, "index.html")))) mal.push(c + " : lien mort " + m[1]);
       else if (/\/$|^\.\.\/$|^$/.test(m[1]) && !cible.startsWith(join(root, "ar")) && !/video\/$/.test(m[1])) mal.push(c + " : la page arabe mène vers une page française " + m[1]);
@@ -1013,6 +1014,45 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   check("DESIGN.1 point 6 : liens du pied de page à 44 px à toucher", /footer nav a\{min-height:44px/.test(st));
   check("DESIGN.1 point 7 : rangée qui défile estompée au bout (menu + catégories, aussi en arabe)", /\.deborde-fin\{[^}]*mask-image/.test(st) && /\[dir="rtl"\] \.deborde-fin/.test(st) && /\.menu \.wrap, \.vo \.categories/.test(pj) && /deborde-fin/.test(pj));
   check("DESIGN.1 : une photo qui ne se charge pas devient une vignette neutre (ph-vide)", /addEventListener\("error"/.test(js) && /ph-vide/.test(js) && /\.ph-vide[,{]/.test(css));
+}
+
+// LANGUES.LIENS (10/12/2026, même réparation que Documents) : Bing montrait la page arabe aux recherches françaises (aucun lien <a> lisible
+// sans script vers l'autre langue). Chaque page à deux langues doit avoir, dans le HTML SERVI : un <a href hreflang rel="alternate"> vers
+// CHAQUE autre version du <head>, <meta http-equiv="content-language"> = <html lang>, titre <= 60 (<= 70 en arabe) sans « … »,
+// description 40-155 ; plan du site avec xmlns:xhtml et les mêmes xhtml:link que le <head>.
+{
+  const LL_BASE = "https://voiture.clicvia.com/";
+  const plan = lire("sitemap.xml");
+  const blocs = new Map([...plan.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)].map(m => [m[1], m[2]]));
+  const attrsDe = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(m => [m[1].toLowerCase(), m[2]]));
+  const pb = [];
+  let vues = 0;
+  for (const f of PAGES) {
+    const h = lire(f), url = new URL(f.replace(/index\.html$/, ""), LL_BASE).href;
+    const tete = h.slice(0, h.indexOf("</head>"));
+    const alt = {};
+    for (const t of tete.match(/<link\b[^>]*>/g) || []) { const a = attrsDe(t); if (a.rel === "alternate" && a.hreflang && a.href) alt[a.hreflang] = a.href; }
+    const autres = Object.entries(alt).filter(([l, u]) => l !== "x-default" && u !== url);
+    if (!autres.length) continue;
+    vues++;
+    const lang = (h.match(/<html\b[^>]*\slang="([^"]+)"/) || [])[1] || "";
+    const corps = h.replace(/<script\b[\s\S]*?<\/script>/g, "");
+    const liens = [...corps.matchAll(/<a\b[^>]*>/g)].map(m => attrsDe(m[0])).filter(a => a.href);
+    for (const [l, u] of autres)
+      if (!liens.some(a => a.hreflang === l && new URL(a.href, url).href === u)) pb.push(`${f} : pas de lien <a hreflang="${l}"> vers ${u}`);
+    if ((tete.match(/<meta http-equiv="content-language" content="([^"]*)">/) || [])[1] !== lang) pb.push(`${f} : content-language absent ou différent de lang="${lang}"`);
+    const titre = ((tete.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
+    if (titre.length > (lang === "ar" ? 70 : 60) || /…|\.\.\./.test(titre)) pb.push(`${f} : titre ${titre.length} car. ou coupé « … »`);
+    const desc = ((tete.match(/<meta name="description" content="([^"]*)">/) || [])[1] || "").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
+    if (desc.length < 40 || desc.length > 155) pb.push(`${f} : description ${desc.length} car. (40-155)`);
+    const b = blocs.get(url);
+    if (b !== undefined) {
+      const dans = new Set([...b.matchAll(/<xhtml:link\b[^>]*>/g)].map(m => attrsDe(m[0])).map(a => a.hreflang + " " + a.href));
+      for (const [l, u] of Object.entries(alt)) if (!dans.has(l + " " + u)) pb.push(`sitemap.xml ${url} : xhtml:link ${l} ${u} manquant`);
+    }
+  }
+  check(`LANGUES.LIENS : ${vues} pages à deux langues (lien <a hreflang> sans script, content-language, titre, description, xhtml:link)` + (pb.length ? " : " + pb.slice(0, 4).join(" | ") + (pb.length > 4 ? ` (+${pb.length - 4})` : "") : ""),
+    vues >= 28 && !pb.length && /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(plan));
 }
 
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);

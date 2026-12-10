@@ -31,7 +31,7 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261208a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261210a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
@@ -55,18 +55,18 @@ def titre_seo(t, maxi=70):
         i = base.rfind(sep, 0, maxi)
         if i > 20:
             return base[:i].rstrip(" ,:—(")
-    return base[:maxi - 1].rsplit(" ", 1)[0] + "…"
+    return base[:maxi].rsplit(" ", 1)[0].rstrip(" ,:—(")   # LANGUES.LIENS (10/12/2026) : coupe au mot, jamais « … »
 
 
-def desc_seo(d, maxi=165):
-    """Description <= 165 caractères, coupée en fin de phrase, sinon au mot + « … »."""
+def desc_seo(d, maxi=155):
+    """Description <= 155 caractères (LANGUES.LIENS 10/12/2026 : au-delà, Bing coupe ou réécrit), coupée en fin de phrase, sinon au mot."""
     d = " ".join(d.split())
     if len(d) <= maxi:
         return d
     i = max(d.rfind(". ", 0, maxi), d.rfind(" ? ", 0, maxi), d.rfind(" ! ", 0, maxi))
     if i > 40:
         return d[:i + 1].strip()
-    return d[:maxi - 1].rsplit(" ", 1)[0] + "…"
+    return d[:maxi].rsplit(" ", 1)[0].rstrip(" ,;:—(")
 
 
 def lire_gabarit(chemin):
@@ -225,10 +225,21 @@ def _reecrire_liens(texte, chemin, miroir):
     return re.sub(r'\b(href|src|action|poster)="([^"]*)"', attr, texte)
 
 
-def tete_langues(chemin):
+def tete_langues(chemin, L):
+    """LANGUES.LIENS (10/12/2026) : Bing lit d'abord <meta http-equiv="content-language"> et <html lang> (hreflang = indice faible)."""
     fr, ar = BASE + chemin, BASE + "ar/" + chemin
-    return (f'<link rel="alternate" hreflang="fr" href="{fr}">\n<link rel="alternate" hreflang="ar" href="{ar}">\n'
+    return (f'<meta http-equiv="content-language" content="{L}">\n<link rel="alternate" hreflang="fr" href="{fr}">\n<link rel="alternate" hreflang="ar" href="{ar}">\n'
             f'<link rel="alternate" hreflang="x-default" href="{fr}">')
+
+
+def lien_autre_langue(page, chemin, L, vers):
+    """LANGUES.LIENS (10/12/2026, même solution que Documents) : lien VISIBLE et lisible SANS script vers la même page dans l'autre
+    langue (avant, seul le bouton de langue fabriqué par assets/page.js y menait : Bing montrait la page arabe aux recherches
+    françaises). Texte dans la langue de la page (§ 73), placé juste avant le pied de page."""
+    if '<footer id="pied">' not in page:
+        raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : <footer id=\"pied\"> attendu (lien vers l'autre langue)")
+    hl, txt = ("fr", "هذه الصفحة بالفرنسية") if L == "ar" else ("ar", "Cette page en arabe")
+    return page.replace('<footer id="pied">', f'<p class="autre-langue wrap"><a href="{vers or "./"}" hreflang="{hl}" rel="alternate">{txt}</a></p>\n<footer id="pied">', 1)
 
 
 def versions(source, chemin, miroir, textes):
@@ -243,13 +254,16 @@ def versions(source, chemin, miroir, textes):
     titre_ar, desc_ar = tx.get("titre", "").strip(), tx.get("description", "").strip()
     if not titre_ar or not desc_ar:
         raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : titre ou description arabe manquant dans tools/textes-ar.json")
-    tete = tete_langues(chemin)
     vers_ar = racine + "ar/" + chemin                    # bouton de langue : adresse relative de l'autre version
     vers_fr = "../" + racine + chemin
 
     fr = retirer_langue(source, "ar")
     fr = fr.replace(m.group(0), f'<html lang="fr" dir="ltr" translate="no" data-racine="{racine}" data-langue-fixe="fr" data-autre-langue="{vers_ar}">', 1)
-    fr = fr.replace('<link rel="canonical"', tete + '\n<link rel="canonical"', 1)
+    fr = fr.replace('<link rel="canonical"', tete_langues(chemin, "fr") + '\n<link rel="canonical"', 1)
+    fr = lien_autre_langue(fr, chemin, "fr", vers_ar)
+    # LANGUES.LIENS (10/12/2026) : titre français <= 60 et description <= 155, sans « … »
+    fr = re.sub(r"<title>(.*?)</title>", lambda x: f"<title>{titre_seo(x.group(1), 60)}</title>", fr, count=1, flags=re.S)
+    fr = re.sub(r'<meta name="description" content="([^"]*)">', lambda x: f'<meta name="description" content="{desc_seo(x.group(1), 155)}">', fr, count=1)
     fr = re.sub(r'(<meta property="og:url" content="[^"]*">)', r'\1\n<meta property="og:locale" content="fr_FR">\n<meta property="og:locale:alternate" content="ar_AR">', fr, count=1)
 
     ar = retirer_langue(source, "fr")
@@ -267,7 +281,8 @@ def versions(source, chemin, miroir, textes):
     url_ar = BASE + "ar/" + chemin
     t, d = H.escape(titre_seo(titre_ar), quote=False), H.escape(desc_seo(desc_ar))
     og_t = H.escape(tx.get("og_titre") or titre_ar.split(" | ")[0])
-    ar = re.sub(r'<link rel="canonical" href="[^"]*">', lambda x: tete + f'\n<link rel="canonical" href="{url_ar}">', ar, count=1)
+    ar = re.sub(r'<link rel="canonical" href="[^"]*">', lambda x: tete_langues(chemin, "ar") + f'\n<link rel="canonical" href="{url_ar}">', ar, count=1)
+    ar = lien_autre_langue(ar, chemin, "ar", vers_fr)
     ar = re.sub(r'<meta property="og:url" content="[^"]*">',
                 lambda x: f'<meta property="og:url" content="{url_ar}">\n<meta property="og:locale" content="ar_AR">\n<meta property="og:locale:alternate" content="fr_FR">', ar, count=1)
     ar = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', "", ar, flags=re.S)   # FAQ Google écrite en français
@@ -323,12 +338,19 @@ def lire(rel):
 
 
 def sitemap(chemins, anciennes_dates, changes, aujourd_hui):
+    """LANGUES.LIENS (10/12/2026) : chaque page bilingue porte ses xhtml:link fr / ar / x-default (mêmes adresses que le <head>)."""
     lignes = []
     for c in chemins + ["ar/" + c for c in chemins] + ["video/"]:
         loc = BASE + c
         date = aujourd_hui if (c in changes or not anciennes_dates.get(loc)) else anciennes_dates[loc]
-        lignes.append(f"  <url><loc>{loc}</loc><lastmod>{date}</lastmod></url>")
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(lignes) + "\n</urlset>\n"
+        alt = ""
+        if c != "video/":
+            ch = c[3:] if c.startswith("ar/") else c
+            alt = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{u}"/>'
+                          for h, u in (("fr", BASE + ch), ("ar", BASE + "ar/" + ch), ("x-default", BASE + ch)))
+        lignes.append(f"  <url><loc>{loc}</loc><lastmod>{date}</lastmod>{alt}</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(lignes) + "\n</urlset>\n")
 
 
 def main(argv):

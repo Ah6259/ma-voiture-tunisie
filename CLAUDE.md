@@ -332,3 +332,11 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - **06/12/2026 — DESIGN.1 point 8 (« fais tous » d'Ahmed)** : accueil ramené de 13 tailles de texte à 7 au téléphone (12 · 13 · 14 · 16 · 17 nom du site · 18 · 21 px ;
   + 24 px pour le titre sur ordinateur) : bloc « DESIGN.1 point 8 » de fin d'assets/annonces.css + pied 13 px, petite ligne sous le nom 12 px, barème mobile 12 px
   (style.css). Test « DESIGN.1 point 8 » de tools/test_site.mjs. VERSION 20261206e, EN LIGNE le 06/12/2026 (capture avant / après validée par Ahmed).
+
+## 10/12/2026 — LANGUES.LIENS (Bing : la bonne langue pour chaque recherche, même réparation que Documents)
+- Cause : le <head> était juste (hreflang, canonical, lang) mais aucune page n'avait de lien <a> lisible SANS script vers l'autre langue
+  (bouton de langue fabriqué par assets/page.js) ; ni <meta http-equiv="content-language">, ni xhtml:link dans le plan du site ;
+  des titres > 60 et descriptions > 155 caractères. Bing ne prend hreflang que comme indice faible.
+- Réparation (générateur) : tools/construire.py (tete_langues + lien_autre_langue, titre_seo/desc_seo sans « … », plan du site), titres et descriptions FR réécrits dans tools/gabarits/ et tools/sources/echeances.html, style .autre-langue (assets/style.css, version 20261210a). Chaque page FR porte « Cette page en arabe », chaque page AR « هذه الصفحة بالفرنسية »
+  (<a href hreflang rel="alternate">, avant le pied de page, 44 px) ; content-language = lang ; titre FR <= 60 (AR <= 70), description 40-155, jamais « … ».
+- Test qui bloque : tools/test_site.mjs (bloc LANGUES.LIENS) — vérifié par sabotage. Contrôle en ligne commun : `outils visibilite/liens_langues.py <site> --pages 4`.
