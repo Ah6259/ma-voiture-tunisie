@@ -143,22 +143,38 @@
     "Trop cher": 18
    },
    "jour": "2026-12-10"
+  },
+  {
+   "annonces_utilisables": 824,
+   "annonces_estimees": 95,
+   "erreur_mediane_pct": 9.2,
+   "min_comparables": 3,
+   "ecart_km": 29999,
+   "ecart_annee": 2,
+   "par_niveau": {
+    "Excellente affaire": 9,
+    "Bonne affaire": 21,
+    "Prix correct": 33,
+    "Un peu cher": 19,
+    "Trop cher": 13
+   },
+   "jour": "2026-12-11"
   }
  ],
  "derniere": {
-  "annonces_utilisables": 861,
-  "annonces_estimees": 115,
-  "erreur_mediane_pct": 9.3,
+  "annonces_utilisables": 824,
+  "annonces_estimees": 95,
+  "erreur_mediane_pct": 9.2,
   "min_comparables": 3,
   "ecart_km": 29999,
   "ecart_annee": 2,
   "par_niveau": {
-   "Excellente affaire": 11,
-   "Bonne affaire": 22,
-   "Prix correct": 41,
-   "Un peu cher": 23,
-   "Trop cher": 18
+   "Excellente affaire": 9,
+   "Bonne affaire": 21,
+   "Prix correct": 33,
+   "Un peu cher": 19,
+   "Trop cher": 13
   },
-  "jour": "2026-12-10"
+  "jour": "2026-12-11"
  }
 }
