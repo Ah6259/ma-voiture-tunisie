@@ -57,6 +57,8 @@
         return { etat: r.etat === "ok" ? "ok" : r.etat === "reseau" ? "reseau" : "inconnu", fin: r.fin, code: r.code };
       });
     },
+    // § 87.2 : « J'ai payé » touché = Pass ouvert 24 h (pass.js lit « pass-provisoire ») : état du Pass et calculs redessinés
+    ouvrirProvisoire: function () { annoncerPass(); },
     // code de la commande activé : le Pass s'ouvre sur ce téléphone
     passOuvert: function (r) {
       ecrirePass({ code: r.code, fin: r.fin, verifie: Date.now() });

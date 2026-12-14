@@ -51,8 +51,18 @@ function lirePass() {
 function ecrirePass(p) {
   try { if (p) localStorage.setItem(PASS.cle, JSON.stringify(p)); else localStorage.removeItem(PASS.cle); } catch (e) {}
 }
-function passActif() { const p = lirePass(); return !!p && Date.parse(p.fin) > Date.now(); }
-function finPass() { const p = lirePass(); return p ? p.fin : ""; }
+// § 87.2 (14 décembre 2026, oui d'Ahmed) : Pass ouvert « en confiance » pendant 24 h dès « J'ai payé » (mémoire « pass-provisoire » écrite par
+// le module commun pass-commun.js : { site, code, debut, fin } en millisecondes). Fermé tout seul à la fin, jamais plus de 24 h ; le code gardé
+// n'est jamais touché : quand Ahmed confirme le paiement, le vrai code (12 mois) prend le relais.
+function passProvisoire() {
+  try {
+    const p = JSON.parse(localStorage.getItem("pass-provisoire") || "null"), r = p && p.site === "voiture" ? p.fin - Date.now() : 0;
+    return r > 0 && r <= 864e5 + 6e4 ? p : null;
+  } catch (e) { return null; }
+}
+function codeActif() { const p = lirePass(); return !!p && Date.parse(p.fin) > Date.now(); }
+function passActif() { return codeActif() || !!passProvisoire(); }
+function finPass() { const p = lirePass(), v = passProvisoire(); return codeActif() ? p.fin : v ? new Date(v.fin).toISOString() : (p ? p.fin : ""); }
 
 /* ---- anciens essais de 30 jours (sans code) : plus aucun nouveau depuis le 20 octobre 2026, un essai commencé va jusqu'à sa fin ---- */
 function debutEssai() {
@@ -206,6 +216,7 @@ function noterFinPass() {
 // { type: "proche" | "fini", fin } ou null
 function etatRappel() {
   const r = lireRappel(), maintenant = Date.now();
+  if (passProvisoire() && !codeActif()) return null;   // § 87.2 : Pass ouvert 24 h en attendant le paiement : pas de rappel de fin
   if (passActif()) {
     const fin = lirePass().fin, proche = Date.parse(fin) - maintenant <= 7 * 864e5;   // Pass de 12 mois : 7 jours avant
     return proche && r.vu !== aujourdhui() ? { type: "proche", fin } : null;

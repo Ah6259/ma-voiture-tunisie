@@ -27,11 +27,11 @@ const check = (desc, ok) => { total++; if (ok) console.log("OK   " + desc); else
   const pb = verifierSite(root);
   check("textes communs du parcours d'achat = module commun (data-pc), aucun écrit à la main" + (pb.length ? " : " + pb.slice(0, 3).join(" | ") : ""), !pb.length); }
 { // 06/12/2026 (étude « Pass sans achat », « plus de confiance ») : formulaire d'achat JUSTE sous le prix (offre), avant « Comment ça marche ? »,
-  // « J'ai un code » toujours avant l'offre ; vendeur nommé (Clicvia, clicvia.com) dans l'étape de paiement ; FR et AR
+  // § 87 (14/12/2026) : « J'ai un code » APRÈS le formulaire ; vendeur nommé (Clicvia, clicvia.com) dans l'étape de paiement ; FR et AR
   for (const f of ["pass/index.html", "ar/pass/index.html"]) {
     const h = lire(f), iForm = h.indexOf('id="pass-form"'), iOffre = h.search(/<section class="offre-pro" id="offre"/);
-    check(`${f} : formulaire d'achat juste sous l'offre (avant « Comment ça marche ? »), « J'ai un code » avant l'offre`,
-      iOffre > 0 && iForm > iOffre && h.indexOf('id="code-acces"') < iOffre && h.indexOf('class="etapes"') > iForm
+    check(`${f} : formulaire d'achat juste sous l'offre (avant « Comment ça marche ? »), « J'ai un code » après le formulaire (§ 87)`,
+      iOffre > 0 && iForm > iOffre && h.indexOf('id="code-acces"') > iForm && h.indexOf('class="etapes"') > iForm
       && !/<section\b/.test(h.slice(h.indexOf("</section>", iOffre), h.lastIndexOf("<section", iForm))));
     check(`${f} : « Comment ça marche ? » compact (§ 66) : replié au départ, titre + nombre d'étapes, détails dedans`,
       /<section class="carte comment-pass" id="comment-pass">\s*<details class="comment-pli"><summary><h2>[\s\S]{0,120}?(?:Comment ça marche|كيف يعمل)[\s\S]{0,80}?<\/h2><span class="comment-n">[\s\S]{0,80}?(?:étapes|خطوات)[\s\S]{0,40}?<\/summary>[\s\S]*?class="etapes"[\s\S]*?<\/details>\s*<\/section>/.test(h));
@@ -239,9 +239,19 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   for (const [nom, stockage] of Object.entries(ETATS)) {
     const { w, d } = await page("pass/index.html", { stockage });
     const bloc = d.getElementById("code-acces"), champ = bloc && bloc.querySelector("input[name=code]"), bouton = bloc && bloc.querySelector("button[type=submit]");
-    if (!visible(w, champ) || !visible(w, bouton) || !(bloc.compareDocumentPosition(d.getElementById("offre")) & 4)) mal.push(nom);
+    if (!visible(w, champ) || !visible(w, bouton) || !(d.getElementById("offre").compareDocumentPosition(bloc) & 4)) mal.push(nom);
   }
-  check(`Pass : case du code visible EN HAUT de pass/ (avant l'offre) dans tous les états ${mal}`, mal.length === 0);
+  check(`Pass : case du code visible sur pass/ (après l'offre et le formulaire, § 87) dans tous les états ${mal}`, mal.length === 0);
+  // § 87.2 (14/12/2026) : Pass ouvert « en confiance » 24 h dès « J'ai payé » (mémoire « pass-provisoire » du module commun) ;
+  // fermé tout seul à la fin, jamais plus de 24 h, jamais pour un autre site
+  { const tp = new Date(AUJ).getTime(), prov = (debut, fin, site = "voiture") => ({ "pass-provisoire": JSON.stringify({ site, code: "ABCD2345", debut, fin }) });
+    const actif = async stockage => (await page("pass/index.html", { stockage })).w.eval("passActif()");
+    check("§ 87 : « pass-provisoire » valide (moins de 24 h) -> Pass ouvert", await actif(prov(tp - 6e4, tp + 864e5 - 6e4)));
+    check("§ 87 : « pass-provisoire » terminé -> Pass fermé", !(await actif(prov(tp - 9e7, tp - 1e3))));
+    check("§ 87 : « pass-provisoire » de plus de 24 h (trafiqué) -> Pass fermé", !(await actif(prov(tp, tp + 3 * 864e5))));
+    check("§ 87 : « pass-provisoire » d'un autre site -> Pass fermé", !(await actif(prov(tp, tp + 36e5, "outils"))));
+    const wr = (await page("pass/index.html", { stockage: prov(tp - 6e4, tp + 864e5 - 6e4) })).w;
+    check("§ 87 : Pass ouvert 24 h seul -> aucun rappel de fin, aucune erreur (etatRappel)", wr.eval("(() => { try { return etatRappel() === null; } catch (e) { return false; } })()")); }
   const { w, d } = await page("pass/index.html", { stockage: ETATS["un autre code non payé gardé"] });
   const SEL = "sel-de-test", TOURS = 1000, LISTE = { sel: SEL, tours: TOURS, codes: [{ h: pbkdf2Sync("NEWC2345", SEL, TOURS, 32, "sha256").toString("hex"), fin: futur }] };
   Object.defineProperty(w, "crypto", { value: webcrypto, configurable: true });

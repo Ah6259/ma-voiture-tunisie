@@ -266,8 +266,11 @@ dl.paie dt{font-weight:800}
 dl.paie dd{margin:0;font-weight:700;min-width:0}
 .abo form{display:flex;flex-direction:column;gap:8px}
 .abo .abo-etiquette{font-weight:700;font-size:14px;margin:4px 0 0}
-.abo input:not([type]),.abo input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid var(--ligne);border-radius:12px;background:var(--carte);color:var(--texte);user-select:text;-webkit-user-select:text}
+.abo input:not([type]),.abo input[type=text],.abo input[type=email],.abo input[type=tel]{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid var(--ligne);border-radius:12px;background:var(--carte);color:var(--texte);user-select:text;-webkit-user-select:text}
 .abo input[name=telephone],.abo input[name=code]{direction:ltr}
+/* § 87 (14/12/2026) : Pass ouvert 24 h dès « J'ai payé » (textes ajoutés par le module commun sous le bouton vert) */
+.pass-provisoire-promesse{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--texte)}
+.pass-provisoire{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--p-clair,rgba(31,95,168,.12));color:var(--texte);font-weight:800;font-size:14px}
 html[dir="rtl"] .abo input[name=telephone],html[dir="rtl"] .abo input[name=code]{text-align:right}
 .abo input[name=code]{letter-spacing:.12em;text-transform:uppercase;font-weight:800}
 .abo input:focus{outline:0;border-color:var(--vert);box-shadow:0 0 0 4px var(--vert-clair)}

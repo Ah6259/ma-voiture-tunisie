@@ -7,6 +7,12 @@
 (function () {
   var ADRESSE = "https://formspree.io/f/mwlpakqj";
   var MAX = 1000;
+  // § 87 (14/12/2026) : chaque envoi vers Formspree compté dans GoatCounter (limite de 50 envois par mois du formulaire partagé) ;
+  // rien de personnel ; nos contrôles bloquent le compteur (§ 45)
+  var SITE_AVIS = "voiture";
+  function compterEnvoi() {
+    try { if (window.goatcounter && typeof window.goatcounter.count === "function") window.goatcounter.count({ path: "envoi-avis@" + SITE_AVIS, title: "Avis envoyé", event: true }); } catch (x) {}
+  }
   var ar = function () { return document.documentElement.lang === "ar"; };
   var T = function (fr, a) { return ar() ? a : fr; };
 
@@ -90,6 +96,7 @@
       fetch(ADRESSE, { method: "POST", body: donnees, headers: { "Accept": "application/json" } })
         .then(function (r) {
           if (!r.ok) throw new Error("HTTP " + r.status);
+          compterEnvoi();
           merci(mail);
         })
         .catch(function () {
