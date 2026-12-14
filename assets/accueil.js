@@ -37,6 +37,8 @@ function joursTexte(j) {
 function afficher() {
   const v = VOITURES[COURANTE];
   const liste = $("liste-echeances"), auj = new Date();
+  // lien d'une échéance (« vignette/ »…) compté depuis la racine de la langue : juste sur l'accueil ET sur /echeances/ (404 relevé par cliquer_tout, 14/12/2026)
+  const lienRacine = l => (/^\/ar\//.test(location.pathname) ? "/ar/" : "/") + l;
   const ech = v ? echeancesVoiture(v, auj) : [];
   if (!ech.length) {
     liste.innerHTML = `<li class="vide">${T("Remplissez au moins une date ci-dessus : vos échéances s'affichent ici aussitôt.", "املأ تاريخًا واحدًا على الأقل أعلاه: تظهر مواعيدك هنا فورًا.")}</li>`;
@@ -46,7 +48,7 @@ function afficher() {
         return `<li class="ech urgent inconnue"><span class="ic">${ICONES[e.type]}</span>
         <div><h3>${T(...NOMS[e.type])}</h3><p>${T("Date inconnue : en retard ?", "تاريخ غير معروف: متأخر؟")}</p><p>${T(e.detail.fr, e.detail.ar)}</p></div>
         <div class="reste"><b>?</b>${T("en retard ?", "متأخر؟")}</div>
-        ${e.lien ? `<a class="lien-ech" href="${e.lien}">${T("Tout savoir →", "← كل التفاصيل")}</a>` : ""}</li>`;
+        ${e.lien ? `<a class="lien-ech" href="${lienRacine(e.lien)}">${T("Tout savoir →", "← كل التفاصيل")}</a>` : ""}</li>`;
       }
       const j = joursEntre(auj, e.date);
       const montant = e.montant ? ` · ${dt(e.montant)}` : "";
@@ -54,13 +56,13 @@ function afficher() {
       return `<li class="ech ${etatEcheance(j)}"><span class="ic">${ICONES[e.type]}</span>
         <div><h3>${T(...NOMS[e.type])}</h3><p>${dateLisible(e.date, true)}${montant}${estime}</p><p>${T(e.detail.fr, e.detail.ar)}</p></div>
         <div class="reste">${joursTexte(j)}</div>
-        ${e.lien ? `<a class="lien-ech" href="${e.lien}">${T("Tout savoir →", "← كل التفاصيل")}</a>` : ""}</li>`;
+        ${e.lien ? `<a class="lien-ech" href="${lienRacine(e.lien)}">${T("Tout savoir →", "← كل التفاصيل")}</a>` : ""}</li>`;
     }).join("");
   }
   $("bouton-agenda").disabled = !ech.length;
   // onglets des voitures
   const ong = $("voitures-onglets");
-  ong.innerHTML = VOITURES.map((x, i) => `<button type="button" data-i="${i}" class="${i === COURANTE ? "on" : ""}">${x.nom ? x.nom.replace(/[<>&"]/g, "") : T("Voiture ", "سيارة ") + iso(i + 1)}</button>`).join("") +
+  ong.innerHTML = VOITURES.map((x, i) => `<button type="button" data-i="${i}" class="${i === COURANTE ? "on" : ""}" aria-pressed="${i === COURANTE}">${x.nom ? x.nom.replace(/[<>&"]/g, "") : T("Voiture ", "سيارة ") + iso(i + 1)}</button>`).join("") +
     (VOITURES.length < PASS.voituresMax ? `<button type="button" id="ajouter-voiture">${T("+ Ajouter une voiture", "+ إضافة سيارة")}</button>` : "");
   ong.hidden = !VOITURES.length;            // rien à choisir tant que la première voiture n'est pas remplie
   $("supprimer-voiture").hidden = VOITURES.length < 2;

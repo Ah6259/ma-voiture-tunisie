@@ -805,6 +805,12 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
   const ics = wi.fabriquerIcs ? wi.fabriquerIcs([{ id: "x", date: new wi.Date("2027-03-05T12:00:00"), titre: "معلوم الجولان", description: "اختبار" }]) : "";
   check("accueil arabe (ar/) : échéances calculées (vignette 05/03/2027), fichier agenda valide, liens « كل التفاصيل » vers ar/…", ji.length === 0 && /05\/03\/2027/.test(di.getElementById("liste-echeances").textContent)
     && /DTSTART;VALUE=DATE:20270305/.test(ics) && [...di.querySelectorAll("#liste-echeances a.lien-ech")].every(a => a.href.startsWith(BASE + "ar/")));
+  for (const lang of ["fr", "ar"]) {
+    const { d: de } = await page("echeances/index.html", { lang, stockage: { "mv-voitures-v1": VOITURE } });
+    const liens = [...de.querySelectorAll("#liste-echeances a.lien-ech")].map(a => a.href);
+    const rac = BASE + (lang === "ar" ? "ar/" : "");
+    check(`page ${lang} des échéances : liens « Tout savoir » vers la racine de la langue (jamais echeances/vignette/, 404)`, liens.length > 0 && liens.every(h => h.startsWith(rac) && !/echeances\//.test(h)));
+  }
 }
 
 // VIS.3 point 4 (27/11/2026) : l'accueil (FR et AR) garde au moins 450 / 350 mots lisibles SANS JavaScript (hors en-tête, menu et pied) :
