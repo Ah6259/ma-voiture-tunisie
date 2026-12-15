@@ -118,11 +118,56 @@ async function verifierCode(saisie) {
   const trouve = liste.codes.find(c => c && c.h === h);
   if (!trouve) return { etat: "inconnu", code };
   if (!(Date.parse(trouve.fin) > Date.now())) return { etat: "expire", fin: trouve.fin, code };
-  return { etat: "ok", fin: trouve.fin, code };
+  return { etat: "ok", fin: trouve.fin, code, h };
 }
+
+/* ---- COMPTEUR.TOUS (15 décembre 2026, § 77, oui d'Ahmed) : appareils comptés par code, code bloqué 7 jours si trop d'appareils ----
+   Le module commun (assets/pass-commun.js : PassCommun.compteur) demande au compteur GRATUIT https://pass-compteur.clicvia.com si CET
+   appareil a sa place (limite par formule : outils communs/pass-compteur/worker.js). Envoyé : les 32 premiers caractères de l'empreinte
+   du code (déjà publique dans donnees/pass.json), un numéro d'appareil tiré au hasard, la formule ; jamais le code, ni nom, ni téléphone.
+   Pages sans le module : il est chargé à la demande, seulement quand un code est vérifié. Compteur muet ou en panne = Pass ouvert
+   quand même (jamais punir un vrai client). Vérifié à l'activation d'un code (tapé ou essayé au retour : refusé = pas ouvert) et à
+   chaque revérification (refusé / bloqué = code effacé de cet appareil, sans attendre la réponse pour le reste de la page).
+   Le Pass de 24 h (§ 87.2) est compté par le module (réglage « compteur » de pass-reglages.js). */
+const PASS_COMPTEUR = { site: "voiture", formule: "Pass Ma voiture", chargement: 1500 };
+function chargerModulePass() {
+  if (window.PassCommun) return Promise.resolve();
+  return new Promise(ok => {
+    try {
+      const moi = document.querySelector('script[src*="assets/pass.js"]'), s = document.createElement("script");
+      s.src = moi ? moi.getAttribute("src").replace("assets/pass.js", "assets/pass-commun.js") : (document.documentElement.dataset.racine || "") + "assets/pass-commun.js";
+      s.onload = s.onerror = () => ok();
+      document.head.appendChild(s);
+      setTimeout(ok, PASS_COMPTEUR.chargement);
+    } catch (e) { ok(); }
+  });
+}
+// -> { etat: "ok" | "refuse" | "bloque" | "panne", limite, jusqua }
+async function appareilAdmis(h) {
+  try {
+    await chargerModulePass();
+    return window.PassCommun && window.PassCommun.compteur ? await window.PassCommun.compteur(PASS_COMPTEUR.site, h, PASS_COMPTEUR.formule) : { etat: "panne" };
+  } catch (e) { return { etat: "panne" }; }
+}
+// résultat « ok » de verifierCode -> le même, ou { etat: "refuse" | "bloque", limite, jusqua, fin, code } (appareil en trop)
+async function admettreAppareil(r) {
+  if (r.etat !== "ok") return r;
+  const c = await appareilAdmis(r.h);
+  return c.etat === "refuse" || c.etat === "bloque" ? { etat: c.etat, limite: c.limite, jusqua: c.jusqua, fin: r.fin, code: r.code } : r;
+}
+// revérification : code refusé ou bloqué sur cet appareil = effacé (réponse attendue à part)
+function controlerAppareil(code, h) {
+  appareilAdmis(h).then(c => {
+    const p = lirePass();
+    if ((c.etat === "refuse" || c.etat === "bloque") && p && p.code === code) { ecrirePass(null); annoncerPass(); }
+  });
+}
+// empreinte d'un code (Pass de 24 h : demandée par le module, réglage « compteur ») ; message du refus dans la langue voulue
+async function empreinteDuCode(code) { const l = await chargerListePass(); return empreinteCode(normaliserCode(code), l.sel, l.tours); }
+function messageAppareil(r, l) { return window.PassCommun && window.PassCommun.messageCompteur ? window.PassCommun.messageCompteur(r, l) : ""; }
 function annoncerPass() { document.dispatchEvent(new Event("pass")); }
 async function activerCode(saisie) {
-  const r = await verifierCode(saisie);
+  const r = await admettreAppareil(await verifierCode(saisie));
   if (r.etat === "ok") { ecrirePass({ code: r.code, fin: r.fin, verifie: Date.now() }); annoncerPass(); }
   return r;
 }
@@ -133,7 +178,7 @@ async function reverifierPass() {
   if (Date.now() - (+p.verifie || 0) < 3600000 && Date.parse(p.fin) > Date.now()) return;
   const avant = passActif();
   const r = await verifierCode(p.code);
-  if (r.etat === "ok") ecrirePass({ code: p.code, fin: r.fin, verifie: Date.now() });
+  if (r.etat === "ok") { ecrirePass({ code: p.code, fin: r.fin, verifie: Date.now() }); controlerAppareil(p.code, r.h); }
   else if (r.etat === "inconnu" || r.etat === "expire" || r.etat === "forme") ecrirePass(null);   // arrêté, expiré : nettoyé
   // "reseau" / "impossible" : on garde le code jusqu'à son heure de fin connue
   if (avant !== passActif() || r.etat === "ok" && r.fin !== p.fin) annoncerPass();
@@ -176,7 +221,10 @@ function brancherCodeAcces() {
       inconnu: ["Code non reconnu. Vérifiez-le ; si vous venez de le recevoir, réessayez dans 10 minutes.", "رمز غير معروف. تثبّت منه؛ إن وصلك للتو، أعد المحاولة بعد " + isoP("10") + " دقائق."],
       expire: ["Ce code a expiré le " + finLisible(r.fin) + ". Pour continuer, demandez un nouveau Pass ci-dessous.", "انتهت صلاحية هذا الرمز في " + finLisible(r.fin, true) + ". للمواصلة، اطلب باقة جديدة أسفله."],
       reseau: ["Pas de connexion : vérifiez Internet et réessayez.", "لا يوجد اتصال: تحقّق من الإنترنت وأعد المحاولة."],
-      impossible: ["Votre navigateur ne peut pas vérifier le code : mettez-le à jour ou essayez Chrome.", "متصفحك لا يستطيع التثبت من الرمز: حدّثه أو جرّب ⁨Chrome⁩."]
+      impossible: ["Votre navigateur ne peut pas vérifier le code : mettez-le à jour ou essayez Chrome.", "متصفحك لا يستطيع التثبت من الرمز: حدّثه أو جرّب ⁨Chrome⁩."],
+      // COMPTEUR.TOUS : appareil en trop / code bloqué (texte commun du module)
+      refuse: [messageAppareil(r, "fr"), messageAppareil(r, "ar")],
+      bloque: [messageAppareil(r, "fr"), messageAppareil(r, "ar")]
     }[r.etat];
     statut.className = r.etat === "ok" ? "ok" : "err";
     statut.textContent = T(M[0], M[1]);

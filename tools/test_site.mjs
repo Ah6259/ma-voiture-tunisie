@@ -263,6 +263,46 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   const garde = JSON.parse(w.localStorage.getItem("mv-pass-v1") || "{}");
   check("Pass : le code tapé REMPLACE l'ancien code gardé (nouveau code, nouvelle date de fin, Pass actif)", garde.code === "NEWC2345" && garde.fin === futur && w.eval("passActif()"));
   check("Pass : plus d'« essai gratuit » annoncé (décision d'Ahmed du 20/10/2026)", !/essai gratuit|تجربة مجانية/i.test(d.getElementById("offre").textContent));
+  // COMPTEUR.TOUS (15 décembre 2026) : 3 appareils au plus par code (Pass famille ; compteur pass-compteur.clicvia.com, module commun) ; panne = ouvert
+  { const essai = async reponse => {
+      const x = await page("pass/index.html"); x.w.envoisCompteur = [];
+      Object.defineProperty(x.w, "crypto", { value: webcrypto, configurable: true });
+      x.w.fetch = async (u, o) => {
+        if (/pass-compteur\.clicvia\.com/.test(u)) { x.w.envoisCompteur.push(JSON.parse(o.body)); if (!reponse) throw new Error("panne"); return { ok: true, json: async () => reponse }; }
+        return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) };
+      };
+      const f = x.d.getElementById("code-form"); f.querySelector("input[name=code]").value = "newc-2345";
+      f.dispatchEvent(new x.w.Event("submit", { bubbles: true, cancelable: true }));
+      const st = x.d.getElementById("code-status");
+      for (let i = 0; i < 100 && (!st.textContent || /Vérification/.test(st.textContent)); i++) await new Promise(r => setTimeout(r, 20));
+      return { w: x.w, st, garde: JSON.parse(x.w.localStorage.getItem("mv-pass-v1") || "null") };
+    };
+    const hh = pbkdf2Sync("NEWC2345", SEL, TOURS, 32, "sha256").toString("hex");
+    let x = await essai({ etat: "ok", limite: 3 }); const b = x.w.envoisCompteur[0] || {};
+    check("compteur : seulement site + début de l'empreinte du code + appareil au hasard + formule (jamais le code) : " + JSON.stringify(b),
+      x.w.envoisCompteur.length === 1 && b.site === "voiture" && b.id === hh.slice(0, 32) && /^[0-9a-f]{32}$/.test(b.appareil) && b.formule === "Pass Ma voiture"
+      && !/NEWC|2345/.test(JSON.stringify(b)) && x.w.localStorage.getItem("pass-appareil") === b.appareil && x.garde && x.garde.code === "NEWC2345");
+    x = await essai({ etat: "refuse", limite: 3 });
+    check("compteur : 4e appareil refusé = Pass NON ouvert, message « déjà utilisé sur 3 appareils »", !x.garde && x.st.className === "err" && /déjà utilisé sur 3 appareils/.test(x.st.textContent));
+    x = await essai({ etat: "bloque", limite: 3 });
+    check("compteur : code bloqué = Pass NON ouvert, message « bloqué pour 7 jours »", !x.garde && /bloqué pour 7 jours/.test(x.st.textContent));
+    x = await essai(null);
+    check("compteur en panne : le Pass s'ouvre quand même", x.garde && x.garde.code === "NEWC2345");
+    const y = await page("pass/index.html"); Object.defineProperty(y.w, "crypto", { value: webcrypto, configurable: true });
+    y.w.fetch = async () => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) });
+    const R = y.w.PassCommun.reglage.compteur, id = R && await R.id("NEWC-2345");
+    check("Pass de 24 h (§ 87.2) compté aussi : réglage « compteur » (empreinte du code, formule Pass Ma voiture)", R && R.formule === "Pass Ma voiture" && id === hh);
+    y.w.fetch = async u => /pass-compteur/.test(u) ? { ok: true, json: async () => ({ etat: "refuse", limite: 3 }) } : { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) };
+    const ret = await y.w.PassCommun.reglage.essayerCode("NEWC-2345");
+    check("retour sur pass/ (commande payée essayée toute seule) : appareil en trop = « refuse » (dit par le module), Pass pas ouvert", ret && ret.etat === "refuse" && !y.w.localStorage.getItem("mv-pass-v1"));
+    const z = await page(ACC, { stockage: { "mv-pass-v1": JSON.stringify({ code: "NEWC2345", fin: futur, verifie: 0 }) } });
+    Object.defineProperty(z.w, "crypto", { value: webcrypto, configurable: true });
+    z.w.fetch = async () => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) });
+    z.w.PassCommun = { compteur: () => Promise.resolve({ etat: "bloque", limite: 3 }) };
+    await z.w.eval("reverifierPass()"); await new Promise(r => setTimeout(r, 100));
+    check("revérification sur l'accueil : code bloqué = effacé de cet appareil", !z.w.localStorage.getItem("mv-pass-v1"));
+    const sans = PAGES.filter(p => /assets\/pass\.js/.test(lire(p)) && !/connect-src[^;"]*https:\/\/pass-compteur\.clicvia\.com/.test(lire(p)));
+    check("CSP : chaque page qui charge pass.js autorise https://pass-compteur.clicvia.com (connect-src) " + sans.slice(0, 5), sans.length === 0); }
   const r = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE, "mv-essai-v1": ETATS["essai fini"]["mv-essai-v1"], "mv-pass-v1": ETATS["un code expiré gardé"]["mv-pass-v1"] } });
   clic(r.d, "#ajouter-voiture");
   const enc = r.d.getElementById("encart-voitures");
@@ -679,6 +719,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
 { const brut = lireSource("a-propos/index.html"), ap = brut.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[\u00a0\u2066-\u2069]/g, " ").replace(/\s+/g, " ");
   const acc = lireSource(ACC), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
   const FONCTIONS = [
+    ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 3 appareils : un code du Pass Ma voiture s'ouvre sur 3 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
     ["rappels .ics dans l'agenda", /\.ics|text\/calendar/.test(js), /Rappels dans l'agenda : un fichier « \.ics »/],
     ["vignette", existsSync(join(root, "vignette/index.html")), /Vignette : le barème, la date limite/],

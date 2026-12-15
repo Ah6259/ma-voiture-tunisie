@@ -53,12 +53,16 @@
     pourActiver: function (c) { return "action: paye ; nom: " + c.nom + " ; telephone: " + c.tel + " ; email: " + c.email + " ; code: " + c.code; },
     // retour sur la page : même vérification que la case « J'ai un code » ; seul « reseau » est dit « pas de connexion »
     essayerCode: function (code) {
-      return verifierCode(code).then(function (r) {
+      // COMPTEUR.TOUS (15 décembre 2026) : appareil en trop / code bloqué = dit par le module (refuse, bloque), Pass pas ouvert
+      return verifierCode(code).then(admettreAppareil).then(function (r) {
+        if (r.etat === "refuse" || r.etat === "bloque") return r;
         return { etat: r.etat === "ok" ? "ok" : r.etat === "reseau" ? "reseau" : "inconnu", fin: r.fin, code: r.code };
       });
     },
     // § 87.2 : « J'ai payé » touché = Pass ouvert 24 h (pass.js lit « pass-provisoire ») : état du Pass et calculs redessinés
     ouvrirProvisoire: function () { annoncerPass(); },
+    // COMPTEUR.TOUS (15 décembre 2026) : le Pass de 24 h occupe aussi une place d'appareil (empreinte du code : pass.js ; panne = reste ouvert)
+    compteur: { id: function (code) { return empreinteDuCode(code); }, formule: PASS_COMPTEUR.formule },
     // code de la commande activé : le Pass s'ouvre sur ce téléphone
     passOuvert: function (r) {
       ecrirePass({ code: r.code, fin: r.fin, verifie: Date.now() });
