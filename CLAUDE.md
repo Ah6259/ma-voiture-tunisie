@@ -343,3 +343,9 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 
 ## 15/12/2026 — COMPTEUR.TOUS : 2 appareils au plus par code (§ 77, oui d'Ahmed ; 2 et non 3 : décision d'Ahmed 15/12)
 - Compteur GRATUIT https://pass-compteur.clicvia.com (projets-ahmed : `outils communs/pass-compteur/`) appelé par le module commun (`PassCommun.compteur`, version 2026-12-15a) depuis le bloc « COMPTEUR.TOUS » de `assets/pass.js` : à l'activation d'un code (refusé = rien gardé, message « déjà utilisé sur 3 appareils » / « bloqué pour 7 jours ») et à chaque revérification (refusé / bloqué = code effacé de l'appareil) ; Pass de 24 h compté par le réglage `compteur` de `pass-reglages.js`. Envoyé : début de l'empreinte du code + numéro d'appareil au hasard + formule. Panne = Pass ouvert. Module chargé à la demande sur les pages sans lui. CSP `connect-src` + `https://pass-compteur.clicvia.com` sur toutes les pages qui chargent pass.js (test). Ligne dans « Comment fonctionne le site ? ».
+
+## 15/12/2026 — Liens vers Documents Tunisie dans la bonne langue (LIENS.SITES)
+- achat-vente : cartes « Contrat de vente de voiture » et « Procuration pour conduire » doublées en `<a data-l="fr">` (-> documents.clicvia.com/fr/…) et
+  `<a data-l="ar">` (-> racine arabe) ; + ligne « Aussi, gratuits à remplir » (vente-moto, procuration). Accueil : ligne sous les annonces (contrat voiture / moto).
+  Location : ligne « procuration de conduite ». Clics `lien-site/documents-…`. Test dans test_site.mjs. Reste : /echeances/ (lien racine arabe sur la page
+  française) — page tenue par un autre assistant le 15/12, à corriger de la même façon.
