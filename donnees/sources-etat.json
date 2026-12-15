@@ -1,18 +1,18 @@
 {
  "tayara": {
-  "erreur": "Bloque: HTTP 503 sur https://www.tayara.tn/listing/c/v%C3%A9hicules/?page=286",
-  "panne_depuis": "2026-12-14",
-  "dernier_succes": "2026-12-13",
-  "annonces": 5824
+  "erreur": null,
+  "panne_depuis": null,
+  "dernier_succes": "2026-12-15",
+  "annonces": 5857
  },
  "tunisie_annonce": {
-  "dernier_succes": "2026-12-14",
+  "dernier_succes": "2026-12-15",
   "annonces": 212,
   "panne_depuis": null,
   "erreur": null
  },
  "affare": {
-  "dernier_succes": "2026-12-14",
+  "dernier_succes": "2026-12-15",
   "annonces": 15,
   "panne_depuis": null,
   "erreur": null
