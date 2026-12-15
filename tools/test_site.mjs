@@ -263,7 +263,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   const garde = JSON.parse(w.localStorage.getItem("mv-pass-v1") || "{}");
   check("Pass : le code tapé REMPLACE l'ancien code gardé (nouveau code, nouvelle date de fin, Pass actif)", garde.code === "NEWC2345" && garde.fin === futur && w.eval("passActif()"));
   check("Pass : plus d'« essai gratuit » annoncé (décision d'Ahmed du 20/10/2026)", !/essai gratuit|تجربة مجانية/i.test(d.getElementById("offre").textContent));
-  // COMPTEUR.TOUS (15 décembre 2026) : 3 appareils au plus par code (Pass famille ; compteur pass-compteur.clicvia.com, module commun) ; panne = ouvert
+  // COMPTEUR.TOUS (15 décembre 2026) : 2 appareils au plus par code (décision d'Ahmed 15/12 ; compteur pass-compteur.clicvia.com, module commun) ; panne = ouvert
   { const essai = async reponse => {
       const x = await page("pass/index.html"); x.w.envoisCompteur = [];
       Object.defineProperty(x.w, "crypto", { value: webcrypto, configurable: true });
@@ -278,13 +278,13 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
       return { w: x.w, st, garde: JSON.parse(x.w.localStorage.getItem("mv-pass-v1") || "null") };
     };
     const hh = pbkdf2Sync("NEWC2345", SEL, TOURS, 32, "sha256").toString("hex");
-    let x = await essai({ etat: "ok", limite: 3 }); const b = x.w.envoisCompteur[0] || {};
+    let x = await essai({ etat: "ok", limite: 2 }); const b = x.w.envoisCompteur[0] || {};
     check("compteur : seulement site + début de l'empreinte du code + appareil au hasard + formule (jamais le code) : " + JSON.stringify(b),
       x.w.envoisCompteur.length === 1 && b.site === "voiture" && b.id === hh.slice(0, 32) && /^[0-9a-f]{32}$/.test(b.appareil) && b.formule === "Pass Ma voiture"
       && !/NEWC|2345/.test(JSON.stringify(b)) && x.w.localStorage.getItem("pass-appareil") === b.appareil && x.garde && x.garde.code === "NEWC2345");
-    x = await essai({ etat: "refuse", limite: 3 });
-    check("compteur : 4e appareil refusé = Pass NON ouvert, message « déjà utilisé sur 3 appareils »", !x.garde && x.st.className === "err" && /déjà utilisé sur 3 appareils/.test(x.st.textContent));
-    x = await essai({ etat: "bloque", limite: 3 });
+    x = await essai({ etat: "refuse", limite: 2 });
+    check("compteur : 3e appareil refusé = Pass NON ouvert, message « déjà utilisé sur 2 appareils »", !x.garde && x.st.className === "err" && /déjà utilisé sur 2 appareils/.test(x.st.textContent));
+    x = await essai({ etat: "bloque", limite: 2 });
     check("compteur : code bloqué = Pass NON ouvert, message « bloqué pour 7 jours »", !x.garde && /bloqué pour 7 jours/.test(x.st.textContent));
     x = await essai(null);
     check("compteur en panne : le Pass s'ouvre quand même", x.garde && x.garde.code === "NEWC2345");
@@ -719,7 +719,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
 { const brut = lireSource("a-propos/index.html"), ap = brut.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[\u00a0\u2066-\u2069]/g, " ").replace(/\s+/g, " ");
   const acc = lireSource(ACC), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
   const FONCTIONS = [
-    ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 3 appareils : un code du Pass Ma voiture s'ouvre sur 3 appareils au plus/],
+    ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Ma voiture s'ouvre sur 2 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
     ["rappels .ics dans l'agenda", /\.ics|text\/calendar/.test(js), /Rappels dans l'agenda : un fichier « \.ics »/],
     ["vignette", existsSync(join(root, "vignette/index.html")), /Vignette : le barème, la date limite/],
