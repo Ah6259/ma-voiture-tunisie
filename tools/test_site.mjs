@@ -21,6 +21,12 @@ const lireSource = f => f === ACC && existsSync(join(root, "tools/sources/echean
   : f === "a-propos/index.html" && existsSync(join(root, "tools/modele-video.html")) ? lire("tools/modele-video.html") : lire(f);
 let erreurs = 0, total = 0;
 const check = (desc, ok) => { total++; if (ok) console.log("OK   " + desc); else { erreurs++; console.log("FAIL " + desc); } };
+{ // 15/12/2026 (Ahmed : photos vides) : Tayara renvoie ses photos vers cdn.tayara.tn ; la CSP doit l'autoriser, sinon vignettes vides
+  for (const f of ["index.html", "achat-vente/index.html", "marche/index.html", "ar/index.html"]) {
+    const csp = (lire(f).match(/img-src[^;"]*/) || [""])[0];
+    check(`${f} : la CSP autorise les photos de Tayara (www + cdn.tayara.tn)`, csp.includes("https://www.tayara.tn") && csp.includes("https://cdn.tayara.tn"));
+  }
+}
 { // 30/11/2026 (Ahmed : « tous les sites ont la même chose ») : textes communs du parcours d'achat = ceux du module (bloc PARCOURS de
   // assets/pass-commun.js), écrits dans des éléments data-pc ; aucun message WhatsApp ni texte commun écrit à la main (pages et scripts)
   const { verifierSite } = await import((await import("node:url")).pathToFileURL(join(root, "tools/pass_commun_textes.mjs")).href);
