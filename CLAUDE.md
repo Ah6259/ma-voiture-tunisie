@@ -349,3 +349,6 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   `<a data-l="ar">` (-> racine arabe) ; + ligne « Aussi, gratuits à remplir » (vente-moto, procuration). Accueil : ligne sous les annonces (contrat voiture / moto).
   Location : ligne « procuration de conduite ». Clics `lien-site/documents-…`. Test dans test_site.mjs. Reste : /echeances/ (lien racine arabe sur la page
   française) — page tenue par un autre assistant le 15/12, à corriger de la même façon.
+
+## 16/12/2026 — Photos vides (capture d'Ahmed)
+- Tayara renvoie (301) ses photos `www.tayara.tn/mediaGateway/...` vers `cdn.tayara.tn` : bloqué par la CSP img-src -> vignettes vides. `https://cdn.tayara.tn` ajouté dans construire.py (27 pages) + test « la CSP autorise les photos de Tayara » de test_site.mjs. Vérifié en ligne : 0 vignette vide (marche/ et accueil). Nouvelle source d'images = l'ajouter à la CSP ET au test.
