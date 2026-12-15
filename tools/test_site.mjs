@@ -405,7 +405,7 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
     && d.querySelectorAll("#papiers li").length === 8 && d.querySelector('a[href="https://documents.clicvia.com/fr/vente-voiture/"]'));
 }
 // 15/12/2026 (LIENS.SITES) : liens vers documents.clicvia.com dans la langue de la page (fr/ sur la page française, racine arabe sur ar/), clic compté
-for (const [chemin, slugs] of [["achat-vente/", ["vente-voiture", "procuration-conduite-vehicule", "vente-moto", "procuration"]], ["", ["vente-voiture", "vente-moto"]], ["location/", ["procuration-conduite-vehicule"]]]) {
+for (const [chemin, slugs] of [["achat-vente/", ["vente-voiture", "procuration-conduite-vehicule", "vente-moto", "procuration"]], ["", ["vente-voiture", "vente-moto"]], ["location/", ["procuration-conduite-vehicule"]], ["echeances/", ["vente-voiture"]]]) {
   const fr = lire(chemin + "index.html"), ar = lire("ar/" + chemin + "index.html");
   check(`${chemin || "accueil"} : liens vers les modèles de Documents (${slugs.join(", ")}) une fois, FR -> fr/, AR -> racine, clic compté lien-site/…`,
     slugs.every(s => fr.split(`href="https://documents.clicvia.com/fr/${s}/"`).length === 2 && ar.split(`href="https://documents.clicvia.com/${s}/"`).length === 2)
