@@ -351,4 +351,4 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   française) — page tenue par un autre assistant le 15/12, à corriger de la même façon.
 
 ## 16/12/2026 — Photos vides (capture d'Ahmed)
-- Tayara renvoie (301) ses photos `www.tayara.tn/mediaGateway/...` vers `cdn.tayara.tn` : bloqué par la CSP img-src -> vignettes vides. `https://cdn.tayara.tn` ajouté dans construire.py (27 pages) + test « la CSP autorise les photos de Tayara » de test_site.mjs. Vérifié en ligne : 0 vignette vide (marche/ et accueil). Nouvelle source d'images = l'ajouter à la CSP ET au test.
+- 16/12/2026 — Photos vides (capture d'Ahmed) : une source d'annonces renvoie (301) ses photos vers un autre sous-domaine, bloqué par la CSP img-src -> vignettes vides ; le sous-domaine a été ajouté à la CSP (construire.py, 27 pages) + test « la CSP autorise les photos de cette source » de test_site.mjs. Nouvelle source d'images = l'ajouter à la CSP ET au test. (Nom du site jamais écrit ici : le test des noms concurrents lit ce fichier.)
