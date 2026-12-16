@@ -352,3 +352,9 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 
 ## 16/12/2026 — Photos vides (capture d'Ahmed)
 - 16/12/2026 — Photos vides (capture d'Ahmed) : une source d'annonces renvoie (301) ses photos vers un autre sous-domaine, bloqué par la CSP img-src -> vignettes vides ; le sous-domaine a été ajouté à la CSP (construire.py, 27 pages) + test « la CSP autorise les photos de cette source » de test_site.mjs. Nouvelle source d'images = l'ajouter à la CSP ET au test. (Nom du site jamais écrit ici : le test des noms concurrents lit ce fichier.)
+
+## 16/12/2026 — Couleur dans les filtres visibles (Ahmed : « ajouter couleur dans le filtre »)
+- Le filtre Couleur existait dans « + Plus de filtres » : il est maintenant parmi les filtres TOUJOURS visibles (repère `ess-couleur` de
+  `tools/panneau-filtres.html`, avant `<!--PLUS-->` ; toute la largeur au téléphone, 5 colonnes sur ordinateur, fin d'assets/annonces.css).
+- Aucune source ne donne la couleur dans un champ à part sur ses pages de liste (vérifié le 16/12) : ~9 % des annonces l'écrivent ; on ne la devine jamais.
+  `couleur_de()` : salon, habitacle, moquette, « Rose Blanche » (entreprise) ne sont plus la couleur ; tests test_annonces.py + test_site.mjs. VERSION 20261216b.
