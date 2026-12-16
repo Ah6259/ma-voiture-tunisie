@@ -95,7 +95,7 @@ const MENU_SITE = [
           <a href="${P}echeances/#avis">${T("Votre avis", "رأيك")}</a>
         <a href="https://code.clicvia.com/" rel="noopener" target="_blank" data-compteur="lien-site/code-route">${T("Code de la route", "قانون الطرقات")}</a>
         <a href="https://auto-ecoles.clicvia.com/" rel="noopener" target="_blank" data-compteur="lien-site/auto-ecoles">${T("Auto-écoles", "مدارس تعليم السياقة")}</a>
-        <a href="https://clicvia.com/" rel="noopener" target="_blank">${T("Tous nos services", "كل خدماتنا")}</a>
+        <a href="${T("https://clicvia.com/", "https://clicvia.com/ar/")}" rel="noopener" target="_blank">${T("Tous nos services", "كل خدماتنا")}</a>
         <a href="${T("https://clicvia.com/confidentialite/", "https://clicvia.com/ar/confidentialite/")}" rel="noopener" target="_blank">${T("Confidentialité", "الخصوصية")}</a>
         <a href="${T("https://clicvia.com/conditions/", "https://clicvia.com/ar/conditions/")}" rel="noopener" target="_blank">${T("Conditions d'utilisation", "شروط الاستعمال")}</a>
         </nav>

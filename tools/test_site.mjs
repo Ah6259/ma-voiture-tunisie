@@ -1126,5 +1126,36 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     vues >= 28 && !pb.length && /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(plan));
 }
 
+// § 73 (16/12/2026, robot liens-sites de projets-ahmed) : un lien vers un AUTRE de nos sites = même langue que la page
+// (Documents : arabe à la racine, français sous /fr/ ; les autres : arabe sous /ar/ ; annuaires : accueil, gouvernorats, métiers seulement)
+{
+  const ICI73 = "voiture.clicvia.com";
+  const AR_SOUS_AR = new Set(["clicvia.com", "immobilier.clicvia.com", "prix-eau.clicvia.com", "hygiene.clicvia.com", "concours.clicvia.com",
+    "appels-offres.clicvia.com", "tendances.clicvia.com", "code.clicvia.com", "outils.clicvia.com", "voiture.clicvia.com", "comptes.clicvia.com", "eau.clicvia.com"]);
+  const ANNU = new Set(["pros.clicvia.com", "auto-ecoles.clicvia.com", "avocats.clicvia.com", "comptables.clicvia.com", "mariage.clicvia.com", "entreprises.clicvia.com"]);
+  const malLangue = (href, l, ici) => {
+    let u; try { u = new URL(href); } catch (e) { return false; }
+    if (u.host === ici || u.search) return false;
+    const p = u.pathname, a = p.startsWith("/ar/"), f = p.startsWith("/fr/");
+    if (u.host === "documents.clicvia.com") return l === "ar" ? f : !f;
+    if (AR_SOUS_AR.has(u.host) || (ANNU.has(u.host) && /^\/(?:ar\/)?(?:(?:gouvernorat|metier|chiffres)\/.*)?$/.test(p))) return l === "ar" ? !a : a;
+    return false;
+  };
+  const mal73 = [];
+  (function voir(d) {
+    for (const n of readdirSync(join(root, d))) {
+      if (["node_modules", ".git", "tools", "donnees", "data"].includes(n)) continue;
+      const p = d ? d + "/" + n : n;
+      if (statSync(join(root, p)).isDirectory()) voir(p);
+      else if (n.endsWith(".html")) {
+        const h = readFileSync(join(root, p), "utf8"), l = ((h.match(/<html\b[^>]*\blang="([a-z]{2})/) || [])[1] || "fr");
+        if (l !== "fr" && l !== "ar") continue;
+        for (const m of h.matchAll(/<a\b[^>]*?\shref="(https:\/\/[^"]+)"/g)) if (malLangue(m[1], l, ICI73)) mal73.push(`${p} -> ${m[1]}`);
+      }
+    }
+  })("");
+  check(`§ 73 : liens vers nos autres sites dans la langue de la page (${mal73.length} : ${mal73.slice(0, 3).join(" ; ")})`, !mal73.length);
+}
+
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);
 process.exit(erreurs ? 1 : 0);
