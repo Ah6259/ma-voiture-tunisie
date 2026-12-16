@@ -577,7 +577,7 @@ for (const [chemin, slugs] of [["achat-vente/", ["vente-voiture", "procuration-c
       && ta.includes(lang === "ar" ? "دفعت: أرسل صورة الوصل" : "J'ai payé : envoyer la capture du reçu")
       && ta.includes(lang === "ar" ? "بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك." : "Sans capture et sans paiement reçu, votre Pass n'est pas ouvert."));
     check(`parcours commun${L} : le code part à Formspree (champ code, sujet, ligne pour_activer « … ; code: CODE »)`,
-      corps && corps.get("code") === code && /code [A-Z2-9]{8}$/.test(corps.get("_subject")) && corps.get("pour_activer") === `action: paye ; nom: Client Test ; telephone: 24321390 ; email: client@exemple.com ; code: ${code}`);
+      corps && corps.get("code") === code && /code [A-Z2-9]{8}$/.test(corps.get("_subject")) && corps.get("pour_activer") === `action: paye ; site: voiture ; nom: Client Test ; telephone: 24321390 ; email: client@exemple.com ; code: ${code}`);
     let memo = {}; try { memo = JSON.parse(w.localStorage.getItem("pass-commande")); } catch (e) {}
     const tout = Object.keys(w.localStorage).map(k => w.localStorage.getItem(k)).join(" ");
     check(`parcours commun${L} : le téléphone garde « pass-commande » = { code, formule, date } SEULEMENT, aucune donnée personnelle dans localStorage`,

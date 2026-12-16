@@ -50,7 +50,7 @@
       d.set("_subject", "Pass Ma voiture — Auto Moto Tunisie — code " + c.code);
     },
     // ligne prête à recopier dans le bouton GitHub « pass » (dépôt privé voiture-pass) : le code est activé TEL QUEL
-    pourActiver: function (c) { return "action: paye ; nom: " + c.nom + " ; telephone: " + c.tel + " ; email: " + c.email + " ; code: " + c.code; },
+    pourActiver: function (c) { return "action: paye ; site: voiture ; nom: " + c.nom + " ; telephone: " + c.tel + " ; email: " + c.email + " ; code: " + c.code; },
     // retour sur la page : même vérification que la case « J'ai un code » ; seul « reseau » est dit « pas de connexion »
     essayerCode: function (code) {
       // COMPTEUR.TOUS (15 décembre 2026) : appareil en trop / code bloqué = dit par le module (refuse, bloque), Pass pas ouvert
