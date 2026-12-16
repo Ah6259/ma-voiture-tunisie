@@ -897,9 +897,9 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     const { w, d, js } = await page("index.html", { lang, avant });
     const vu = (id) => { const e = d.getElementById(id); return !!e && !e.closest("[hidden]:not(#panneau)"); };
     // 03/12/2026 (Ahmed : « pourquoi le filtre ouvre une nouvelle fenêtre ? ») : filtres SUR PLACE comme l'Immobilier
-    check(`filtres sur place ${lang} : pas de fenêtre, marque / modèle / prix visibles, le reste dans « + Plus de filtres », « Voir les annonces » dessous`,
+    check(`filtres sur place ${lang} : pas de fenêtre, marque / modèle / prix / couleur visibles, le reste dans « + Plus de filtres », « Voir les annonces » dessous`,
       !d.querySelector('[role="dialog"]') && !d.getElementById("ouvre-filtres") && !d.getElementById("ouvre-filtres-haut") && !d.getElementById("f-marque").closest("details")
-      && !d.getElementById("f-pmax").closest("details") && !!d.getElementById("f-places").closest("details#plus-filtres")
+      && !d.getElementById("f-pmax").closest("details") && !d.getElementById("f-couleur").closest("details") && !!d.getElementById("f-places").closest("details#plus-filtres")
       && !!(d.getElementById("voir-n").compareDocumentPosition(d.getElementById("plus-filtres")) & 2) && d.getElementById("f-marque").options.length > 1);
     d.getElementById("panneau").dispatchEvent(new w.Event("focusin", { bubbles: true })); await attendre();
     const avantN = d.getElementById("voir-n").textContent;

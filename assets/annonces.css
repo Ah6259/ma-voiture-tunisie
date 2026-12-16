@@ -214,3 +214,6 @@
 .vo .btn-voir{font-size:18px}
 .vo .titre-vo{font-size:21px}@media (min-width:1024px){.vo .titre-vo{font-size:24px}}
 .vo table.bareme th{font-size:12px}
+/* 16/12/2026 (Ahmed : couleur dans le filtre) : « Couleur » parmi les filtres visibles ; toute la largeur au téléphone, 5 colonnes sur ordinateur */
+.vo .filtres-en-ligne .essentiels .ess-couleur{grid-column:1/-1}
+@media (min-width:700px){.vo .filtres-en-ligne .essentiels:has(.ess-couleur){grid-template-columns:repeat(5,minmax(0,1fr))}.vo .filtres-en-ligne .essentiels .ess-couleur{grid-column:auto}}

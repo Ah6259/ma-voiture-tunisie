@@ -85,6 +85,7 @@ check("couleur « couleur gris métal »", V.couleur_de("", "couleur gris métal
 check("couleur : « carte grise » et « cuir noir » ne sont pas la couleur", V.couleur_de("Polo", "carte grise à jour, intérieur cuir noir, blanche") == "bl")
 check("couleur en arabe « كرهبة بيضاء »", V.couleur_de("", "كرهبة بيضاء") == "bl")
 check("couleur : « BlueHDi » n'est pas bleu", V.couleur_de("Peugeot 208 1.5 blue hdi", "") is None)
+check("couleur : « salon d'origine gris » (intérieur) et « Rose Blanche Group » (entreprise) ne sont pas la couleur", V.couleur_de("Golf 7", "salon d'origine gris tissu ; vendu par Rose Blanche Group") is None)
 check("prix à débattre (FR + AR)", (V.prix_debattre_de("", "prix à débattre"), V.prix_debattre_de("", "السعر قابل للنقاش")) == (1, 1))
 check("prix fixe (« dernier prix », « non négociable », « آخر سعر »)", (V.prix_debattre_de("", "dernier prix"), V.prix_debattre_de("", "prix non négociable"),
                                                                      V.prix_debattre_de("", "آخر سعر")) == (0, 0, 0))

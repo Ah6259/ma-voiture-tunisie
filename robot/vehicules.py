@@ -739,9 +739,10 @@ COULEURS = {"bl": (r"blanc|blanche|white", r"ابيض|بيضاء|بيضا"), "no
 _COUL_FR = [(c, re.compile(r"\b(?:" + fr + r")\b")) for c, (fr, _a) in COULEURS.items()]
 _COUL_AR = [(c, re.compile(ar)) for c, (_f, ar) in COULEURS.items()]
 # une couleur qui n'est pas celle de la carrosserie : cuir noir, toit noir, carte grise, feux rouges, vitres teintées…
-R_PAS_CARROSSERIE = re.compile(r"(cuir|toit|moteur|jantes?|interieur|interieure|sieges?|sellerie|tissu|carte|feux|feu|retro\w*|plaque|tableau|"
+# 16/12/2026 : + salon, habitacle, moquette (intérieur) et « rose » (« Rose Blanche », nom d'une entreprise)
+R_PAS_CARROSSERIE = re.compile(r"(cuir|salon|habitacle|moquette|rose|toit|moteur|jantes?|interieur|interieure|sieges?|sellerie|tissu|carte|feux|feu|retro\w*|plaque|tableau|"
                                r"garnissage|volant|ciel|vitres?|calandre|logo|etrier\w*|pavillon|bande|liseré|liser\w*|tapis|housse\w*|"
-                               r"ecran|boitier|cache|coque|pare[ -]?choc\w*|baguette\w*|moulure\w*|code|zone|liste|ligne|numero)\s+(?:\w+\s+)?$")
+                               r"ecran|boitier|cache|coque|pare[ -]?choc\w*|baguette\w*|moulure\w*|code|zone|liste|ligne|numero)\s+(?:[\w']+\s+)?$")
 
 
 def couleur_de(titre, texte=""):
