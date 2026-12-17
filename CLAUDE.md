@@ -358,3 +358,8 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   `tools/panneau-filtres.html`, avant `<!--PLUS-->` ; toute la largeur au téléphone, 5 colonnes sur ordinateur, fin d'assets/annonces.css).
 - Aucune source ne donne la couleur dans un champ à part sur ses pages de liste (vérifié le 16/12) : ~9 % des annonces l'écrivent ; on ne la devine jamais.
   `couleur_de()` : salon, habitacle, moquette, « Rose Blanche » (entreprise) ne sont plus la couleur ; tests test_annonces.py + test_site.mjs. VERSION 20261216b.
+- **Design system commun clicvia-ds (§ 91, lot 3, 17/12/2026)** : `assets/clicvia-ds/` = copie du module de projets-ahmed (JAMAIS modifiée ici :
+  `python "outils communs/design-system/synchroniser.py" --site voiture`). Gabarit construire.py + `tools/sources/echeances.html` : `<html class="ds">`,
+  module chargé juste avant style.css (même `?v=` VERSION), police hébergée (Noto Kufi Arabic préchargée sur les pages arabes), plus de Google
+  Fonts (CSP `font-src 'self'`). Couleur du site = `--p` (bleu nuit #2B3990, clair en sombre) ; arrondis / ombres / polices = jetons `--ds-*` ;
+  sélecteur de langue commun `.ds-langues` « Fr | ع » (page.js) ; pied `.ds-pied` signé Clicvia. Test « clicvia-ds (§ 91) » dans test_site.mjs.

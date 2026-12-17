@@ -31,14 +31,14 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261216d"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261217a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
 import blocs_vo as BV  # noqa: E402  (annonces, marché, neuf, pièces : HTML lisible par Google, 02/12/2026)
 MEMOIRE = "donnees/lastmod.json"
-CSP = ("default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org; "
+CSP = ("default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; "
+       "font-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org; "
        "connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://pass-compteur.clicvia.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; "
        "form-action 'self' https://formspree.io")
 
@@ -134,15 +134,15 @@ def page(chemin_page, meta, corps):
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Auto Moto Tunisie">
 <meta property="og:url" content="{BASE}{chemin_page.rsplit('index.html', 1)[0]}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="{r}assets/clicvia-ds/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{r}assets/clicvia-ds/clicvia-ds.css?v={VERSION}">
 <link rel="stylesheet" href="{r}assets/style.css?v={VERSION}">{"".join(chr(10) + f'<link rel="stylesheet" href="{r}assets/{c.strip()}?v={VERSION}">' for c in meta.get("css", "").split(",") if c.strip())}
 {faq}{chr(10).join(f'<script src="{r}assets/{s}?v={VERSION}"></script>' for s in tete)}
 </head>
 <body{attr_corps}>
 <header class="entete" id="entete"></header>
 {corps.strip()}
-<footer id="pied"></footer>
+<footer id="pied" class="ds-pied"></footer>
 {"".join(f'<script src="{r}assets/{s}?v={VERSION}"></script>' + chr(10) for s in bas)}<script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
@@ -236,10 +236,10 @@ def lien_autre_langue(page, chemin, L, vers):
     """LANGUES.LIENS (10/12/2026, même solution que Documents) : lien VISIBLE et lisible SANS script vers la même page dans l'autre
     langue (avant, seul le bouton de langue fabriqué par assets/page.js y menait : Bing montrait la page arabe aux recherches
     françaises). Texte dans la langue de la page (§ 73), placé juste avant le pied de page."""
-    if '<footer id="pied">' not in page:
-        raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : <footer id=\"pied\"> attendu (lien vers l'autre langue)")
+    if '<footer id="pied" class="ds-pied">' not in page:
+        raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : <footer id=\"pied\" class=\"ds-pied\"> attendu (lien vers l'autre langue)")
     hl, txt = ("fr", "هذه الصفحة بالفرنسية") if L == "ar" else ("ar", "Cette page en arabe")
-    return page.replace('<footer id="pied">', f'<p class="autre-langue wrap"><a href="{vers or "./"}" hreflang="{hl}" rel="alternate">{txt}</a></p>\n<footer id="pied">', 1)
+    return page.replace('<footer id="pied" class="ds-pied">', f'<p class="autre-langue wrap"><a href="{vers or "./"}" hreflang="{hl}" rel="alternate">{txt}</a></p>\n<footer id="pied" class="ds-pied">', 1)
 
 
 # § 73 (16/12/2026, robot liens-sites de projets-ahmed) : un lien vers un AUTRE de nos sites = même langue que la page.
@@ -295,7 +295,7 @@ def versions(source, chemin, miroir, textes):
     vers_fr = "../" + racine + chemin
 
     fr = retirer_langue(source, "ar")
-    fr = fr.replace(m.group(0), f'<html lang="fr" dir="ltr" translate="no" data-racine="{racine}" data-langue-fixe="fr" data-autre-langue="{vers_ar}">', 1)
+    fr = fr.replace(m.group(0), f'<html lang="fr" dir="ltr" translate="no" data-racine="{racine}" data-langue-fixe="fr" data-autre-langue="{vers_ar}" class="ds">', 1)
     fr = fr.replace('<link rel="canonical"', tete_langues(chemin, "fr") + '\n<link rel="canonical"', 1)
     fr = lien_autre_langue(fr, chemin, "fr", vers_ar)
     fr = liens_meme_langue(fr, "fr", "voiture.clicvia.com")
@@ -316,7 +316,9 @@ def versions(source, chemin, miroir, textes):
     ar = re.sub(r'\bplaceholder="[^"]*"([^>]*?\sdata-placeholder-ar="([^"]*)")', r'placeholder="\2"\1', ar)
     for a, b in ATTRIBUTS_AR.items():
         ar = ar.replace(a, b)
-    ar = ar.replace(m.group(0), f'<html lang="ar" dir="rtl" translate="no" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}">', 1)
+    ar = ar.replace(m.group(0), f'<html lang="ar" dir="rtl" translate="no" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}" class="ds">', 1)
+    # clicvia-ds (§ 91, lot 3) : la page arabe précharge la police arabe commune (Noto Kufi Arabic), pas Figtree
+    ar = ar.replace("assets/clicvia-ds/fonts/figtree-latin.woff2", "assets/clicvia-ds/fonts/noto-kufi-arabic.woff2", 1)
     url_ar = BASE + "ar/" + chemin
     t, d = H.escape(titre_seo(titre_ar), quote=False), H.escape(desc_seo(desc_ar))
     og_t = H.escape(tx.get("og_titre") or titre_ar.split(" | ")[0])
