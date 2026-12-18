@@ -526,4 +526,4 @@ h1,h2,h3{letter-spacing:-.015em}
 .entete-pass,.btn-pass-petit{display:inline-flex;align-items:center;min-height:var(--ds-cible)}
 .avis-envoyer,.btn-avis-autre,.btn-video-partager,.btn-video-site{min-height:var(--ds-cible)}
 /* clicvia-ds : au téléphone, le nom du site reste entier à côté des boutons de 44 px (Figtree un peu plus large) */
-@media (max-width:420px){.entete .wrap{gap:6px}.entete-boutons{gap:4px}.entete .ds-langues{border:0;padding:0}}
+@media (max-width:420px){.entete .wrap{gap:6px}.entete-boutons{gap:4px}}
