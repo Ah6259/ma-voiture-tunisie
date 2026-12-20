@@ -339,7 +339,6 @@ html[dir="rtl"] .abo input[name=telephone],html[dir="rtl"] .abo input[name=code]
 .paie a.appli{color:var(--p);font-weight:800;text-decoration:underline;text-underline-offset:2px}
 
 /* paiement en 3 étapes (08/10/2026) ; quand « Paiement » est ouvert, la description au-dessus se cache (règle commune à tous les sites) */
-:has(> details.paiement[open]) > .masque-si-paiement{display:none}
 .paie-etapes{list-style:none;counter-reset:etape;margin:10px 0;padding:0;display:grid;gap:8px}
 .paie-etapes>li{counter-increment:etape;position:relative;padding:10px 12px 10px 46px;background:var(--p-tres-clair,var(--p-clair,#EEF3F8));border-radius:var(--ds-r-sm);line-height:1.55;font-weight:600}
 .paie-etapes>li::before{content:counter(etape);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
@@ -489,6 +488,11 @@ html[dir="rtl"] .aide-une{right:auto;left:-7px}
 .motif-ligne small{font-size:11px;font-weight:600;opacity:.85;letter-spacing:-.1px}
 .motif-avec-code .a-taper{padding:1px 6px;white-space:nowrap}
 .paie-vendeur{margin:6px 0 0;font-size:13px;font-weight:700}
+.pass-3-etapes{border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:10px 12px;margin:6px 0 14px;font-size:.95em;line-height:1.45;text-align:start}
+.pass-3-etapes ol{margin:6px 0 0;padding-inline-start:1.3em}
+.pass-3-etapes li{margin:3px 0}
+.pass-3-logos{display:flex;gap:6px;margin-top:4px}
+.pass-3-logos img{width:30px;height:30px;border-radius:6px;display:inline-block;background:#fff}
 /*PAIEMENT-COMMUN-FIN*/
 
 /* 03/12/2026 — grille de design (UI UX Pro Max, règle d'Ahmed : seulement les règles VÉRIFIABLES, jamais ses styles) :
@@ -527,3 +531,6 @@ h1,h2,h3{letter-spacing:-.015em}
 .avis-envoyer,.btn-avis-autre,.btn-video-partager,.btn-video-site{min-height:var(--ds-cible)}
 /* clicvia-ds : au téléphone, le nom du site reste entier à côté des boutons de 44 px (Figtree un peu plus large) */
 @media (max-width:420px){.entete .wrap{gap:6px}.entete-boutons{gap:4px}}
+/* 20/12/2026 (Ahmed) : avantages du Pass compacts (4 lignes, icône au début) */
+.avantages.compacts{list-style:none;padding:0;margin:8px 0 10px}
+.avantages.compacts li{margin:3px 0;line-height:1.45}

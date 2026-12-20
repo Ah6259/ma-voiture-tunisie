@@ -448,10 +448,19 @@ for (const [chemin, slugs] of [["achat-vente/", ["vente-voiture", "procuration-c
 {
   const { d, js } = await page("pass/index.html");
   const t = d.body.textContent;
-  check("pass : 9 DT pour 12 mois, plus d'essai gratuit, 3 étapes de paiement (D17, izi, Flouci, Wafacash, 24 321 390), WhatsApp, pas de renouvellement automatique", js.length === 0 && /9 DT/.test(t) && /12 mois/.test(t) && !/essai gratuit/i.test(t)
-    && d.querySelectorAll("#paiement .paie-etapes > li").length === 3 && /24 321 390/.test(t) && d.querySelector('a.btn-wa[href^="https://wa.me/21624321390"]') && /Pas de renouvellement automatique/.test(t));
-  check("pass : description cachée quand « Paiement » est ouvert (règle commune, pages FR et ar/), bouton doré dans l'en-tête", d.querySelectorAll(".masque-si-paiement").length >= 1 && /masque-si-paiement/.test(lire("ar/pass/index.html")) && /:has\(> details\.paiement\[open\]\) > \.masque-si-paiement\{display:none\}/.test(lire("assets/style.css"))
+  // 20/12/2026 (Ahmed) : page d'inscription simplifiée — les 3 étapes du paiement sont dans la « Dernière étape » (#apres-pass) et le bandeau
+  // « Comment ça se passe ? » du module, plus avant le formulaire ; plus de « Pas de renouvellement automatique » (gardé dans les conditions) ni de phrase sous le bouton
+  check("pass : 9 DT pour 12 mois, plus d'essai gratuit, 3 étapes de paiement dans la Dernière étape (D17, izi, Flouci, Wafacash, 24 321 390), WhatsApp", js.length === 0 && /9 DT/.test(t) && /12 mois/.test(t) && !/essai gratuit/i.test(t)
+    && d.querySelectorAll("#apres-pass .paie-etapes > li").length === 3 && /24 321 390/.test(t) && d.querySelector('#apres-pass a.btn-wa[href^="https://wa.me/21624321390"]'));
+  check("pass : avantages compacts (4 lignes max, icône au début, FR + AR), bouton doré dans l'en-tête", /class="avantages compacts"/.test(lire("ar/pass/index.html"))
+    && [...d.querySelectorAll("#offre ul.avantages.compacts")].length >= 1 && [...d.querySelectorAll("#offre ul.avantages.compacts")].every(u => u.children.length <= 4 && [...u.children].every(li => /^\p{Extended_Pictographic}/u.test(li.textContent.trim())))
     && d.querySelector("header .entete-pass"));
+  for (const f of ["pass/index.html", "ar/pass/index.html"]) {
+    const h = lire(f);
+    check(`${f} : inscription simplifiée (ni bloc Paiement avant le formulaire, ni « renouvellement automatique », ni donneesForm), case « J'ai déjà un code » gardée en haut`,
+      !/id="paiement"/.test(h) && !/data-paie="avant"/.test(h) && !/[Rr]enouvellement automatique|تجديد آلي/.test(h) && !/data-pc="donneesForm"/.test(h)
+      && /class="petit lien-code"><a href="#code-saisie">/.test(h) && h.indexOf('class="petit lien-code"') < h.indexOf('id="inscription"') && /data-paie="code"/.test(h) && /id="apres-pass"/.test(h));
+  }
   check("pass : formulaire Formspree (site « Auto Moto Tunisie », formule 9 DT 12 mois), saisie du code", d.querySelector('#pass-form[action="https://formspree.io/f/mwlpakqj"] input[name="site"][value="Auto Moto Tunisie"]')
     && d.querySelector('#pass-form input[name="formule"][value="Pass Ma voiture - 9 DT - 12 mois"]') && d.getElementById("code-form"));
   // 24/11/2026 (règle d'Ahmed) : e-mail OBLIGATOIRE dans le formulaire du Pass (FR et ar/) ; sans e-mail -> message, rien n'est envoyé
@@ -619,7 +628,7 @@ for (const [chemin, slugs] of [["achat-vente/", ["vente-voiture", "procuration-c
     const txt = h => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#39;/g, m => m === "&#39;" ? "'" : " ").replace(/[ ⁦-⁩]/g, " ").replace(/\s+/g, " ");
     const pf = txt(lire("pass/index.html")), pa = txt(lire("ar/pass/index.html")), cf = txt(lire("pass/conditions/index.html")), ca = txt(lire("ar/pass/conditions/index.html"));
     check("parcours commun : motif = code de commande sur la page du Pass, les conditions et « Comment fonctionne le site ? » (FR + AR) ; étape 1 = nom, téléphone WhatsApp et e-mail",
-      pf.includes("(nom, téléphone WhatsApp et e-mail)") && pa.includes("الاسم وهاتف واتساب والبريد الإلكتروني") && /Motif : votre code de commande/.test(pf) && /سبب الدفع: رمز طلبك/.test(pa)
+      pf.includes("(nom, téléphone WhatsApp et e-mail)") && pa.includes("الاسم وهاتف واتساب والبريد الإلكتروني") && /Motif : \(n° de commande\)/.test(pf) && /سبب الدفع: \(رقم الطلب\)/.test(pa)   /* 20/12/2026 : motif lu dans la « Dernière étape » (plus de bloc Paiement avant le formulaire) */
       && cf.includes("avec pour motif ce code de commande") && ca.includes("مع كتابة رمز الطلب في خانة سبب الدفع")
       && txt(lire("a-propos/index.html")).includes("à écrire comme motif du paiement") && txt(lire("ar/a-propos/index.html")).includes("تكتبه في خانة سبب الدفع")
       && cf.includes("12 mois à partir de l'activation du code"));
