@@ -136,7 +136,7 @@ def page(chemin_page, meta, corps):
 <meta property="og:url" content="{BASE}{chemin_page.rsplit('index.html', 1)[0]}">
 <link rel="preload" href="{r}assets/clicvia-ds/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/clicvia-ds/clicvia-ds.css?v={VERSION}">
-<link rel="stylesheet" href="{r}assets/style.css?v={VERSION}">{"".join(chr(10) + f'<link rel="stylesheet" href="{r}assets/{c.strip()}?v={VERSION}">' for c in meta.get("css", "").split(",") if c.strip())}
+<link rel="stylesheet" href="{r}assets/style.css?v={VERSION}"><script defer src="{r}assets/clicvia-ds/theme.js?v={VERSION}"></script>{"".join(chr(10) + f'<link rel="stylesheet" href="{r}assets/{c.strip()}?v={VERSION}">' for c in meta.get("css", "").split(",") if c.strip())}
 {faq}{chr(10).join(f'<script src="{r}assets/{s}?v={VERSION}"></script>' for s in tete)}
 </head>
 <body{attr_corps}>
