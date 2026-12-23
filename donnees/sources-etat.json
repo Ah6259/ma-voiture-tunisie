@@ -2,17 +2,17 @@
  "tayara": {
   "erreur": null,
   "panne_depuis": null,
-  "dernier_succes": "2026-12-22",
-  "annonces": 5733
+  "dernier_succes": "2026-12-23",
+  "annonces": 5711
  },
  "tunisie_annonce": {
-  "dernier_succes": "2026-12-22",
-  "annonces": 207,
+  "dernier_succes": "2026-12-23",
+  "annonces": 213,
   "panne_depuis": null,
   "erreur": null
  },
  "affare": {
-  "dernier_succes": "2026-12-22",
+  "dernier_succes": "2026-12-23",
   "annonces": 15,
   "panne_depuis": null,
   "erreur": null
