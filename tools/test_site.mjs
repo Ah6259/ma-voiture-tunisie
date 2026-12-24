@@ -60,7 +60,7 @@ const PAGES = [];
 
 // charge une page comme un navigateur (scripts dans l'ordre), avec une horloge fixe et une mémoire de départ
 // UNE ADRESSE PAR LANGUE (21/11/2026) : lang "ar" = la page arabe ar/<chemin> (fabriquée par tools/construire.py) ; video/ garde ?lang=ar
-async function page(chemin = ACC, { quand = AUJ, stockage = {}, lang, referrer, avant } = {}) {
+async function page(chemin = ACC, { quand = AUJ, stockage = {}, lang, referrer, avant, recherche } = {}) {
   if (lang === "ar" && !chemin.startsWith("ar/") && existsSync(join(root, "ar", chemin))) { chemin = "ar/" + chemin; lang = ""; }
   if (lang === "fr" && chemin.startsWith("ar/")) { chemin = chemin.slice(3); lang = ""; }
   const dossier = dirname(chemin);
@@ -68,7 +68,7 @@ async function page(chemin = ACC, { quand = AUJ, stockage = {}, lang, referrer, 
     .replace(/<script( defer)? src="((?:\.\.\/)*assets\/[^"?]+)(\?[^"]*)?"><\/script>/g, (_, d, f) => `<script>${lire(join(dossier, f).replace(/\\/g, "/"))}</script>`);
   const vc = new VirtualConsole(), js = [];
   vc.on("jsdomError", e => { if (!/Not implemented/.test(e.message)) js.push(e.message); });
-  const url = BASE + (chemin === "index.html" ? "" : chemin.replace(/index\.html$/, "")) + (lang ? "?lang=" + lang : "");
+  const url = BASE + (chemin === "index.html" ? "" : chemin.replace(/index\.html$/, "")) + (recherche || (lang ? "?lang=" + lang : ""));
   const dom = new JSDOM(html, { url, referrer, runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       const Vrai = w.Date, fixe = new Vrai(quand).getTime();
@@ -1080,6 +1080,27 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   check("DESIGN.1 point 8 : pied de page à 13 px, petite ligne sous le nom à 12 px, barème mobile à 12 px",
     /footer\{[^}]*font-size:13px\}/.test(cssS) && /\.logo-nom small\{display:block;font-size:12px/.test(cssS) && /table\.bareme th\{font-size:12px;letter-spacing:0\}/.test(cssS));
 }
+// ---- ALERTE « nouvelles annonces » (24/12/2026, assets/alerte.js) : bouton caché tant que le robot Telegram n'existe pas ; lien = filtres choisis
+{
+  const att = () => new Promise(r => setTimeout(r, 900));
+  const robot = (lire("assets/alerte.js").match(/const ROBOT = "(\w*)"/) || [])[1];
+  for (const [f, lang] of [["index.html", "fr"], ["ar/index.html", "ar"]]) {
+    if (!robot) { const { d } = await page(f); check(`alerte ${lang} : robot pas encore créé -> aucun bouton montré`, !d.getElementById("btn-alerte")); }
+    const { w, d, js } = await page(f, { avant: x => { x.ROBOT_ALERTE_ESSAI = "RobotEssaiBot"; } });
+    clic(d, "#btn-alerte"); await att();
+    saisir(w, d.getElementById("f-marque"), "Volkswagen"); saisir(w, d.getElementById("f-modele"), "Golf");
+    saisir(w, d.getElementById("f-pmax"), "60000"); saisir(w, d.getElementById("moi"), "tunis"); await att();
+    const code = "a1_vo_volkswagen_golf_tu_60000_x_x_xx";
+    check(`alerte ${lang} : le lien Telegram suit les filtres, dans la langue de la page`,
+      d.getElementById("alerte-lien").href === "https://t.me/RobotEssaiBot?start=" + code + (lang === "ar" ? "_ar" : "") && /Volkswagen Golf/.test(d.getElementById("alerte-resume").textContent) && !js.length);
+    const A = w.ALERTE, long = A.code({ cat: "voiture", marque: "Land Rover", modele: "Range Rover Sport Autobiography", gouv: "tunis", pmax: 9999999, amin: 2018, kmax: 200000, energie: "diesel", boite: "automatique" }, 61);
+    check(`alerte ${lang} : code jamais trop long pour Telegram, relu à l'identique`, long.length <= 61 && /^[\w-]+$/.test(long) && A.lire(long).pmax === "9999999" && A.lire(code + "_ar").modele === "golf" && A.lire("a1_<x>") === null);
+    const n = w.voAnnonces.filtrer().length;
+    const { w: w2, d: d2 } = await page(f, { recherche: "?alerte=" + code }); await att(); await att();
+    check(`alerte ${lang} : le lien d'un message rouvre les mêmes filtres (${n} annonces)`, n > 0 && w2.voAnnonces.filtrer().length === n && d2.getElementById("f-marque").value === "Volkswagen" && d2.getElementById("f-modele").value === "Golf");
+  }
+}
+
 // DESIGN.1 (05/12/2026, essai avant / après validé par Ahmed) : titre visible, noms des modèles entiers, jamais d'image cassée
 {
   const css = lire("assets/annonces.css");

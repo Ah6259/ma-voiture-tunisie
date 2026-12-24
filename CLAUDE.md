@@ -363,3 +363,9 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   module chargé juste avant style.css (même `?v=` VERSION), police hébergée (Noto Kufi Arabic préchargée sur les pages arabes), plus de Google
   Fonts (CSP `font-src 'self'`). Couleur du site = `--p` (bleu nuit #2B3990, clair en sombre) ; arrondis / ombres / polices = jetons `--ds-*` ;
   sélecteur de langue commun `.ds-langues` « Fr | ع » (page.js) ; pied `.ds-pied` signé Clicvia. Test « clicvia-ds (§ 91) » dans test_site.mjs.
+
+## 24/12/2026 — ALERTE « nouvelles annonces » (Ahmed : « ajoute aussi alerte à annonce voiture ») — PRÊTE, CACHÉE tant que le robot Telegram n'existe pas
+- `assets/alerte.js` : bouton « Être alerté des nouvelles annonces » sous « Voir les N annonces » (accueil FR + AR), lien Telegram fait avec les filtres (catégorie, marque,
+  modèle, gouvernorat, prix max, année min, km max, énergie, boîte) ; `?alerte=CODE` rouvre les mêmes filtres. `ROBOT` vide = aucun bouton. Gratuite, comme l'Immobilier.
+- Robot d'envoi : dépôt privé `voiture-pass` (`tools/alertes.py`) ; même format de code des deux côtés (tests croisés). Mise en service : README de voiture-pass, « Alertes »
+  (dont la ligne « alerte » à écrire dans « Comment fonctionne le site ? » + FONCTIONS au moment où `ROBOT` est rempli). Tests : bloc « ALERTE » de tools/test_site.mjs. VERSION 20261224a.

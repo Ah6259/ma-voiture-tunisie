@@ -217,3 +217,9 @@
 /* 16/12/2026 (Ahmed : couleur dans le filtre) : « Couleur » parmi les filtres visibles ; toute la largeur au téléphone, 5 colonnes sur ordinateur */
 .vo .filtres-en-ligne .essentiels .ess-couleur{grid-column:1/-1}
 @media (min-width:700px){.vo .filtres-en-ligne .essentiels:has(.ess-couleur){grid-template-columns:repeat(5,minmax(0,1fr))}.vo .filtres-en-ligne .essentiels .ess-couleur{grid-column:auto}}
+/* 24/12/2026 : alerte « nouvelles annonces » (assets/alerte.js) */
+.vo .btn-alerte{display:block;width:100%;margin-top:10px;min-height:48px;border:1.5px solid var(--p);border-radius:var(--ds-r-sm);background:transparent;color:var(--p);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.vo .alerte{margin-top:10px;padding:14px;border:1px solid var(--p);border-radius:var(--ds-r-sm)}
+.vo .alerte[hidden]{display:none}
+.vo .alerte p{margin:0 0 10px}.vo .alerte p:last-child{margin:10px 0 0}
+.vo .alerte .btn-principal{display:block;text-align:center;text-decoration:none}

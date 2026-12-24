@@ -471,7 +471,7 @@
   if ((etat.nom || etat.piece) && MODE !== "location") { lancer(); const t = $("titre-liste"); if (t && t.scrollIntoView) setTimeout(() => t.scrollIntoView({ block: "start" }), 50); }
   // 03/12/2026 (Ahmed) : « Trier » visible au-dessus des annonces (comme l'Immobilier) ; un choix relance la liste
   if ($("f-tri")) $("f-tri").addEventListener("change", lancer);
-  window.voAnnonces = { filtrer: () => filtrer(), lancer, etat };          // crochet des tests
+  window.voAnnonces = { filtrer: () => filtrer(), lancer, etat, charger };          // crochet des tests
 })();
 // DESIGN.1 (05/12/2026) : une photo d'annonce ou de modèle qui ne se charge pas devient une vignette neutre (jamais une image cassée)
 // 08/12/2026 : une photo déjà en échec AVANT ce script (réponse d'erreur rapide de la source) est aussi remplacée au chargement
