@@ -742,7 +742,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
 { const brut = lireSource("a-propos/index.html"), ap = brut.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[\u00a0\u2066-\u2069]/g, " ").replace(/\s+/g, " ");
   const acc = lireSource(ACC), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
   const FONCTIONS = [
-    ["alerte « nouvelles annonces » Telegram", /const ROBOT = "\w+"/.test(lire("assets/alerte.js")), /Être alerté des nouvelles annonces/],
+    ["alerte « nouvelles annonces » Telegram", /const ROBOT = "\w+"/.test(lire("assets/alerte.js")), /Alerte nouvelles annonces/],
     ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Ma voiture s'ouvre sur 2 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
     ["rappels .ics dans l'agenda", /\.ics|text\/calendar/.test(js), /Rappels dans l'agenda : un fichier « \.ics »/],
@@ -1111,6 +1111,7 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   const css = lire("assets/annonces.css");
   check("cloche d'alerte : elle bouge en continu (§ 19), immobile seulement avec « réduire les animations »",
     /@keyframes cloche-secoue/.test(css) && /\.bande-alerte \.cloche \.i[^{}]*\{[^}]*animation:cloche-secoue[^}]*infinite/.test(css) && /prefers-reduced-motion:reduce\)\{\.vo \.bande-alerte \.cloche \.i/.test(css));
+  check("bande d'alerte : 2 lignes au plus, titre et petite ligne jamais coupés en deux (Ahmed, 24/12)", /\.bande-alerte :is\(b,small\)\{[^}]*white-space:nowrap/.test(css));
   for (const f of ["index.html", "ar/index.html"])
     check(`cloche d'alerte ${f} : chaque bande a sa cloche`, (lire(f).match(/data-ouvrir-alerte><span class="cloche"><svg class="i"/g) || []).length === 2);
 }

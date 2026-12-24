@@ -225,12 +225,12 @@
 .vo .alerte .btn-principal{display:block;text-align:center;text-decoration:none}
 
 /* ALERTE bien visible (24/12/2026, Ahmed : « il est caché ») : bande sous la recherche et sous la liste */
-.vo .bande-alerte{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:8px 14px 8px 10px;border:2px solid #F3B807;border-radius:var(--ds-r-sm);background:var(--carte);color:inherit;font:inherit;text-align:start;cursor:pointer}
+.vo .bande-alerte{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:10px;padding:4px 12px 4px 8px;border:2px solid #F3B807;border-radius:var(--ds-r-sm);background:var(--carte);color:inherit;font:inherit;text-align:start;cursor:pointer}
 .vo .bande-alerte.bas{margin:16px 0}
-.vo .bande-alerte .cloche{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#F3B807;color:#121A33}
-.vo .bande-alerte .cloche .i{width:24px;height:24px;margin:0}
-.vo .bande-alerte .txt{flex:1;min-width:0}.vo .bande-alerte b{display:block;font-size:16px;line-height:1.3}.vo .bande-alerte small{display:block;font-size:14px;opacity:.8;line-height:1.35}
-.vo .bande-alerte .aller{font-size:24px;font-weight:700}[dir="rtl"] .vo .bande-alerte .aller{transform:scaleX(-1)}
+.vo .bande-alerte .cloche{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#F3B807;color:#121A33}
+.vo .bande-alerte .cloche .i{width:19px;height:19px;margin:0}
+.vo .bande-alerte .txt{flex:1;min-width:0}/* 2 lignes au plus : titre + petite ligne (Ahmed, 24/12 : « 3 lignes, trop grand ») */.vo .bande-alerte :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.vo .bande-alerte b{font-size:16px}.vo .bande-alerte small{font-size:13px;line-height:1.55;opacity:.8}
+.vo .bande-alerte .aller{font-size:21px;line-height:1;font-weight:700}[dir="rtl"] .vo .bande-alerte .aller{transform:scaleX(-1)}
 .vo .bande-alerte:hover{background:color-mix(in srgb,#F3B807 12%,var(--carte))}
 /* RÈGLE COMMUNE § 19 d'Ahmed (16/10/2026, rappelée le 24/12) : toute cloche d'alerte BOUGE en continu (secousses ~1 s, court repos) */
 .vo .bande-alerte .cloche .i,.vo .btn-alerte svg{transform-origin:50% 12%;animation:cloche-secoue 2.6s ease-in-out .6s infinite}
