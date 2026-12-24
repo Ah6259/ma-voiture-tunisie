@@ -6,7 +6,7 @@
      a1_<cat>_<marque>_<modele>_<gouv>_<prix max>_<annee min>_<km max en milliers>_<energie><boite>     « x » = indifférent
      64 caractères au plus (Telegram), langue « _ar » comprise ; trop long : km, puis année, puis énergie/boîte, puis modèle retirés. */
 (function () {
-  const ROBOT = "";
+  const ROBOT = "AlerteAutoMotoTunisieBot";
   const bouton = document.getElementById("voir-n"), main = document.querySelector('main.vo[data-mode="vente"]');
   if (!main || !bouton || !window.voAnnonces) return;
   const AR = document.documentElement.lang === "ar", T = (fr, ar) => (AR ? ar : fr), $ = (id) => document.getElementById(id);
@@ -62,18 +62,26 @@
 
   const robot = window.ROBOT_ALERTE_ESSAI || ROBOT;     // _ESSAI : tests seulement
   if (!/^[A-Za-z]\w{4,31}$/.test(robot)) return;
-  bouton.insertAdjacentHTML("afterend", `<button type="button" class="btn-alerte" id="btn-alerte" aria-expanded="false" aria-controls="alerte">${T("Être alerté des nouvelles annonces", "نبّهني بالإعلانات الجديدة")}</button>
-    <div class="alerte" id="alerte" hidden><p><b>${T("Votre alerte :", "تنبيهك:")}</b> <span id="alerte-resume"></span></p>
-    <p class="note">${T("Changez les filtres ci-dessus : l’alerte suit. Gratuit, sans inscription.", "غيّر التصفية أعلاه: يتبعها التنبيه. مجاناً ودون تسجيل.")}</p>
+  bouton.insertAdjacentHTML("afterend", `<button type="button" class="btn-alerte" id="btn-alerte" aria-expanded="false" aria-controls="alerte">${T("Créer mon alerte avec ces filtres", "أنشئ تنبيهي بهذه التصفية")}</button>
+    <div class="alerte" id="alerte" hidden><p class="note">${T("Choisissez d’abord la marque, le modèle ou le prix, juste au-dessus.", "اختر أولاً الماركة أو الطراز أو السعر، في الأعلى مباشرة.")}</p><p><b>${T("Votre alerte :", "تنبيهك:")}</b> <span id="alerte-resume"></span></p>
+    <p class="note">${T("Gratuit, sans inscription.", "مجاناً ودون تسجيل.")}</p>
     <a class="btn-principal" id="alerte-lien" target="_blank" rel="noopener">${T("Recevoir sur Telegram", "استلم على تيليغرام")}</a>
-    <p class="note">${T("Dans Telegram, appuyez sur « Démarrer ». La confirmation arrive au prochain passage du robot, dans la journée.", "في تيليغرام اضغط على «ابدأ». يصلك التأكيد في المرور القادم للروبوت، خلال اليوم.")}</p></div>`);
+    <p class="note">${T("Dans Telegram, appuyez sur « Démarrer ». La confirmation arrive en moins de 24 heures.", "في تيليغرام اضغط على «ابدأ». يصلك التأكيد في أقل من 24 ساعة.")}</p></div>`);
   const zone = $("alerte"), btn = $("btn-alerte");
   function maj() {
     const c = choix(), s = AR ? "_ar" : "";
     $("alerte-resume").textContent = resume(c);
     $("alerte-lien").href = "https://t.me/" + robot + "?start=" + code(c, 64 - s.length) + s;
   }
-  btn.addEventListener("click", () => { zone.hidden = !zone.hidden; btn.setAttribute("aria-expanded", String(!zone.hidden)); voAnnonces.charger().then(maj); maj(); });
+  const ouvrir = (oui) => { zone.hidden = !oui; btn.setAttribute("aria-expanded", String(oui)); voAnnonces.charger().then(maj); maj(); };
+  btn.addEventListener("click", () => ouvrir(zone.hidden));
+  // bandes « Être alerté » sous la recherche et sous la liste (24/12/2026, Ahmed : « il est caché, je ne l'ai pas trouvé ») : elles ouvrent l'alerte et montrent les filtres
+  document.querySelectorAll("[data-ouvrir-alerte]").forEach((b) => b.addEventListener("click", () => {
+    ouvrir(true);
+    const f = $("f-marque") && $("f-marque").offsetParent ? $("f-marque") : bouton;
+    if (f.scrollIntoView) f.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    try { window.goatcounter.count({ path: "/ma-voiture-tunisie/bouton/alerte-bande" + (b.classList.contains("bas") ? "-bas" : ""), title: "Bande alerte", event: true }); } catch (x) { /* rien */ }
+  }));
   ["input", "change", "click"].forEach((e) => main.addEventListener(e, () => { if (!zone.hidden) setTimeout(maj, 0); }));
   $("alerte-lien").addEventListener("click", () => { try { window.goatcounter.count({ path: "/ma-voiture-tunisie/bouton/alerte-telegram", title: "Alerte Telegram", event: true }); } catch (x) { /* rien */ } });
 })();

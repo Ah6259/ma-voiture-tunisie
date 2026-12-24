@@ -742,6 +742,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
 { const brut = lireSource("a-propos/index.html"), ap = brut.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[\u00a0\u2066-\u2069]/g, " ").replace(/\s+/g, " ");
   const acc = lireSource(ACC), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
   const FONCTIONS = [
+    ["alerte « nouvelles annonces » Telegram", /const ROBOT = "\w+"/.test(lire("assets/alerte.js")), /Être alerté des nouvelles annonces/],
     ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Ma voiture s'ouvre sur 2 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
     ["rappels .ics dans l'agenda", /\.ics|text\/calendar/.test(js), /Rappels dans l'agenda : un fichier « \.ics »/],
@@ -1093,6 +1094,10 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     const code = "a1_vo_volkswagen_golf_tu_60000_x_x_xx";
     check(`alerte ${lang} : le lien Telegram suit les filtres, dans la langue de la page`,
       d.getElementById("alerte-lien").href === "https://t.me/RobotEssaiBot?start=" + code + (lang === "ar" ? "_ar" : "") && /Volkswagen Golf/.test(d.getElementById("alerte-resume").textContent) && !js.length);
+    clic(d, "#btn-alerte"); const ferme = d.getElementById("alerte").hidden, bandes = d.querySelectorAll("[data-ouvrir-alerte]"), pos = lire(f);
+    clic(d, "[data-ouvrir-alerte]"); await att();
+    check(`alerte ${lang} : bande bien visible sous la recherche (avant les filtres) et sous la liste ; un toucher ouvre l'alerte`, ferme && bandes.length === 2 && !d.getElementById("alerte").hidden
+      && pos.indexOf("data-ouvrir-alerte") > pos.indexOf('id="q"') && pos.indexOf("data-ouvrir-alerte") < pos.indexOf('id="f-marque"') && !js.length);
     const A = w.ALERTE, long = A.code({ cat: "voiture", marque: "Land Rover", modele: "Range Rover Sport Autobiography", gouv: "tunis", pmax: 9999999, amin: 2018, kmax: 200000, energie: "diesel", boite: "automatique" }, 61);
     check(`alerte ${lang} : code jamais trop long pour Telegram, relu à l'identique`, long.length <= 61 && /^[\w-]+$/.test(long) && A.lire(long).pmax === "9999999" && A.lire(code + "_ar").modele === "golf" && A.lire("a1_<x>") === null);
     const n = w.voAnnonces.filtrer().length;
