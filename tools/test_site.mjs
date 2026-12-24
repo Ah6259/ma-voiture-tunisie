@@ -1106,6 +1106,15 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   }
 }
 
+// § 19 : toute cloche d'alerte BOUGE en continu (Ahmed 16/10/2026 ; oubliée ici le 24/12) — sauf « réduire les animations »
+{
+  const css = lire("assets/annonces.css");
+  check("cloche d'alerte : elle bouge en continu (§ 19), immobile seulement avec « réduire les animations »",
+    /@keyframes cloche-secoue/.test(css) && /\.bande-alerte \.cloche \.i[^{}]*\{[^}]*animation:cloche-secoue[^}]*infinite/.test(css) && /prefers-reduced-motion:reduce\)\{\.vo \.bande-alerte \.cloche \.i/.test(css));
+  for (const f of ["index.html", "ar/index.html"])
+    check(`cloche d'alerte ${f} : chaque bande a sa cloche`, (lire(f).match(/data-ouvrir-alerte><span class="cloche"><svg class="i"/g) || []).length === 2);
+}
+
 // DESIGN.1 (05/12/2026, essai avant / après validé par Ahmed) : titre visible, noms des modèles entiers, jamais d'image cassée
 {
   const css = lire("assets/annonces.css");
