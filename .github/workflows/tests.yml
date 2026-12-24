@@ -14,7 +14,7 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30   # 24/12/2026 : test_sabotage relance les tests du site 30 fois (13 min et plus)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

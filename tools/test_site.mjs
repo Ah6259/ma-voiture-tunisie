@@ -1082,7 +1082,7 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
 }
 // ---- ALERTE « nouvelles annonces » (24/12/2026, assets/alerte.js) : bouton caché tant que le robot Telegram n'existe pas ; lien = filtres choisis
 {
-  const att = () => new Promise(r => setTimeout(r, 900));
+  const att = () => new Promise(r => setTimeout(r, 250));
   const robot = (lire("assets/alerte.js").match(/const ROBOT = "(\w*)"/) || [])[1];
   for (const [f, lang] of [["index.html", "fr"], ["ar/index.html", "ar"]]) {
     if (!robot) { const { d } = await page(f); check(`alerte ${lang} : robot pas encore créé -> aucun bouton montré`, !d.getElementById("btn-alerte")); }
