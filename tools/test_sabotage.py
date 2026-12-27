@@ -29,7 +29,7 @@ SABOTAGES = [
     ("assets/pass-reglages.js", 'site: "voiture",', 'site: "voitures",', "mauvaise clé du site pour l'e-mail automatique"),
     ("assets/pass-reglages.js", 'd.set("email", c.email);', 'd.delete("email");', "e-mail pas envoyé à Formspree"),
     ("tools/gabarits/pass.html", "tete: pass.js, pass-commun.js, pass-reglages.js", "tete: pass.js, pass-commun.js", "réglage du site pas chargé par la page"),
-    ("tools/construire.py", "https://formspree.io https://api-email.clicvia.com;", "https://formspree.io;", "CSP qui bloque le service d'e-mail"),
+    ("tools/construire.py", "https://formspree.io https://api-email.clicvia.com https://photos", "https://formspree.io https://photos", "CSP qui bloque le service d'e-mail"),
     # vers le Pass Ma voiture (25/11/2026, décision d'Ahmed, pas de gratuité) : un seul nom, encadrés, clics comptés
     ("assets/page.js", '${T("Pass Ma voiture", "باقة سيارتك")}</a>` : ""}', '${T("Pass Rappels", "باقة التذكير")}</a>` : ""}', "ancien nom « Pass Rappels » remis dans le pied de page"),
     ("assets/page.js", 'path: "/ma-voiture-tunisie/clic/" + nom', 'path: "clic/" + nom', "clic vers le Pass compté sans le préfixe du site"),
