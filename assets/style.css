@@ -384,6 +384,8 @@ input[type=date]:focus,input[type=text]:focus{outline:0;border-color:var(--vert)
 .ech .lien-ech{grid-column:2/4;font-size:13.5px;font-weight:700}
 .vide{color:var(--doux);font-size:14.5px;margin:0}
 .rappels-bloc{display:grid;gap:8px;margin-top:14px}
+/* « J'ai déjà un code » : posé sur le bandeau bleu, il était illisible (décembre 2026) -> pastille au fond de carte */
+.lien-code a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--ds-r-sm);background:var(--carte);color:var(--p);font-weight:700}
 /* rappels Telegram du Pass Ma voiture (décembre 2026) : bouton (Pass actif) ou lien vers le Pass */
 .btn-telegram{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 14px;border:1.5px solid var(--p);border-radius:var(--ds-r-sm);color:var(--p);font-weight:700;text-align:center;text-decoration:none}
 .lien-telegram{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--p);font-size:14px;font-weight:600;text-align:center}

@@ -1,5 +1,5 @@
 /* Accueil « Mes échéances » : fiche de la voiture (gardée dans le téléphone), liste des échéances, rappels dans l'agenda.
-   Gratuit : 1 voiture. Avec le Pass Ma voiture : jusqu'à 5 voitures. */
+   Gratuit : 1 voiture. Avec le Pass Ma voiture : jusqu'à 3 voitures. */
 let VOITURES = [], COURANTE = 0;
 const $ = id => document.getElementById(id);
 const CHAMPS = ["nom", "energie", "cv", "circulation", "visite", "assurance", "vidange", "kmVidange", "km", "kmMois"];
@@ -81,8 +81,8 @@ function enregistrer() {
 function ajouterVoiture() {
   if (VOITURES.length >= PASS.voituresGratuites && !passActif()) {
     if (!essaiActif() && (essaiFini() || !demarrerEssai())) {
-      $("encart-voitures").innerHTML = htmlEncartPass(T("Avec le <b>Pass Ma voiture à 9 DT par an</b>, suivez jusqu'à 5 voitures (toute la famille) et tenez le carnet de leurs dépenses.",
-        "مع <b>باقة سيارتك بـ" + isoP("9") + " د في السنة</b>، تابع إلى غاية " + isoP("5") + " سيارات (كل العائلة) ودفتر مصاريفها."), "pass-2e-voiture");
+      $("encart-voitures").innerHTML = htmlEncartPass(T("Avec le <b>Pass Ma voiture à 9 DT par an</b>, suivez jusqu'à 3 voitures (toute la famille) et tenez le carnet de leurs dépenses.",
+        "مع <b>باقة سيارتك بـ" + isoP("9") + " د في السنة</b>، تابع إلى غاية " + isoP("3") + " سيارات (كل العائلة) ودفتر مصاريفها."), "pass-2e-voiture");
       try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "pass-bloque/voitures", title: "Pass demandé : 2e voiture", event: true }); } catch (e) {}
       return;
     }

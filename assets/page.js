@@ -113,8 +113,8 @@ const MENU_SITE = [
         </nav>
         <p>${T(`Règles vérifiées le ${MAJ} (loi de finances ${ANNEE}, textes de l'ATTT et du ministère de l'Industrie).`,
                `قواعد تم التثبت منها في ${MAJ} (قانون المالية لسنة ${ANNEE}، نصوص الوكالة الفنية للنقل البري ووزارة الصناعة).`)}</p>
-        <p>${T("Résultats indicatifs : ce site n'est pas un service officiel. Vos dates restent dans votre téléphone, rien n'est envoyé.",
-               "نتائج تقريبية: هذا الموقع ليس خدمة رسمية. تبقى تواريخك في هاتفك، لا يُرسل أي شيء.")}</p>
+        <p>${T("Résultats indicatifs : ce site n'est pas un service officiel. Vos dates restent dans votre téléphone, sauf si vous activez les rappels Telegram.",
+               "نتائج تقريبية: هذا الموقع ليس خدمة رسمية. تبقى تواريخك في هاتفك، إلا إذا فعّلت تذكيرات تيليغرام.")}</p>
         <p>${T("Photos : Wikimedia Commons, licences libres —", "الصور: ويكيميديا كومنز، رخص حرة —")} <a href="${P}a-propos/#photos">${T("auteurs et licences", "المؤلفون والرخص")}</a>.</p>
         <p>© 2026 Auto Moto Tunisie — ${T("tous droits réservés.", "جميع الحقوق محفوظة.")}</p>
       </div>`;

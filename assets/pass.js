@@ -2,7 +2,7 @@
    Repris du Pass Journée d'Outils pratiques Tunisie (même système de code d'accès, sans serveur).
 
    Gratuit pour toujours : tous les calculateurs, les échéances d'UNE voiture et ses rappels dans l'agenda du téléphone.
-   Avec le Pass (9 DT pour 12 mois, pas de renouvellement automatique) : jusqu'à 5 voitures (famille), le carnet des
+   Avec le Pass (9 DT pour 12 mois, pas de renouvellement automatique) : jusqu'à 3 voitures (famille), le carnet des
    pleins et des réparations (coût au kilomètre) et son export. Plus d'essai gratuit depuis le 20 octobre 2026 (décision d'Ahmed) :
    un essai déjà commencé sur un téléphone va jusqu'à sa fin, aucun nouveau ne démarre.
 
@@ -14,7 +14,7 @@ const PASS = {
   mois: 12,                                    // durée du Pass, à partir de l'activation du code
   essaiJours: 30,                              // durée des anciens essais (aucun nouveau depuis le 20 octobre 2026)
   voituresGratuites: 1,
-  voituresMax: 5,
+  voituresMax: 3,                              // 3 au plus (27 décembre 2026, Ahmed : « une famille n'a pas 5 voitures »)
   donnees: "donnees/pass.json",
   cle: "mv-pass-v1",                           // code gardé sur l'appareil
   cleEssai: "mv-essai-v1",                     // { debut } d'un essai commencé avant le 20 octobre 2026
@@ -81,7 +81,7 @@ function racineSite() { return document.documentElement.dataset.racine || ""; } 
 function racinePagesPass() { return window.racinePages ? window.racinePages() : racineSite(); }
 const ICONE_TICKET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></svg>';
 function htmlBoutonPass(id, clic) {
-  return `<a class="btn-pass-grand" id="${id}" href="${racinePagesPass()}pass/"${clic ? ` data-clic="${clic}"` : ""}>${ICONE_TICKET}<span>${T("Pass Ma voiture : 9 DT par an", "باقة سيارتك: " + isoP("9") + " د في السنة")}<small>${T("5 voitures, rappels Telegram et carnet des dépenses", isoP("5") + " سيارات وتذكيرات تيليغرام ودفتر المصاريف")}</small></span></a>`;
+  return `<a class="btn-pass-grand" id="${id}" href="${racinePagesPass()}pass/"${clic ? ` data-clic="${clic}"` : ""}>${ICONE_TICKET}<span>${T("Pass Ma voiture : 9 DT par an", "باقة سيارتك: " + isoP("9") + " د في السنة")}<small>${T("Rappels Telegram et carnet des dépenses", "تذكيرات تيليغرام ودفتر المصاريف")}</small></span></a>`;
 }
 // encart affiché à la place d'une fonction du Pass (sans Pass)
 function htmlEncartPass(quoi, clic) {   // clic : nom du clic compté (page.js, 25/11/2026)
@@ -243,8 +243,8 @@ function majEtatPass() {
   const e = document.getElementById("pass-etat");
   if (e) {
     e.hidden = !passActif();
-    if (passActif()) e.innerHTML = `<b>${T("Votre Pass Ma voiture est actif", "باقة سيارتك مفعّلة")}</b> ${T("sur ce téléphone jusqu'au " + finLisible(finPass()) + " : jusqu'à 5 voitures et le carnet.",
-      "على هذا الهاتف إلى غاية " + finLisible(finPass(), true) + ": إلى غاية " + isoP("5") + " سيارات والدفتر.")}`;
+    if (passActif()) e.innerHTML = `<b>${T("Votre Pass Ma voiture est actif", "باقة سيارتك مفعّلة")}</b> ${T("sur ce téléphone jusqu'au " + finLisible(finPass()) + " : jusqu'à 3 voitures et le carnet.",
+      "على هذا الهاتف إلى غاية " + finLisible(finPass(), true) + ": إلى غاية " + isoP("3") + " سيارات والدفتر.")}`;
   }
   document.querySelectorAll(".entete-pass").forEach(a => a.classList.toggle("actif", passActif()));
 }

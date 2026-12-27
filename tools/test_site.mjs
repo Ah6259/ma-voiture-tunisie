@@ -221,6 +221,16 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   }
 }
 
+{ // 27/12/2026 (Ahmed : « une famille n'a jamais 5 voitures ») : 3 voitures au plus, écrit partout pareil ; bouton « J'ai déjà un code » sur fond de carte
+  const pass = JSON.stringify({ code: "ABCDEFGH", fin: "2027-10-09T10:00:00Z", verifie: new Date(AUJ).getTime() });
+  const { d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE, "mv-pass-v1": pass } });
+  clic(d, "#ajouter-voiture"); clic(d, "#ajouter-voiture");
+  check("Pass : 3 voitures au plus (plus de bouton « Ajouter » à la 3e)", d.querySelectorAll("#voitures-onglets button").length === 3 && !d.getElementById("ajouter-voiture"));
+  const cinq = PAGES.filter(p => /(?:jusqu'à|pour|غاية|لـ)\s*5\s*(?:voitures|سيارات)/.test(lire(p).replace(/<[^>]+>/g, "").replace(/&nbsp;|[\u2066-\u2069]/g, " ").replace(/\s+/g, " ")));
+  check("plus aucune page ne promet 5 voitures" + (cinq.length ? " : " + cinq.join(", ") : ""), !cinq.length);
+  check("« J'ai déjà un code » : fond de carte (il était bleu sur bleu)", /\.lien-code a\{[^}]*background:var\(--carte\)/.test(lire("assets/style.css")));
+}
+
 // ---- 5. Pass : 2e voiture (plus d'essai gratuit depuis le 20/10/2026, décision d'Ahmed), ancien essai, Pass actif
 {
   const { w, d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE } });
@@ -726,10 +736,10 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
   // V.2 : encadré sur vignette/ et visite-technique/, FR + ar/ ; 28/11/2026 : aussi carburant/ et achat-vente/ (texte propre à chaque page)
   const enc = h => (h.match(/<!--encadre-pass-->([\s\S]*?)<!--\/encadre-pass-->/) || [])[1] || "";
   const ko = [];
-  const PLUS = [/Vous avez plusieurs voitures \? Rappels pour 5 voitures et carnet des dépenses : Pass Ma voiture, 9 DT par an\./, /لديك أكثر من سيارة؟ تذكيرات لـ 5 سيارات ودفتر المصاريف: باقة سيارتك، 9 د في السنة\./];
+  const PLUS = [/Vous avez plusieurs voitures \? Rappels pour 3 voitures et carnet des dépenses : Pass Ma voiture, 9 DT par an\./, /لديك أكثر من سيارة؟ تذكيرات لـ 3 سيارات ودفتر المصاريف: باقة سيارتك، 9 د في السنة\./];
   const ENCADRES = [["vignette/", "pass-vignette", ...PLUS], ["visite-technique/", "pass-visite", ...PLUS],
     ["carburant/", "pass-carburant", /Suivez vos pleins et toutes vos dépenses de voiture dans le carnet des dépenses : Pass Ma voiture, 9 DT par an\./, /تابع تعبئاتك وكل مصاريف سيارتك في دفتر المصاريف: باقة سيارتك، 9 د في السنة\./],
-    ["achat-vente/", "pass-achat-vente", /Vous changez de voiture ou en avez plusieurs \? Rappels pour 5 voitures et carnet des dépenses : Pass Ma voiture, 9 DT par an\./, /تغيّر سيارتك أو لديك أكثر من سيارة؟ تذكيرات لـ 5 سيارات ودفتر المصاريف: باقة سيارتك، 9 د في السنة\./]];
+    ["achat-vente/", "pass-achat-vente", /Vous changez de voiture ou en avez plusieurs \? Rappels pour 3 voitures et carnet des dépenses : Pass Ma voiture, 9 DT par an\./, /تغيّر سيارتك أو لديك أكثر من سيارة؟ تذكيرات لـ 3 سيارات ودفتر المصاريف: باقة سيارتك، 9 د في السنة\./]];
   for (const [ch, clic, reFr, reAr] of ENCADRES) for (const pref of ["", "ar/"]) {
     const h = lire(pref + ch + "index.html"), e = enc(h), t = e.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[ ⁦-⁩]/g, " ").replace(/\s+/g, " ");
     const bon = pref ? reAr.test(t) && !/[A-Za-z]{3,}/.test(t)
@@ -737,7 +747,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     const a = e.match(/<a class="btn-pass-grand" id="encadre-btn" href="([^"]*)" data-clic="([a-z0-9-]+)">/) || [];
     if (!bon || a[1] !== "../pass/" || a[2] !== clic || (h.match(/id="encadre-pass"/g) || []).length !== 1 || /gratuit|offert|essai|مجان|تجربة/i.test(t)) ko.push(pref + ch);
   }
-  check("encadré du Pass Ma voiture (texte lié à la page, 5 voitures + carnet, 9 DT par an) sur vignette/, visite-technique/, carburant/ et achat-vente/ (FR + ar/), vrai bouton vers pass/, clic compté, aucune gratuité" + (ko.length ? " — " + ko.join(", ") : ""), !ko.length);
+  check("encadré du Pass Ma voiture (texte lié à la page, 3 voitures + carnet, 9 DT par an) sur vignette/, visite-technique/, carburant/ et achat-vente/ (FR + ar/), vrai bouton vers pass/, clic compté, aucune gratuité" + (ko.length ? " — " + ko.join(", ") : ""), !ko.length);
   // C.1 : clics comptés (faux GoatCounter) ; sans GoatCounter (bloqué) : rien, aucune erreur
   const essai = async (chemin, lang, sel, nom, { stockage, avantClic } = {}) => {
     for (const gc of [true, false]) {
@@ -783,7 +793,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["Votre avis", /id="avis"/.test(acc), /Votre avis : un formulaire/],
     ["installation et hors connexion", existsSync(join(root, "sw.js")), /Installer sur le téléphone/],
     ["vidéo de présentation", existsSync(join(root, "video/index.html")), /Vidéo de présentation : courte vidéo/],
-    ["une voiture gratuite et Pass Ma voiture (prix, 5 voitures, code)", existsSync(join(root, "pass/index.html")), /une voiture avec ses rappels[\s\S]*Pass Ma voiture \(payant, 9 DT pour 12 mois\) ajoute jusqu'à 5 voitures[\s\S]*code/],
+    ["une voiture gratuite et Pass Ma voiture (prix, 3 voitures, code)", existsSync(join(root, "pass/index.html")), /une voiture avec ses rappels[\s\S]*Pass Ma voiture \(payant, 9 DT pour 12 mois\) ajoute jusqu'à 3 voitures[\s\S]*code/],
     ["encadré du Pass Ma voiture sur vignette, visite technique, carburant et achat-vente, clics comptés (25/11 et 28/11/2026)", /id="encadre-pass"/.test(lire("carburant/index.html")) && /id="encadre-pass"/.test(lire("achat-vente/index.html")) && /clic\//.test(js), /Pass Ma voiture sur les pages vignette, visite technique, carburant et achat-vente : un encadré lié à la page \(« Vous avez plusieurs voitures \? »[\s\S]{0,120}« Suivez vos pleins et toutes vos dépenses » sur le carburant, « Vous changez de voiture ou en avez plusieurs \? » sur l'achat-vente\)[\s\S]{0,200}Les clics vers la page du Pass sont comptés, sans savoir qui clique/],
     ["e-mail de confirmation automatique (A.17, 25/11/2026)", /const EMAIL_AUTO = true;/.test(js), /E-mail de confirmation : dans la minute qui suit, vous recevez aussi tout cela par e-mail[\s\S]*Resend/],
     ["rappel de fin du Pass", /afficherRappel/.test(js), /avant la fin du Pass, un bandeau vous prévient/],
