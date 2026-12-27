@@ -67,6 +67,7 @@ function afficher() {
   ong.hidden = !VOITURES.length;            // rien à choisir tant que la première voiture n'est pas remplie
   $("supprimer-voiture").hidden = VOITURES.length < 2;
   $("encart-voitures").innerHTML = "";
+  rappelsTelegram();
 }
 
 function enregistrer() {
@@ -104,6 +105,35 @@ function noteEssai() {
     n.innerHTML = T(`Pass ouvert sur ce téléphone jusqu'au ${finLisible(finEssai())} : ensuite, seule la première voiture reste gratuite. <a href="pass/" data-clic="pass-2e-voiture">Pass Ma voiture : 9 DT par an</a>`,
       `الباقة مفتوحة على هذا الهاتف إلى غاية ${finLisible(finEssai(), true)}: بعدها تبقى السيارة الأولى فقط مجانية. <a href="pass/" data-clic="pass-2e-voiture">باقة سيارتك: ${isoP("9")} د في السنة</a>`);
   } else n.hidden = true;
+}
+
+/* Rappels Telegram du Pass (27 décembre 2026, « oui » d'Ahmed) : UN lien par voiture vers notre robot, avec le code du Pass et les dates déjà
+   calculées ici. Rien n'est envoyé tant que la personne n'appuie pas. Même format dans le dépôt privé voiture-pass (tools/rappels.py, lire_lien) :
+     r1_<code 8><voiture 3><f|a><estimées : 1 visite + 2 assurance><vignette, visite, assurance, vidange : jours depuis le 1er janvier 2020, base 36, 3 signes><nom base64url>
+   64 caractères au plus (Telegram) : le nom est coupé à 24 octets, jamais au milieu d'une lettre. */
+function lienRappels(v, code, auj) {
+  const ech = echeancesVoiture(v, auj || new Date()).filter(e => e.date), de = t => ech.find(e => e.type === t);
+  if (!ech.length || !formeCodeOk(code)) return "";
+  const jours = e => e ? Math.round((Date.UTC(e.date.getFullYear(), e.date.getMonth(), e.date.getDate()) - Date.UTC(2020, 0, 1)) / 864e5).toString(36).padStart(3, "0") : "000";
+  const est = (de("visite") && !de("visite").sur ? 1 : 0) + (de("assurance") && !de("assurance").sur ? 2 : 0);
+  let nom = "", octets = [];
+  for (const c of v.nom || "") { const o = [...new TextEncoder().encode(nom + c)]; if (o.length > 24) break; nom += c; octets = o; }
+  return "https://t.me/" + PASS.robotRappels + "?start=r1_" + code + v.id.slice(0, 3) + (T("f", "a")) + est + ["vignette", "visite", "assurance", "vidange"].map(t => jours(de(t))).join("") +
+    btoa(String.fromCharCode(...octets)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function rappelsTelegram() {
+  const z = $("rappels-telegram"), v = VOITURES[COURANTE];
+  if (!z) return;
+  const p = codeActif() ? lirePass() : null, lien = v && p ? lienRappels(v, p.code) : "";
+  z.hidden = !PASS.robotRappels || !!p && !lien;
+  if (z.hidden) { z.innerHTML = ""; return; }
+  z.innerHTML = p
+    ? `<a class="btn-telegram" id="rappels-lien" href="${lien}" target="_blank" rel="noopener">${T("Recevoir ces rappels sur Telegram", "استلم هذه التذكيرات على تيليغرام")}</a>
+      <span class="aide">${T("Appuyez sur « Démarrer » dans Telegram ; la confirmation arrive en moins de 24 heures. Une date change ou une autre voiture ? Appuyez de nouveau.",
+        "اضغط على «ابدأ» في تيليغرام؛ يصلك التأكيد في أقل من " + iso(24) + " ساعة. تغيّر تاريخ أو سيارة أخرى؟ اضغط من جديد.")}</span>`
+    : passProvisoire()
+      ? `<span class="aide">${T("Rappels sur Telegram : le bouton apparaît ici dès que votre paiement est vérifié.", "تذكيرات تيليغرام: يظهر الزر هنا فور التثبت من دفعتك.")}</span>`
+      : `<a class="lien-telegram" href="${racinePagesPass()}pass/" data-clic="pass-rappels-telegram">${T("Recevoir ces rappels sur Telegram : avec le Pass Ma voiture", "استلم هذه التذكيرات على تيليغرام: مع باقة سيارتك")} ${T("→", "←")}</a>`;
 }
 
 function rappelsAgenda() {

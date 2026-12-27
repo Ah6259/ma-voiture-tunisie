@@ -228,7 +228,7 @@ document.addEventListener("click", e => {
 const TITRES_CLIC = { "pass-vignette": "Clic vers le Pass (page vignette)", "pass-visite": "Clic vers le Pass (page visite technique)",
   "pass-carburant": "Clic vers le Pass (page carburant)", "pass-achat-vente": "Clic vers le Pass (page achat-vente)",
   "pass-2e-voiture": "Clic vers le Pass (2e voiture)", "pass-entretien": "Clic vers le Pass (carnet des dépenses)", "pass-pied": "Clic vers le Pass (pied de page)",
-  "pass-entete": "Clic vers le Pass (en-tête)", "pass-rappel": "Clic « Renouveler mon Pass » (rappel de fin)", "pass-a-propos": "Clic vers le Pass (Comment fonctionne le site)" };
+  "pass-entete": "Clic vers le Pass (en-tête)", "pass-rappels-telegram": "Clic vers le Pass (rappels Telegram)", "pass-rappel": "Clic « Renouveler mon Pass » (rappel de fin)", "pass-a-propos": "Clic vers le Pass (Comment fonctionne le site)" };
 document.addEventListener("click", e => {
   const a = e.target && e.target.closest && e.target.closest("a[data-clic]");
   if (!a) return;

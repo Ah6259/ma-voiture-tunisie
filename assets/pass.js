@@ -20,7 +20,8 @@ const PASS = {
   cleEssai: "mv-essai-v1",                     // { debut } d'un essai commencé avant le 20 octobre 2026
   alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",  // sans O/0 ni I/1 (faciles à confondre)
   longueur: 8,
-  whatsapp: "21624321390"
+  whatsapp: "21624321390",
+  robotRappels: "AlerteAutoMotoTunisieBot"      // rappels Telegram du Pass (27 décembre 2026) ; vide = bloc caché
 };
 const isoP = s => "⁦" + s + "⁩";      // nombre isolé dans un texte arabe
 
@@ -80,7 +81,7 @@ function racineSite() { return document.documentElement.dataset.racine || ""; } 
 function racinePagesPass() { return window.racinePages ? window.racinePages() : racineSite(); }
 const ICONE_TICKET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></svg>';
 function htmlBoutonPass(id, clic) {
-  return `<a class="btn-pass-grand" id="${id}" href="${racinePagesPass()}pass/"${clic ? ` data-clic="${clic}"` : ""}>${ICONE_TICKET}<span>${T("Pass Ma voiture : 9 DT par an", "باقة سيارتك: " + isoP("9") + " د في السنة")}<small>${T("Jusqu'à 5 voitures et le carnet des dépenses", "إلى غاية " + isoP("5") + " سيارات ودفتر المصاريف")}</small></span></a>`;
+  return `<a class="btn-pass-grand" id="${id}" href="${racinePagesPass()}pass/"${clic ? ` data-clic="${clic}"` : ""}>${ICONE_TICKET}<span>${T("Pass Ma voiture : 9 DT par an", "باقة سيارتك: " + isoP("9") + " د في السنة")}<small>${T("5 voitures, rappels Telegram et carnet des dépenses", isoP("5") + " سيارات وتذكيرات تيليغرام ودفتر المصاريف")}</small></span></a>`;
 }
 // encart affiché à la place d'une fonction du Pass (sans Pass)
 function htmlEncartPass(quoi, clic) {   // clic : nom du clic compté (page.js, 25/11/2026)

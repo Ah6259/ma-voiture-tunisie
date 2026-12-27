@@ -199,6 +199,28 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   check("bouton agenda : fichier « rappels-ma-voiture.ics » avec les 4 échéances", !!f && f.nom === "rappels-ma-voiture.ics" && (f.texte.match(/BEGIN:VEVENT/g) || []).length === 4 && /Clio/.test(f.texte) && !d.getElementById("agenda-aide").hidden);
 }
 
+// ---- 4 bis. rappels Telegram du Pass (27/12/2026, « oui » d'Ahmed) : bouton seulement avec un code ACTIF ; lien lu par voiture-pass/tools/rappels.py
+{
+  const pass = JSON.stringify({ code: "ABCDEFGH", fin: "2027-10-09T10:00:00Z", verifie: new Date(AUJ).getTime() });
+  const sans = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE } });
+  const ls = sans.d.querySelector("#rappels-telegram a");
+  check("rappels Telegram sans Pass : un lien vers le Pass (compté), aucun lien Telegram", !!ls && ls.getAttribute("href").endsWith("pass/") && ls.dataset.clic === "pass-rappels-telegram" && !sans.d.querySelector('#rappels-telegram a[href*="t.me"]'));
+  const prov = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE, "pass-provisoire": JSON.stringify({ site: "voiture", code: "ABCDEFGH", debut: new Date(AUJ).getTime(), fin: new Date(AUJ).getTime() + 80000000 }) } });
+  check("rappels Telegram pendant les 24 h d'attente : pas de bouton qui échouerait, une phrase", !prov.d.querySelector("#rappels-telegram a") && /dès que votre paiement est vérifié/.test(prov.d.getElementById("rappels-telegram").textContent));
+  for (const lang of ["fr", "ar"]) {
+    const { w, d, js } = await page(ACC, { lang, stockage: { "mv-voitures-v1": VOITURE, "mv-pass-v1": pass } });
+    const h = d.getElementById("rappels-lien")?.getAttribute("href") || "", k = h.split("?start=")[1] || "";
+    const m = /^r1_ABCDEFGHabc([fa])([0-3])((?:[0-9a-z]{3}){4})([\w-]*)$/.exec(k);
+    const dates = m ? m[3].match(/.{3}/g).map(x => new Date(Date.UTC(2020, 0, 1) + parseInt(x, 36) * 864e5).toISOString().slice(0, 10)).join() : "";
+    check(`rappels Telegram avec le Pass (${lang}) : lien vers le robot, les 4 dates affichées, nom, langue, 64 caractères au plus`, js.length === 0 && h.startsWith("https://t.me/AlerteAutoMotoTunisieBot?start=") && k.length <= 64
+      && dates === "2027-03-05,2027-05-20,2026-11-30,2027-02-01" && m[2] === "1" && m[1] === (lang === "ar" ? "a" : "f") && Buffer.from(m[4], "base64url").toString() === "Clio");
+    saisir(w, d.getElementById("v-nom"), "سيارة الوالد العزيز الكبيرة");
+    const k2 = d.getElementById("rappels-lien").getAttribute("href").split("?start=")[1];
+    check(`rappels Telegram (${lang}) : nom arabe long coupé proprement, 64 caractères au plus`, k2.length <= 64 && "سيارة الوالد العزيز الكبيرة".startsWith(Buffer.from(k2.slice(28), "base64url").toString()) && Buffer.from(k2.slice(28), "base64url").length > 20);
+    if (lang === "fr") check("rappels Telegram : même exemple que le robot (voiture-pass/tools/test_alertes.py)", k === "r1_ABCDEFGHabcf120s22w1y51zwQ2xpbw");
+  }
+}
+
 // ---- 5. Pass : 2e voiture (plus d'essai gratuit depuis le 20/10/2026, décision d'Ahmed), ancien essai, Pass actif
 {
   const { w, d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE } });
@@ -748,6 +770,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
     ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Ma voiture s'ouvre sur 2 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
     ["rappels .ics dans l'agenda", /\.ics|text\/calendar/.test(js), /Rappels dans l'agenda : un fichier « \.ics »/],
+    ["rappels Telegram du Pass (27/12/2026)", /function lienRappels/.test(js), /Rappels sur Telegram \(avec le Pass\)[\s\S]{0,260}15 jours, 7 jours et 1 jour avant[\s\S]*sauf si vous activez les rappels Telegram du Pass/],
     ["vignette", existsSync(join(root, "vignette/index.html")), /Vignette : le barème, la date limite/],
     ["visite technique + rendez-vous ATTT", /Prendre rendez-vous/.test(lire("visite-technique/index.html")), /Visite technique : le prix, la prochaine date et le bouton « Prendre rendez-vous »/],
     ["carburant et coût d'un trajet", existsSync(join(root, "carburant/index.html")), /Carburant : les prix officiels et le coût d'un trajet/],

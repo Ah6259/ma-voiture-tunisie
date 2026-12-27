@@ -382,3 +382,9 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - **Affiche « À vendre / À louer » (27/12/2026, « oui » d'Ahmed)** : `assets/panneau.js` = COPIE du module commun (projets-ahmed « outils communs/email-clients/panneau.js »), jamais modifiée ici (test). Exemple avant le formulaire
   (`assets/panneau-exemple.svg`), affiche + PDF dès la publication (`affiche()` de deposer.js), e-mail dans les 15 minutes (api-email.clicvia.com/affiche relit marque, modèle et année sur l'annonce). Jamais de prix ni d'arabe ;
   téléphone seulement si « Montrer mon numéro » est coché. VERSION 20261227b.
+
+## 27/12/2026 — RAPPELS TELEGRAM dans le Pass Ma voiture (« oui » d'Ahmed)
+- Page Mes échéances, sous « Ajouter les rappels à mon agenda » : `rappelsTelegram()` / `lienRappels()` d'assets/accueil.js. Code ACTIF = bouton « Recevoir ces rappels sur Telegram » (une voiture par lien) ;
+  24 h d'attente = une phrase ; sans Pass = lien vers le Pass (`clic/pass-rappels-telegram`). L'agenda (.ics) reste gratuit pour tous.
+- Robot : dépôt privé voiture-pass (`tools/rappels.py`), même robot Telegram que l'alerte (`PASS.robotRappels`). Format du lien `r1_…` identique des deux côtés, même exemple dans les deux tests.
+- Textes changés : Pass (4 avantages au plus), conditions § 1, 9, 10, « Comment fonctionne le site ? » (+ FONCTIONS) : les dates quittent le téléphone SEULEMENT si le client appuie. VERSION 20261227c.
