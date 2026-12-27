@@ -1,0 +1,27 @@
+titre: Annonce de véhicule | Auto Moto Tunisie
+description: Une annonce publiée gratuitement par son vendeur sur Auto Moto Tunisie : photos, prix, kilométrage, lieu et numéro à appeler.
+index: non
+css: annonces.css, deposer.css
+scripts: depot-annonces.js, annonce.js
+---
+<main class="vo da" id="fiche" aria-live="polite">
+  <section class="zone">
+    <p class="fil"><a href="../"><span data-l="fr">Accueil</span><span data-l="ar">الرئيسية</span></a> › <span data-l="fr">Annonce</span><span data-l="ar">إعلان</span></p>
+    <h1 id="fi-titre"><span data-l="fr">Annonce</span><span data-l="ar">إعلان</span></h1>
+    <p class="note" id="fi-etat"><span data-l="fr">Chargement…</span><span data-l="ar">جارٍ التحميل…</span></p>
+    <div id="fi-corps" hidden>
+      <div class="fi-photos" id="fi-photos"></div>
+      <div class="prix" id="fi-prix"></div>
+      <ul class="cles" id="fi-cles"></ul>
+      <p class="lieu" id="fi-lieu"></p>
+      <p id="fi-texte" class="fi-texte"></p>
+      <p class="note" id="fi-date"></p>
+      <button type="button" class="btn-principal" id="fi-appeler" hidden><span data-l="fr">Appeler</span><span data-l="ar">اتصل</span></button>
+      <p id="fi-statut" role="status"></p>
+      <button type="button" class="da-lien" id="fi-retirer" hidden><span data-l="fr">Retirer mon annonce</span><span data-l="ar">حذف إعلاني</span></button>
+      <button type="button" class="da-lien" id="fi-signaler"><span data-l="fr">Signaler cette annonce</span><span data-l="ar">التبليغ عن هذا الإعلان</span></button>
+      <p class="note"><span data-l="fr">Voyez le véhicule et ses papiers avant de payer.</span><span data-l="ar">عاين العربة ووثائقها قبل الدفع.</span></p>
+    </div>
+    <p><a class="btn-publier" href="../deposer/"><span data-l="fr">Publier mon annonce gratuite</span><span data-l="ar">انشر إعلاني مجانًا</span></a></p>
+  </section>
+</main>

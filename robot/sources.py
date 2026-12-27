@@ -226,3 +226,30 @@ def affare_tout(lire, jour, annee_jour, pause):
                 if a:
                     out[a["id"]] = a
     return list(out.values())
+
+
+# ---------------------------------------------------------------- annonces déposées CHEZ NOUS (deposer/, 27/12/2026)
+CLICVIA = "https://photos.clicvia.com/annonces/voiture.json"
+
+
+def clicvia_page(texte, annee_jour=2026):
+    """Liste publique du service (aucun e-mail ni téléphone). Les cases remplies par le vendeur passent avant ce qui est lu dans son texte.
+    ValueError si la liste est illisible ; 0 annonce est normal."""
+    d = json.loads(texte)
+    if not isinstance(d.get("annonces"), list):
+        raise ValueError("liste clicvia illisible")
+    sortie = []
+    for x in d["annonces"]:
+        code = str(x.get("code") or "")
+        if not re.fullmatch(r"[0-9a-f]{10}", code):
+            continue
+        dit = {k: x.get(k) for k in ("cat", "tr", "etat", "annee", "km", "energie", "boite", "cv")}
+        mq, mo = V.marque_modele(f"{x.get('marque') or ''} {x.get('modele') or ''}".strip()) if x.get("marque") else (None, None)
+        dit.update(marque=mq or x.get("marque"), modele=mo or x.get("modele"), vd="i")
+        a = annonce("clicvia", code, f"https://voiture.clicvia.com/annonce/?id={code}", x.get("titre") or "", x.get("texte") or "", x.get("prix"), x.get("gouv"), x.get("deleg"),
+                    x.get("date"), f"https://photos.clicvia.com/voiture/{code}/0.jpg" if x.get("photos") else None, x.get("cat"), annee_jour, dit)
+        if a:
+            if x.get("etat"):
+                a["etat"] = x["etat"]
+            sortie.append(a)
+    return sortie

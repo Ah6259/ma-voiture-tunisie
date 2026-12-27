@@ -10,6 +10,7 @@ const ANNEE = 2026;          // année des règles affichée sur le site (chang�
 // ils restent dans l'encadré « Gratuit aussi sur nos sites » et en bas de page.
 const MENU_SITE = [
   ["", "Annonces", "إعلانات"],
+  ["deposer/", "Publier une annonce", "انشر إعلانًا"],
   ["marche/", "Prix du marché", "أسعار السوق"],
   ["neuf/", "Voitures neuves", "سيارات جديدة"],
   ["location/", "Location", "كراء"],

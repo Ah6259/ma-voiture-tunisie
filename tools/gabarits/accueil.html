@@ -2,7 +2,7 @@ titre: Voitures, motos, camions en Tunisie : annonces et vrai prix
 description: Toutes les annonces de véhicules de Tunisie au même endroit, avec l'avis de l'IA sur le prix : bonne affaire ou trop cher. Voitures, motos, camions.
 og_titre: Auto Moto Tunisie : annonces de voitures, motos, camions et pièces, avec le vrai prix
 og_description: Toutes les annonces de voitures, motos, camions et pièces de Tunisie au même endroit, avec le vrai prix de chaque véhicule. Gratuit, en français et en arabe.
-css: annonces.css
+css: annonces.css, deposer.css
 scripts: annonces.js, alerte.js, recherche-exemples.js
 ---
 <main class="vo" data-mode="vente">
@@ -16,6 +16,7 @@ scripts: annonces.js, alerte.js, recherche-exemples.js
       <button type="submit"><span data-l="fr">Chercher</span><span data-l="ar">ابحث</span></button>
     </form>
     <button type="button" class="bande-alerte" data-ouvrir-alerte><span class="cloche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></span><span class="txt"><b><span data-l="fr">Alerte nouvelles annonces</span><span data-l="ar">تنبيه بالإعلانات الجديدة</span></b><small><span data-l="fr">Gratuit, sur Telegram</span><span data-l="ar">مجاني، على تيليغرام</span></small></span><span class="aller" aria-hidden="true">›</span></button>
+    <a class="btn-publier" href="deposer/"><span data-l="fr">Publier mon annonce gratuite</span><span data-l="ar">انشر إعلاني مجانًا</span></a>
     <div class="etat" id="etat" role="group" aria-label="Neuf ou occasion" data-aria-ar="جديد أو مستعمل">
       <button type="button" data-etat="neuf" aria-pressed="false"><span data-l="fr">Neuf</span><span data-l="ar">جديد</span></button><button type="button" data-etat="occasion" aria-pressed="false"><span data-l="fr">Occasion</span><span data-l="ar">مستعمل</span></button><button type="button" data-etat="" aria-pressed="true"><span data-l="fr">Les deux</span><span data-l="ar">الاثنان</span></button>
     </div>
@@ -44,7 +45,7 @@ scripts: annonces.js, alerte.js, recherche-exemples.js
       <div class="zone-in">
         <p><span data-l="fr">Pour chaque annonce, l’IA cherche les annonces <strong>semblables</strong> : même marque et même modèle, même état (neuf ou occasion), même énergie, même boîte et même climatisation quand les deux annonces le disent, un kilométrage qui ne diffère pas de plus de 29 999 km, et au plus deux ans d’écart. Le prix habituel est le prix du milieu de ces annonces. Il faut au moins 3 annonces semblables, sinon l’IA ne donne pas d’avis.</span><span data-l="ar">لكل إعلان، يبحث الذكاء الاصطناعي عن الإعلانات <strong>المشابهة</strong>: نفس الماركة ونفس الطراز، نفس الحالة (جديدة أو مستعملة)، نفس الطاقة ونفس علبة السرعة ونفس المكيف إذا ذكرهما الإعلانان، فارق في الكيلومترات لا يتجاوز 29999 كم، وفارق سنتين على الأكثر. السعر المعتاد هو السعر الأوسط لهذه الإعلانات. يجب وجود 3 إعلانات مشابهة على الأقل، وإلا فلا رأي.</span></p>
         <!--BLOC:ia-->
-        <p class="note"><span data-l="fr">Les annonces viennent des sites d’annonces de Tunisie (le bouton ouvre l’annonce chez eux). Nous ne gardons ni le texte, ni le téléphone, ni le nom du vendeur. Annonces de moins de 60 jours.</span><span data-l="ar">تأتي الإعلانات من مواقع الإعلانات في تونس (الزر يفتح الإعلان عندهم). لا نحتفظ لا بالنص ولا بالهاتف ولا باسم البائع. إعلانات عمرها أقل من 60 يوماً.</span></p>
+        <p class="note"><span data-l="fr">Les annonces viennent des sites d’annonces de Tunisie (le bouton ouvre l’annonce chez eux). De ces annonces, nous ne gardons ni le texte, ni le téléphone, ni le nom du vendeur. D’autres sont publiées ici par leur vendeur. Annonces de moins de 60 jours.</span><span data-l="ar">تأتي الإعلانات من مواقع الإعلانات في تونس (الزر يفتح الإعلان عندهم). لا نحتفظ لا بالنص ولا بالهاتف ولا باسم البائع. وأخرى ينشرها أصحابها هنا. إعلانات عمرها أقل من 60 يوماً.</span></p>
       </div></details>
   </section>
 </main>

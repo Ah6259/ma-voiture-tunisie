@@ -156,6 +156,12 @@ def lire_sources(jour, an):
         except Exception as e:  # noqa: BLE001  (une source en panne n'arrête pas les autres)
             resultats[nom] = (None, f"{type(e).__name__}: {e}"[:300])
         print(f"{nom} : {len(resultats[nom][0] or [])} annonces, {round(time.time() - debut)} s, erreur : {resultats[nom][1]}", flush=True)
+    # 27/12/2026 : annonces déposées chez nous (deposer/) ; 0 annonce = normal ([] sans erreur), service muet = celles d'hier gardées
+    try:
+        resultats["clicvia"] = (S.clicvia_page(lire_page(S.CLICVIA), an), None)
+    except Exception as e:  # noqa: BLE001
+        resultats["clicvia"] = (None, f"{type(e).__name__}: {e}"[:300])
+    print(f"clicvia : {len(resultats['clicvia'][0] or [])} annonces déposées, erreur : {resultats['clicvia'][1]}", flush=True)
     return resultats
 
 
@@ -209,7 +215,7 @@ def main(argv):
         annonces = []
         for nom, (lot, err) in res.items():
             e = etat.setdefault(nom, {})
-            if err is None and lot:
+            if err is None and (lot or nom == "clicvia"):
                 annonces += lot
                 e.update(dernier_succes=jour, annonces=len(lot), panne_depuis=None, erreur=None)
             else:

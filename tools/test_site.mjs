@@ -742,6 +742,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
 { const brut = lireSource("a-propos/index.html"), ap = brut.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[\u00a0\u2066-\u2069]/g, " ").replace(/\s+/g, " ");
   const acc = lireSource(ACC), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
   const FONCTIONS = [
+    ["publier une annonce avec photos (deposer/)", existsSync(join(root, "deposer/index.html")), /Publier mon annonce : gratuit et sans compte[^.]*4 photos au plus/],
     ["alerte « nouvelles annonces » Telegram", /const ROBOT = "\w+"/.test(lire("assets/alerte.js")), /Alerte nouvelles annonces/],
     ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Ma voiture s'ouvre sur 2 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
@@ -1225,5 +1226,56 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     && /--p:/.test(cssDs) && !/Figtree,|"Noto Kufi Arabic",/.test(cssDs));
   check("clicvia-ds (§ 91) : pied signé Clicvia (.ds-signature)" + (true ? " et sélecteur de langue commun (.ds-langues « Fr | ع »)" : ""),
     /class="ds-signature"/.test(jsDs) && (!true || /class="ds-langues"/.test(jsDs))); }
+// ---- 27/12/2026 (Ahmed : « les visiteurs devront être capables de faire leur annonce et d'ajouter leurs photos », module prêt pour tout site d'annonces, § 103)
+{
+  const CODE = "0123456789", une = { code: CODE, date: "2099-01-01", fin: "2026-11-08", cat: "voiture", tr: "vente", etat: "occasion", marque: "renault", modele: "Clio", annee: 2018, km: 90000, prix: 38000, gouv: "ben-arous", deleg: "Ezzahra", titre: "Clio très <b>propre</b>",
+    texte: "Première main", zone: [36.744, 10.308], tel: 1, photos: 2 };
+  const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+  // faux service : garde les demandes ; tout le reste = fichiers du site
+  const service = (vus, liste = [une]) => (w) => { const fichiers = w.fetch;
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+    w.crypto.getRandomValues || Object.defineProperty(w, "crypto", { value: { getRandomValues: (t) => t.fill(7) } });
+    w.fetch = async (u, o) => { u = String(u); if (!u.startsWith("https://photos.clicvia.com")) return fichiers(u, o);
+      const c = o && o.body ? JSON.parse(o.body) : null; vus.push([u.slice(26), c]);
+      if (u.endsWith("/annonces/voiture.json")) { if (!liste) throw new Error("panne"); return { ok: true, json: async () => ({ ok: true, annonces: liste }) }; }
+      if (u.includes("/annonce/voiture/")) return liste && liste.length ? { ok: true, json: async () => ({ ok: true, annonce: liste[0] }) } : { ok: false, status: 404, json: async () => ({ erreur: "absente" }) };
+      if (u.endsWith("/numero")) return { ok: true, json: async () => ({ ok: true, numero: "20123456" }) };
+      return { ok: true, json: async () => ({ ok: true, fin: "2026-11-08" }) }; }; };
+  for (const lang of ["fr", "ar"]) {
+    const vus = [], { w, d, js } = await page("deposer/index.html", { lang, avant: service(vus) }), f = d.getElementById("depot-form"), mettre = (n, v) => { const x = f.elements[n]; x.value = v; x.dispatchEvent(new w.Event("input", { bubbles: true })); x.dispatchEvent(new w.Event("change", { bubbles: true })); };
+    const envoyer = () => f.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+    envoyer(); await attendre(5);
+    check(`deposer/ (${lang}) : cases vides = rien envoyé, les cases qui manquent sont dites`, vus.length === 0 && /:/.test(d.getElementById("depot-statut").textContent) && f.querySelectorAll(".faux").length >= 5);
+    mettre("cat", "piece"); const cache = f.elements.km.closest("label").hidden; mettre("km", "5"); mettre("cat", "piece"); const vide = f.elements.km.value === ""; mettre("cat", "voiture");
+    check(`deposer/ (${lang}) : une pièce n'a ni kilométrage ni boîte (cachés et vidés)`, cache && vide && !f.elements.km.closest("label").hidden);
+    mettre("marque", "Renault"); mettre("modele", "Clio"); mettre("annee", "2018"); mettre("prix", "38000"); mettre("gouv", "ben-arous"); mettre("telephone", "20 123 456"); mettre("email", "a@b.tn"); f.elements.conditions.checked = true;
+    const titre = f.elements.titre.value;
+    envoyer(); await attendre(20);
+    const c = (vus.find((x) => x[0] === "/annonce") || [])[1] || {};
+    check(`deposer/ (${lang}) : titre proposé, annonce envoyée au service (code, clé, champs, sans point GPS), lien vers l'annonce`, titre === "Renault Clio 2018" && c.site === "voiture" && /^[0-9a-f]{10}$/.test(c.code) && /^[0-9a-f]{32}$/.test(c.cle)
+      && c.champs.gouv === "ben-arous" && c.champs.prix === 38000 && c.zone === "" && c.conditions === true && c.afficher === true && !d.getElementById("depot-fini").hidden && d.getElementById("depot-voir").getAttribute("href") === "../annonce/?id=" + c.code && !js.length);
+    check(`deposer/ (${lang}) : la clé reste dans le téléphone (retrait en un geste)`, JSON.parse(w.localStorage.getItem("clicvia-mes-annonces"))["voiture:" + c.code] === c.cle);
+    const v2 = [], p2 = await page("annonce/index.html", { lang, recherche: "?id=" + CODE, avant: service(v2) }); await attendre(20); const e = (i) => p2.d.getElementById(i);
+    check(`annonce/ (${lang}) : titre écrit comme du texte (jamais du HTML), 2 photos, prix, zone ; numéro demandé seulement au toucher`, e("fi-titre").textContent === une.titre && !e("fi-titre").querySelector("b") && e("fi-photos").children.length === 2 && /38 000/.test(e("fi-prix").textContent)
+      && /openstreetmap/.test(e("fi-lieu").innerHTML) && !v2.some((x) => x[0] === "/numero") && !p2.js.length);
+    e("fi-appeler").click(); await attendre(10);
+    check(`annonce/ (${lang}) : « Appeler » montre le numéro ; « Retirer » seulement dans le téléphone du vendeur`, p2.d.querySelector('a[href="tel:+21620123456"]') && e("fi-retirer").hidden && !e("fi-signaler").hidden);
+    const p3 = await page("annonce/index.html", { lang, recherche: "?id=" + CODE, stockage: { "clicvia-mes-annonces": JSON.stringify({ ["voiture:" + CODE]: "c".repeat(32) }) }, avant: service(v2) }); await attendre(20); const r = p3.d.getElementById("fi-retirer");
+    r.click(); const avantOui = v2.some((x) => x[0] === "/retirer"); r.click(); await attendre(10);
+    check(`annonce/ (${lang}) : le vendeur retire son annonce en deux touchers (confirmation)`, !avantOui && (v2.find((x) => x[0] === "/retirer") || [])[1].cle === "c".repeat(32) && p3.d.getElementById("fi-corps").hidden);
+    const p4 = await page("annonce/index.html", { lang, recherche: "?id=" + CODE, avant: service([], []) }); await attendre(20);
+    check(`annonce/ (${lang}) : annonce finie = dit clairement`, p4.d.getElementById("fi-corps").hidden && !p4.d.getElementById("fi-etat").hidden);
+    // la liste de l'accueil : la nôtre en premier, lien dans le site ; service muet = la liste d'avant marche
+    const p5 = await page("index.html", { lang, avant: service([]) }); clic(p5.d, "#voir-tout"); await attendre(400); const h = p5.d.querySelector("#liste").innerHTML;
+    check(`accueil (${lang}) : l'annonce publiée chez nous est dans la liste tout de suite, son lien reste dans le site`, new RegExp(`href="[^"]*annonce/\\?id=${CODE}"`).test(h) && h.includes(`https://photos.clicvia.com/voiture/${CODE}/0.jpg`));
+    const p6 = await page("index.html", { lang, avant: service([], null) }); clic(p6.d, "#voir-tout"); await attendre(400);
+    check(`accueil (${lang}) : service en panne = toutes les autres annonces quand même`, p6.d.querySelectorAll("#liste .an").length >= 10);
+  }
+  check("annonce/ : noindex et hors du plan du site ; deposer/ : dans le plan, carte permise ; photos permises partout", /noindex/.test(lire("annonce/index.html")) && !/\/annonce\//.test(lire("sitemap.xml")) && /\/deposer\//.test(lire("sitemap.xml"))
+    && /script-src 'self' https:\/\/cdnjs/.test(lire("deposer/index.html")) && !/cdnjs/.test(lire("index.html")) && ["index.html", "ar/index.html", "annonce/index.html"].every((p) => (lire(p).match(/img-src[^;]*/) || [""])[0].includes("https://photos.clicvia.com")));
+  check("« Publier mon annonce gratuite » visible sur l'accueil et dans le menu", /class="btn-publier" href="deposer\/"/.test(lire("index.html")) && /\["deposer\/"/.test(lire("assets/page.js")));
+  const PA = process.env.PROJETS_AHMED || join(root, "..", "projets-ahmed"), copies = [["depot-annonces/depot-annonces.js", "depot-annonces.js"], ["position-bien/position.js", "position.js"]].filter(([m]) => existsSync(join(PA, "outils communs", m)));
+  if (copies.length) check("modules communs (dépôt d'annonces, position) : copies exactes de projets-ahmed", copies.every(([m, c]) => readFileSync(join(PA, "outils communs", m), "utf8") === lire("assets/" + c)));
+}
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);
 process.exit(erreurs ? 1 : 0);

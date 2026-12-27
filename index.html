@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org; connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://pass-compteur.clicvia.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org https://photos.clicvia.com; connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://pass-compteur.clicvia.com https://formspree.io https://api-email.clicvia.com https://photos.clicvia.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noai, noimageai">
 <meta name="nb-annonces" content="5679">
@@ -35,14 +35,15 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:locale:alternate" content="ar_AR">
 <link rel="preload" href="assets/clicvia-ds/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/clicvia-ds/clicvia-ds.css?v=20261224e">
-<link rel="stylesheet" href="assets/style.css?v=20261224e"><script defer src="assets/clicvia-ds/theme.js?v=20261224e"></script>
-<link rel="stylesheet" href="assets/annonces.css?v=20261224e">
+<link rel="stylesheet" href="assets/clicvia-ds/clicvia-ds.css?v=20261227a">
+<link rel="stylesheet" href="assets/style.css?v=20261227a"><script defer src="assets/clicvia-ds/theme.js?v=20261227a"></script>
+<link rel="stylesheet" href="assets/annonces.css?v=20261227a">
+<link rel="stylesheet" href="assets/deposer.css?v=20261227a">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://voiture.clicvia.com/#site", "name": "Auto Moto Tunisie", "alternateName": "أوتو موتو تونس", "url": "https://voiture.clicvia.com/", "inLanguage": ["fr", "ar"], "description": "Voitures, motos, camions et pièces en Tunisie : toutes les annonces au même endroit, avec le vrai prix du marché, les voitures neuves et les échéances de votre véhicule.", "publisher": {"@id": "https://clicvia.com/#organisation"}}, {"@type": "Organization", "@id": "https://clicvia.com/#organisation", "name": "Clicvia", "url": "https://clicvia.com/", "sameAs": ["https://www.facebook.com/1327283777142447"]}]}
 </script>
-<script src="assets/regles.js?v=20261224e"></script>
-<script src="assets/page.js?v=20261224e"></script>
+<script src="assets/regles.js?v=20261227a"></script>
+<script src="assets/page.js?v=20261227a"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -57,6 +58,7 @@
       <button type="submit"><span data-l="fr">Chercher</span></button>
     </form>
     <button type="button" class="bande-alerte" data-ouvrir-alerte><span class="cloche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></span><span class="txt"><b><span data-l="fr">Alerte nouvelles annonces</span></b><small><span data-l="fr">Gratuit, sur Telegram</span></small></span><span class="aller" aria-hidden="true">›</span></button>
+    <a class="btn-publier" href="deposer/"><span data-l="fr">Publier mon annonce gratuite</span></a>
     <div class="etat" id="etat" role="group" aria-label="Neuf ou occasion" data-aria-ar="جديد أو مستعمل">
       <button type="button" data-etat="neuf" aria-pressed="false"><span data-l="fr">Neuf</span></button><button type="button" data-etat="occasion" aria-pressed="false"><span data-l="fr">Occasion</span></button><button type="button" data-etat="" aria-pressed="true"><span data-l="fr">Les deux</span></button>
     </div>
@@ -139,15 +141,15 @@
       <div class="zone-in">
         <p><span data-l="fr">Pour chaque annonce, l’IA cherche les annonces <strong>semblables</strong> : même marque et même modèle, même état (neuf ou occasion), même énergie, même boîte et même climatisation quand les deux annonces le disent, un kilométrage qui ne diffère pas de plus de 29 999 km, et au plus deux ans d’écart. Le prix habituel est le prix du milieu de ces annonces. Il faut au moins 3 annonces semblables, sinon l’IA ne donne pas d’avis.</span></p>
         <table class="bareme"><tr><th><span data-l="fr">Avis de l’IA</span></th><th><span data-l="fr">Annonces</span></th></tr><tr><td><span class="pastille" data-n="1"></span><span data-l="fr">Excellente affaire</span></td><td>13</td></tr><tr><td><span class="pastille" data-n="2"></span><span data-l="fr">Bonne affaire</span></td><td>24</td></tr><tr><td><span class="pastille" data-n="3"></span><span data-l="fr">Prix correct</span></td><td>42</td></tr><tr><td><span class="pastille" data-n="4"></span><span data-l="fr">Un peu cher</span></td><td>20</td></tr><tr><td><span class="pastille" data-n="5"></span><span data-l="fr">Trop cher</span></td><td>15</td></tr></table><p class="note"><span data-l="fr">Écart habituel entre le prix demandé et le prix estimé : 7,9&nbsp;% (mesuré chaque nuit sur 114 annonces, chacune estimée sans elle-même).</span></p>
-        <p class="note"><span data-l="fr">Les annonces viennent des sites d’annonces de Tunisie (le bouton ouvre l’annonce chez eux). Nous ne gardons ni le texte, ni le téléphone, ni le nom du vendeur. Annonces de moins de 60 jours.</span></p>
+        <p class="note"><span data-l="fr">Les annonces viennent des sites d’annonces de Tunisie (le bouton ouvre l’annonce chez eux). De ces annonces, nous ne gardons ni le texte, ni le téléphone, ni le nom du vendeur. D’autres sont publiées ici par leur vendeur. Annonces de moins de 60 jours.</span></p>
       </div></details>
   </section>
 </main>
 <p class="autre-langue wrap"><a href="ar/" hreflang="ar" rel="alternate">Cette page en arabe</a></p>
 <footer id="pied" class="ds-pied"></footer>
-<script src="assets/annonces.js?v=20261224e"></script>
-<script src="assets/alerte.js?v=20261224e"></script>
-<script src="assets/recherche-exemples.js?v=20261224e"></script>
+<script src="assets/annonces.js?v=20261227a"></script>
+<script src="assets/alerte.js?v=20261227a"></script>
+<script src="assets/recherche-exemples.js?v=20261227a"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

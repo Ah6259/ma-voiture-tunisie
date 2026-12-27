@@ -62,6 +62,13 @@ def gouv(slug):
 
 
 # ---------------------------------------------------------------- annonce (même rendu que assets/annonces.js)
+def lien_annonce(a):
+    """Adresse d'une annonce : la nôtre (déposée ici, src clicvia) s'ouvre dans le site, les autres chez leur site."""
+    if a.get("src") == "clicvia":
+        return f'href="{VERS_ACCUEIL}annonce/?id={e(a["id"].split(":")[1])}"'
+    return f'href="{e(a["url"])}" target="_blank" rel="noopener nofollow"'
+
+
 def carte(a):
     cles = [str(a["annee"]) if a.get("annee") else None,
             L(f"{nb(a['km'])}&nbsp;km", f"{a['km']}&nbsp;كم") if a.get("km") is not None else None,
@@ -82,8 +89,8 @@ def carte(a):
     titre = e(f"{a['marque']} {a['modele']}" if a.get("marque") and a.get("modele") else a["titre"])
     lieu = gouv(a["gouv"]) + (f", {e(a['deleg'])}" if a.get("deleg") else "")
     prix = dt_(a["prix"]) if a.get("prix") else L("Prix non indiqué", "السعر غير مذكور")
-    return (f'<article class="an"><a class="photo" href="{e(a["url"])}" target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true">{photo}</a>'
-            f'<div><h3><a href="{e(a["url"])}" target="_blank" rel="noopener nofollow">{titre}</a></h3><div class="prix">{prix}</div>'
+    return (f'<article class="an"><a class="photo" {lien_annonce(a)} tabindex="-1" aria-hidden="true">{photo}</a>'
+            f'<div><h3><a {lien_annonce(a)}>{titre}</a></h3><div class="prix">{prix}</div>'
             f'<ul class="cles">{cles}</ul><div class="lieu">{lieu}</div>{jauge}</div></article>')
 
 
@@ -564,6 +571,12 @@ def bloc_panneau():
     return coquille_filtres(ess, plus, "Voir les annonces", "عرض الإعلانات")
 
 
+def bloc_marques_liste():
+    """Marques proposées dans deposer/ (saisie libre, liste d'aide)."""
+    n = {x["marque"] for x in lignes(charger("annonces.json")) if x.get("marque") and x.get("cat") != "piece"}
+    return "".join(f'<option value="{e(m)}"></option>' for m in sorted(n))
+
+
 def _opt(v, fr, ar=None):
     return f'<option value="{e(v)}"' + (f' data-ar="{e(ar)}"' if ar and ar != fr else "") + f'>{e(fr)}</option>'
 
@@ -623,7 +636,7 @@ def bloc_filtres_neuf(vs):
 
 BLOCS = {"phrase": bloc_phrase, "chiffres": bloc_chiffres, "top": bloc_top, "hausses": bloc_hausses, "par-gouv": bloc_par_gouv,
          "bonnes": bloc_bonnes, "titre-liste": bloc_titre_liste, "ia": bloc_ia, "neuf": bloc_neuf, "pieces": bloc_pieces,
-         "panneau": bloc_panneau, "comptes-cats": bloc_comptes_cats}
+         "panneau": bloc_panneau, "comptes-cats": bloc_comptes_cats, "marques-liste": bloc_marques_liste}
 
 
 def remplir(corps, racine=""):

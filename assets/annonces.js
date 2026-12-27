@@ -88,12 +88,26 @@
   try { const g = localStorage.getItem(MEMOIRE); if (GOUV.some((x) => x[0] === g)) etat.moi = g; } catch (e) { /* mémoire bloquée */ }
   let DONNEES = null, chargement = null, MAJ = "";
 
+  // ---- annonces publiées CHEZ NOUS (deposer/, 27/12/2026) : lues en direct, visibles tout de suite ; service muet (4 s) = celles lues la nuit par le robot
+  const NOTRES = "https://photos.clicvia.com/";
+  function deposees() {
+    return Promise.race([fetch(NOTRES + "annonces/voiture.json").then((r) => r.json()).then((d) => (Array.isArray(d.annonces) ? d.annonces : null)), new Promise((ok) => setTimeout(ok, 4000, null))]).catch(() => null);
+  }
+  function avecLesNotres(liste, n) {
+    if (!n) return liste;
+    const la = new Set(n.map((x) => "clicvia:" + x.code)), deja = new Set(liste.map((a) => a.id));
+    const marques = {}; liste.forEach((a) => { if (a.marque) marques[sans(a.marque)] = a.marque; });
+    const neuves = n.filter((x) => !deja.has("clicvia:" + x.code)).map((x) => ({ ...x, id: "clicvia:" + x.code, src: "clicvia", marque: marques[sans(x.marque)] || x.marque || null, photo: x.photos ? `${NOTRES}voiture/${x.code}/0.jpg` : null, vd: "i", fl: 0, eq: 0 }));
+    return neuves.concat(liste.filter((a) => a.src !== "clicvia" || la.has(a.id)));        // retirée par son vendeur = disparaît tout de suite
+  }
+  const lien = (a) => a.src === "clicvia" ? `href="${window.racinePages ? window.racinePages() : racine}annonce/?id=${esc(a.id.split(":")[1])}"` : `href="${esc(a.url)}" target="_blank" rel="noopener nofollow"`;
+
   function charger() {
     if (DONNEES) return Promise.resolve(DONNEES);
     if (!chargement) {
       $("resume").textContent = T("Chargement des annonces…", "جارٍ تحميل الإعلانات…");
-      chargement = fetch(racine + (MODE === "location" ? "donnees/annonces-location.json" : "donnees/annonces.json"), { cache: "no-cache" }).then((r) => r.json()).then((d) => {
-        DONNEES = d.a.map((l) => Object.fromEntries(d.cols.map((c, i) => [c, l[i]]))).filter((a) => MODE === "location" ? a.tr === "location" : a.tr !== "location");
+      chargement = Promise.all([fetch(racine + (MODE === "location" ? "donnees/annonces-location.json" : "donnees/annonces.json"), { cache: "no-cache" }).then((r) => r.json()), deposees()]).then(([d, chezNous]) => {
+        DONNEES = avecLesNotres(d.a.map((l) => Object.fromEntries(d.cols.map((c, i) => [c, l[i]]))), chezNous).filter((a) => MODE === "location" ? a.tr === "location" : a.tr !== "location");
         MAJ = d.maj || "";
         remplirSelects();
         compterCats();
@@ -400,7 +414,7 @@
     }
     const titre = a.marque && a.modele ? `${a.marque} ${a.modele}` : a.titre;
     const prix = a.prix ? `${nb(a.prix)} ${T("DT", "د")}${a.tr === "location" ? "" : ""}` : T("Prix non indiqué", "السعر غير مذكور");
-    return `<article class="an"><a class="photo" href="${esc(a.url)}" target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true">${photo}</a><div><h3><a href="${esc(a.url)}" target="_blank" rel="noopener nofollow">${esc(titre)}</a></h3><div class="prix">${prix}</div><ul class="cles">${cles}</ul><div class="lieu">${esc(NOM_GOUV[a.gouv] || a.gouv)}${a.deleg ? ", " + esc(a.deleg) : ""}</div>${jauge}</div></article>`;
+    return `<article class="an"><a class="photo" ${lien(a)} tabindex="-1" aria-hidden="true">${photo}</a><div><h3><a ${lien(a)}>${esc(titre)}</a></h3><div class="prix">${prix}</div><ul class="cles">${cles}</ul><div class="lieu">${esc(NOM_GOUV[a.gouv] || a.gouv)}${a.deleg ? ", " + esc(a.deleg) : ""}</div>${jauge}</div></article>`;
   }
 
   // ---- estimation : mêmes règles que l'IA (robot/prix_ia.py)

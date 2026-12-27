@@ -31,16 +31,22 @@ PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 # Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
 # (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
 PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
-VERSION = "20261224e"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
+VERSION = "20261227a"           # à changer à chaque modification des fichiers assets/ (le test vérifie une seule version)
 BASE = "https://voiture.clicvia.com/"
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
 import blocs_vo as BV  # noqa: E402  (annonces, marché, neuf, pièces : HTML lisible par Google, 02/12/2026)
 MEMOIRE = "donnees/lastmod.json"
+HORS_PLAN = {"annonce/"}           # page d'une annonce déposée (noindex) : jamais dans le plan du site
 CSP = ("default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; "
-       "font-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org; "
-       "connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://pass-compteur.clicvia.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; "
+       "font-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org https://photos.clicvia.com; "
+       "connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://pass-compteur.clicvia.com https://formspree.io https://api-email.clicvia.com https://photos.clicvia.com; object-src 'none'; base-uri 'self'; "
        "form-action 'self' https://formspree.io")
+
+
+# « csp: carte » dans un gabarit (27/12/2026, page deposer/) : la carte où l'on montre le lieu (Leaflet + OpenStreetMap), aperçus des photos choisies
+CSP_CARTE = (CSP.replace("script-src 'self'", "script-src 'self' https://cdnjs.cloudflare.com").replace("style-src 'self'", "style-src 'self' https://cdnjs.cloudflare.com")
+             .replace("img-src 'self' data:", "img-src 'self' data: blob: https://tile.openstreetmap.org https://cdnjs.cloudflare.com"))
 
 
 def titre_seo(t, maxi=70):
@@ -111,7 +117,7 @@ def page(chemin_page, meta, corps):
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta http-equiv="Content-Security-Policy" content="{CSP_CARTE if meta.get('csp') == 'carte' else CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {robots}{meta_nb()}
 <title>{titre_seo(meta['titre'])}</title>
@@ -382,6 +388,8 @@ def sitemap(chemins, anciennes_dates, changes, aujourd_hui):
     """LANGUES.LIENS (10/12/2026) : chaque page bilingue porte ses xhtml:link fr / ar / x-default (mêmes adresses que le <head>)."""
     lignes = []
     for c in chemins + ["ar/" + c for c in chemins] + ["video/"]:
+        if c in HORS_PLAN or c[3:] in HORS_PLAN:
+            continue
         loc = BASE + c
         date = aujourd_hui if (c in changes or not anciennes_dates.get(loc)) else anciennes_dates[loc]
         alt = ""
@@ -412,6 +420,7 @@ def main(argv):
     plan = sitemap(chemins, dates, pages_changees, dt.date.today().isoformat())
     if "--verifier" in argv:
         tous = chemins + ["ar/" + c for c in chemins] + ["video/"]
+        tous = [c for c in tous if c not in HORS_PLAN and c[3:] not in HORS_PLAN]
         manque = differents + orphelines + ([] if all(dates.get(BASE + c) for c in tous) else ["sitemap.xml"])
         if not differents and lastmod.honnete(plan, RACINE, BASE, MEMOIRE, ecrire_memoire=False) != sm:
             manque.append("sitemap.xml (dates du dernier vrai changement)")

@@ -631,5 +631,18 @@ check("neuf.json : crédit seulement pour Wikimedia ; le nom du catalogue n'est 
       and "automobile" not in json.dumps([p.get("photo_credit", {}).get("auteur", "") + p.get("photo_credit", {}).get("licence", "") for p in _phs.values()]).lower())
 check("neuf.json : une même image jamais pour deux modèles", len({p["photo"] for p in _phs.values()}) == len(_phs))
 
+# 27/12/2026 : annonces déposées chez nous (deposer/)
+import sources as _SC
+_un = {"code": "0123456789", "cat": "voiture", "tr": "vente", "etat": "occasion", "marque": "renault", "modele": "clio", "annee": 2018, "km": 90000, "prix": 38000, "gouv": "ben-arous", "deleg": "Ezzahra", "titre": "Belle clio", "date": "2026-12-27", "photos": 1}
+_ac = _SC.clicvia_page(json.dumps({"annonces": [_un, dict(_un, code="../x")]}))
+check("clicvia : annonce lue (marque du catalogue, lien et photo chez nous), code invalide écarté", len(_ac) == 1 and _ac[0]["marque"] == "Renault" and _ac[0]["km"] == 90000 and _ac[0]["gouv"] == "ben-arous"
+      and _ac[0]["url"].endswith("/annonce/?id=0123456789") and _ac[0]["photo"].startswith("https://photos.clicvia.com/voiture/"))
+check("clicvia : aucune annonce déposée = normal (jamais une panne)", _SC.clicvia_page('{"annonces":[]}') == [])
+try:
+    _SC.clicvia_page('{"erreur":"x"}'); _ill = False
+except ValueError:
+    _ill = True
+check("clicvia : liste illisible = panne dite, jamais « 0 annonce »", _ill)
+
 print(f"{ok} ok, {ko} échec(s)")
 sys.exit(1 if ko else 0)

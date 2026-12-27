@@ -6,6 +6,8 @@ import os, shutil, subprocess, sys, tempfile
 
 ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.dirname(ICI)
 SABOTAGES = [
+    ("assets/annonces.js", "return neuves.concat(", "return [].concat(", "annonce déposée chez nous absente de la liste"),
+    ("assets/deposer.js", 'zone: pos ? pos.valeur() : "", ', "", "position jamais envoyée"),
     ("assets/regles.js", "[7, 130, 280, 455]", "[7, 131, 280, 455]", "montant de la vignette faux"),
     ("assets/regles.js", "r.getDay() === 0 ||", "false &&", "report du dimanche oublié"),
     ("assets/regles.js", "age >= 10 ? 1 : 2", "age >= 10 ? 2 : 2", "rythme de la visite technique faux"),

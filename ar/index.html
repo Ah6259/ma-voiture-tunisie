@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org; connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://pass-compteur.clicvia.com https://formspree.io https://api-email.clicvia.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com https://www.tayara.tn https://cdn.tayara.tn https://www.affare.tn https://catalogue.automobile.tn https://upload.wikimedia.org https://photos.clicvia.com; connect-src 'self' https://prix-eaux-tunisie.goatcounter.com https://pass-compteur.clicvia.com https://formspree.io https://api-email.clicvia.com https://photos.clicvia.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noai, noimageai">
 <meta name="nb-annonces" content="5679">
@@ -35,11 +35,12 @@
 <meta property="og:locale" content="ar_AR">
 <meta property="og:locale:alternate" content="fr_FR">
 <link rel="preload" href="../assets/clicvia-ds/fonts/noto-kufi-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/clicvia-ds/clicvia-ds.css?v=20261224e">
-<link rel="stylesheet" href="../assets/style.css?v=20261224e"><script defer src="../assets/clicvia-ds/theme.js?v=20261224e"></script>
-<link rel="stylesheet" href="../assets/annonces.css?v=20261224e">
-<script src="../assets/regles.js?v=20261224e"></script>
-<script src="../assets/page.js?v=20261224e"></script>
+<link rel="stylesheet" href="../assets/clicvia-ds/clicvia-ds.css?v=20261227a">
+<link rel="stylesheet" href="../assets/style.css?v=20261227a"><script defer src="../assets/clicvia-ds/theme.js?v=20261227a"></script>
+<link rel="stylesheet" href="../assets/annonces.css?v=20261227a">
+<link rel="stylesheet" href="../assets/deposer.css?v=20261227a">
+<script src="../assets/regles.js?v=20261227a"></script>
+<script src="../assets/page.js?v=20261227a"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -54,6 +55,7 @@
       <button type="submit"><span data-l="ar">ابحث</span></button>
     </form>
     <button type="button" class="bande-alerte" data-ouvrir-alerte><span class="cloche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></span><span class="txt"><b><span data-l="ar">تنبيه بالإعلانات الجديدة</span></b><small><span data-l="ar">مجاني، على تيليغرام</span></small></span><span class="aller" aria-hidden="true">›</span></button>
+    <a class="btn-publier" href="deposer/"><span data-l="ar">انشر إعلاني مجانًا</span></a>
     <div class="etat" id="etat" role="group" aria-label="جديد أو مستعمل" data-aria-ar="جديد أو مستعمل">
       <button type="button" data-etat="neuf" aria-pressed="false"><span data-l="ar">جديد</span></button><button type="button" data-etat="occasion" aria-pressed="false"><span data-l="ar">مستعمل</span></button><button type="button" data-etat="" aria-pressed="true"><span data-l="ar">الاثنان</span></button>
     </div>
@@ -136,15 +138,15 @@
       <div class="zone-in">
         <p><span data-l="ar">لكل إعلان، يبحث الذكاء الاصطناعي عن الإعلانات <strong>المشابهة</strong>: نفس الماركة ونفس الطراز، نفس الحالة (جديدة أو مستعملة)، نفس الطاقة ونفس علبة السرعة ونفس المكيف إذا ذكرهما الإعلانان، فارق في الكيلومترات لا يتجاوز 29999 كم، وفارق سنتين على الأكثر. السعر المعتاد هو السعر الأوسط لهذه الإعلانات. يجب وجود 3 إعلانات مشابهة على الأقل، وإلا فلا رأي.</span></p>
         <table class="bareme"><tr><th><span data-l="ar">رأي الذكاء الاصطناعي</span></th><th><span data-l="ar">إعلانات</span></th></tr><tr><td><span class="pastille" data-n="1"></span><span data-l="ar">صفقة ممتازة</span></td><td>13</td></tr><tr><td><span class="pastille" data-n="2"></span><span data-l="ar">صفقة جيدة</span></td><td>24</td></tr><tr><td><span class="pastille" data-n="3"></span><span data-l="ar">سعر معقول</span></td><td>42</td></tr><tr><td><span class="pastille" data-n="4"></span><span data-l="ar">غالٍ قليلاً</span></td><td>20</td></tr><tr><td><span class="pastille" data-n="5"></span><span data-l="ar">غالٍ جداً</span></td><td>15</td></tr></table><p class="note"><span data-l="ar">الفارق المعتاد بين السعر المطلوب والسعر المقدّر: 7.9٪ (يُقاس كل ليلة على 114 إعلان، كل إعلان يُقدَّر دونه).</span></p>
-        <p class="note"><span data-l="ar">تأتي الإعلانات من مواقع الإعلانات في تونس (الزر يفتح الإعلان عندهم). لا نحتفظ لا بالنص ولا بالهاتف ولا باسم البائع. إعلانات عمرها أقل من 60 يوماً.</span></p>
+        <p class="note"><span data-l="ar">تأتي الإعلانات من مواقع الإعلانات في تونس (الزر يفتح الإعلان عندهم). لا نحتفظ لا بالنص ولا بالهاتف ولا باسم البائع. وأخرى ينشرها أصحابها هنا. إعلانات عمرها أقل من 60 يوماً.</span></p>
       </div></details>
   </section>
 </main>
 <p class="autre-langue wrap"><a href="../" hreflang="fr" rel="alternate">هذه الصفحة بالفرنسية</a></p>
 <footer id="pied" class="ds-pied"></footer>
-<script src="../assets/annonces.js?v=20261224e"></script>
-<script src="../assets/alerte.js?v=20261224e"></script>
-<script src="../assets/recherche-exemples.js?v=20261224e"></script>
+<script src="../assets/annonces.js?v=20261227a"></script>
+<script src="../assets/alerte.js?v=20261227a"></script>
+<script src="../assets/recherche-exemples.js?v=20261227a"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

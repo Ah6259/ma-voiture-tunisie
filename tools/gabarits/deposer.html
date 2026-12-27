@@ -1,0 +1,78 @@
+titre: Publier une annonce de voiture gratuitement en Tunisie
+description: Vendez ou louez votre voiture, moto, utilitaire ou pièce en Tunisie : annonce gratuite, avec 4 photos, sans compte, en ligne tout de suite.
+og_titre: Publier mon annonce gratuite
+og_description: Voiture, moto, utilitaire, camion ou pièce : annonce gratuite avec 4 photos, sans compte, en ligne tout de suite.
+css: annonces.css, deposer.css
+csp: carte
+scripts: position.js, depot-annonces.js, deposer.js
+---
+<main class="vo da">
+  <section class="zone">
+    <p class="fil"><a href="../"><span data-l="fr">Accueil</span><span data-l="ar">الرئيسية</span></a> › <span data-l="fr">Publier</span><span data-l="ar">نشر إعلان</span></p>
+    <h1><span data-l="fr">Publiez votre annonce,<br>c’est gratuit</span><span data-l="ar">انشر إعلانك،<br>مجانًا</span></h1>
+    <p class="note"><span data-l="fr">Sans compte. En ligne tout de suite.</span><span data-l="ar">دون حساب. يُنشر فورًا.</span></p>
+    <form id="depot-form" novalidate>
+      <h2><span data-l="fr">Votre véhicule</span><span data-l="ar">عربتك</span></h2>
+      <div class="da-grille">
+      <label class="da-champ"><span><span data-l="fr">Catégorie</span><span data-l="ar">الصنف</span></span><select name="cat" required><option value="voiture" data-ar="سيارة">Voiture</option><option value="moto" data-ar="دراجة نارية">Moto</option><option value="utilitaire" data-ar="نفعية">Utilitaire</option><option value="camion" data-ar="شاحنة">Camion</option><option value="bus" data-ar="حافلة">Bus, minibus</option><option value="camping" data-ar="عربة تخييم">Camping-car</option><option value="chantier" data-ar="آلة أشغال">Engin de chantier</option><option value="agricole" data-ar="فلاحي">Agricole</option><option value="chariot" data-ar="رافعة شوكية">Chariot élévateur</option><option value="piece" data-ar="قطعة غيار">Pièce</option></select></label>
+      <label class="da-champ"><span><span data-l="fr">Vous voulez</span><span data-l="ar">تريد</span></span><select name="tr" required><option value="vente" data-ar="البيع">Vendre</option><option value="location" data-ar="الكراء">Louer</option></select></label>
+      <label class="da-champ"><span><span data-l="fr">État</span><span data-l="ar">الحالة</span></span><select name="etat"><option value="occasion" data-ar="مستعمل">Occasion</option><option value="neuf" data-ar="جديد">Neuf</option></select></label>
+      <label class="da-champ"><span><span data-l="fr">Marque</span><span data-l="ar">الماركة</span></span><input type="text" name="marque" maxlength="30" autocomplete="off" list="da-marques"></label>
+      <label class="da-champ"><span><span data-l="fr">Modèle</span><span data-l="ar">الطراز</span></span><input type="text" name="modele" maxlength="40" autocomplete="off"></label>
+      <label class="da-champ" data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><span><span data-l="fr">Année</span><span data-l="ar">السنة</span></span><input type="number" name="annee" inputmode="numeric" min="1950" max="2100"></label>
+      <label class="da-champ" data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><span><span data-l="fr">Kilométrage</span><span data-l="ar">الكيلومترات</span></span><input type="number" name="km" inputmode="numeric" min="0" max="1500000"></label>
+      <label class="da-champ" data-cats="voiture moto utilitaire camion bus camping chantier agricole chariot"><span><span data-l="fr">Énergie</span><span data-l="ar">الطاقة</span></span><select name="energie"><option value="" data-ar="—">—</option><option value="essence" data-ar="بنزين">Essence</option><option value="diesel" data-ar="ديزل">Diesel</option><option value="hybride" data-ar="هجينة">Hybride</option><option value="electrique" data-ar="كهربائية">Électrique</option><option value="essence+gpl" data-ar="بنزين + غاز">Essence + GPL</option></select></label>
+      <label class="da-champ" data-cats="voiture utilitaire camion bus camping"><span><span data-l="fr">Boîte</span><span data-l="ar">علبة السرعات</span></span><select name="boite"><option value="" data-ar="—">—</option><option value="manuelle" data-ar="يدوية">Manuelle</option><option value="automatique" data-ar="أوتوماتيك">Automatique</option></select></label>
+      <label class="da-champ" data-cats="voiture utilitaire camion bus camping"><span><span data-l="fr">Puissance fiscale (CV)</span><span data-l="ar">القوة الجبائية</span></span><input type="number" name="cv" inputmode="numeric" min="1" max="100"></label>
+      <label class="da-champ"><span><span data-l="fr">Prix (DT)</span><span data-l="ar">السعر (د)</span></span><input type="number" name="prix" inputmode="numeric" min="10" max="3000000" required></label>
+      </div>
+      <datalist id="da-marques"><!--BLOC:marques-liste--></datalist>
+      <label class="da-champ"><span><span data-l="fr">Titre</span><span data-l="ar">العنوان</span></span><input type="text" name="titre" maxlength="70" required placeholder="Ex. Clio 4 très propre, première main" data-placeholder-ar="مثال: Clio 4 نظيفة جدًا، مالك أول"></label>
+      <label class="da-champ"><span><span data-l="fr">Description</span><span data-l="ar">الوصف</span></span><textarea name="texte" maxlength="1200" rows="5"></textarea></label>
+      <h2><span data-l="fr">Photos (4 au plus)</span><span data-l="ar">الصور (4 على الأكثر)</span></h2>
+      <div class="depot-photos" id="depot-photos">
+        <ul class="dp-liste"></ul>
+        <label class="dp-ajouter"><input type="file" accept="image/*" multiple aria-label="Ajouter des photos" data-aria-ar="أضف صورًا"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span data-l="fr">Ajouter des photos</span><span data-l="ar">أضف صورًا</span></span></label>
+        <p class="dp-note" role="status"></p>
+        <p class="note"><span data-l="fr">Vos propres photos. Cachez la plaque si vous voulez.</span><span data-l="ar">صورك أنت. أخفِ لوحة التسجيل إن أردت.</span></p>
+      </div>
+      <h2><span data-l="fr">Où est-il ?</span><span data-l="ar">أين هي؟</span></h2>
+      <div class="da-grille">
+      <label class="da-champ"><span><span data-l="fr">Gouvernorat</span><span data-l="ar">الولاية</span></span><select name="gouv" required><option value="" data-ar="اختر">Choisir</option><option value="tunis" data-ar="تونس">Tunis</option><option value="ariana" data-ar="أريانة">Ariana</option><option value="ben-arous" data-ar="بن عروس">Ben Arous</option><option value="manouba" data-ar="منوبة">Manouba</option><option value="nabeul" data-ar="نابل">Nabeul</option><option value="zaghouan" data-ar="زغوان">Zaghouan</option><option value="bizerte" data-ar="بنزرت">Bizerte</option><option value="beja" data-ar="باجة">Béja</option><option value="jendouba" data-ar="جندوبة">Jendouba</option><option value="le-kef" data-ar="الكاف">Le Kef</option><option value="siliana" data-ar="سليانة">Siliana</option><option value="sousse" data-ar="سوسة">Sousse</option><option value="monastir" data-ar="المنستير">Monastir</option><option value="mahdia" data-ar="المهدية">Mahdia</option><option value="sfax" data-ar="صفاقس">Sfax</option><option value="kairouan" data-ar="القيروان">Kairouan</option><option value="kasserine" data-ar="القصرين">Kasserine</option><option value="sidi-bouzid" data-ar="سيدي بوزيد">Sidi Bouzid</option><option value="gabes" data-ar="قابس">Gabès</option><option value="medenine" data-ar="مدنين">Médenine</option><option value="tataouine" data-ar="تطاوين">Tataouine</option><option value="gafsa" data-ar="قفصة">Gafsa</option><option value="tozeur" data-ar="توزر">Tozeur</option><option value="kebili" data-ar="قبلي">Kébili</option></select></label>
+      <label class="da-champ"><span><span data-l="fr">Ville ou quartier</span><span data-l="ar">المدينة أو الحي</span></span><input type="text" name="deleg" maxlength="40" autocomplete="address-level2"></label>
+      </div>
+      <div class="depot-position" id="depot-position">
+        <p class="note"><span data-l="fr">Sur la carte (facultatif) : les visiteurs voient une zone de 300 m, jamais le point exact.</span><span data-l="ar">على الخريطة (اختياري): يرى الزوار منطقة بـ300 م، لا النقطة الدقيقة أبدًا.</span></p>
+        <div class="pb-choix"><button type="button" data-pb="gps"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg><span data-l="fr">Je suis sur place (GPS)</span><span data-l="ar">أنا في المكان (GPS)</span></button><button type="button" data-pb="carte"><span data-l="fr">Le montrer sur la carte</span><span data-l="ar">أحدده على الخريطة</span></button></div>
+        <div class="pb-bloc" hidden>
+          <div class="pb-carte" role="application" aria-label="Carte : touchez l’endroit" data-aria-ar="خريطة: المس المكان"></div>
+          <p class="pb-etat" role="status"></p>
+          <button type="button" class="pb-ok" hidden><span data-l="fr">Oui, c’est ici</span><span data-l="ar">نعم، هنا</span></button>
+          <button type="button" class="pb-retirer"><span data-l="fr">Retirer la position</span><span data-l="ar">حذف الموقع</span></button>
+        </div>
+      </div>
+      <h2><span data-l="fr">Vous joindre</span><span data-l="ar">للاتصال بك</span></h2>
+      <div class="da-grille">
+      <label class="da-champ"><span><span data-l="fr">Téléphone (8 chiffres)</span><span data-l="ar">الهاتف (8 أرقام)</span></span><input type="tel" name="telephone" inputmode="tel" maxlength="16" autocomplete="tel" required></label>
+      <label class="da-champ"><span><span data-l="fr">E-mail (jamais publié)</span><span data-l="ar">البريد (لا يُنشر أبدًا)</span></span><input type="email" name="email" maxlength="120" autocomplete="email" required></label>
+      <label class="da-champ"><span><span data-l="fr">Nom ou pseudo (facultatif)</span><span data-l="ar">الاسم أو اللقب (اختياري)</span></span><input type="text" name="nom" maxlength="40" autocomplete="nickname"></label>
+      <label class="da-champ"><span><span data-l="fr">En ligne pendant</span><span data-l="ar">مدة النشر</span></span><select name="duree"><option value="30" data-ar="30 يومًا">30 jours</option><option value="15" data-ar="15 يومًا">15 jours</option><option value="45" data-ar="45 يومًا">45 jours</option><option value="60" data-ar="60 يومًا">60 jours</option></select></label>
+      </div>
+      <label class="da-case"><input type="checkbox" name="afficher" checked><span><span data-l="fr">Montrer mon numéro, seulement quand on touche « Appeler ».</span><span data-l="ar">إظهار رقمي فقط عند لمس «اتصل».</span></span></label>
+      <label class="da-case"><input type="checkbox" name="conditions" required><span><span data-l="fr">Le véhicule existe, il est disponible et j’ai le droit de le proposer.</span><span data-l="ar">العربة موجودة ومتاحة ولي الحق في عرضها.</span></span></label>
+      <input type="text" name="_gotcha" class="abo-piege" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="btn-principal"><span data-l="fr">Publier mon annonce</span><span data-l="ar">انشر إعلاني</span></button>
+      <p id="depot-statut" role="status" aria-live="polite"></p>
+    </form>
+    <div id="depot-fini" class="da-fini" hidden>
+      <h2><span data-l="fr">Votre annonce est en ligne</span><span data-l="ar">إعلانك منشور</span></h2>
+      <p id="depot-fini-texte"></p>
+      <a class="btn-principal" id="depot-voir" href="../annonce/"><span data-l="fr">Voir mon annonce</span><span data-l="ar">عرض إعلاني</span></a>
+      <p class="note"><span data-l="fr">Vendu ? Ouvrez votre annonce avec ce téléphone et touchez « Retirer mon annonce ».</span><span data-l="ar">تم البيع؟ افتح إعلانك بهذا الهاتف والمس «حذف إعلاني».</span></p>
+    </div>
+    <details class="repli"><summary><span data-l="fr">Les règles</span><span data-l="ar">القواعد</span></summary><div class="zone-in">
+      <ul class="note" data-l="fr"><li>3 annonces en ligne au plus par numéro de téléphone.</li><li>Pas de lien, d’e-mail ni de numéro dans le texte.</li><li>Une annonce signalée par 2 personnes est cachée.</li><li>À la fin de la durée choisie, l’annonce, votre e-mail et votre numéro sont effacés. Les photos sont effacées au bout de 75 jours.</li><li>Autre téléphone ou question : écrivez-nous avec « Votre avis ».</li></ul>
+      <ul class="note" data-l="ar"><li>3 إعلانات منشورة على الأكثر لكل رقم هاتف.</li><li>لا رابط ولا بريد ولا رقم في النص.</li><li>الإعلان الذي يبلّغ عنه شخصان يُخفى.</li><li>عند انتهاء المدة المختارة يُحذف الإعلان وبريدك ورقمك. وتُحذف الصور بعد 75 يومًا.</li><li>هاتف آخر أو سؤال: اكتب لنا عبر «رأيك».</li></ul>
+    </div></details>
+  </section>
+</main>
