@@ -743,6 +743,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
   const acc = lireSource(ACC), js = ["page.js", "pass.js", "accueil.js", "agenda.js", "carnet.js", "echeances.js"].map(f => existsSync(join(root, "assets", f)) ? lire("assets/" + f) : "").join("\n");
   const FONCTIONS = [
     ["publier une annonce avec photos (deposer/)", existsSync(join(root, "deposer/index.html")), /Publier mon annonce : gratuit et sans compte[^.]*4 photos au plus/],
+    ["affiche « À vendre / À louer » (deposer/)", existsSync(join(root, "assets/panneau.js")), /Votre affiche « À vendre » ou « À louer » \(feuille A4, avec QR code, sans prix\)/],
     ["alerte « nouvelles annonces » Telegram", /const ROBOT = "\w+"/.test(lire("assets/alerte.js")), /Alerte nouvelles annonces/],
     ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Ma voiture s'ouvre sur 2 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
@@ -1235,7 +1236,9 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   const service = (vus, liste = [une]) => (w) => { const fichiers = w.fetch;
     w.HTMLElement.prototype.scrollIntoView = () => {};
     w.crypto.getRandomValues || Object.defineProperty(w, "crypto", { value: { getRandomValues: (t) => t.fill(7) } });
-    w.fetch = async (u, o) => { u = String(u); if (!u.startsWith("https://photos.clicvia.com")) return fichiers(u, o);
+    w.URL.createObjectURL = () => "blob:affiche";
+    w.fetch = async (u, o) => { u = String(u); if (u.startsWith("https://api-email.clicvia.com")) { vus.push(["email" + u.slice(29), JSON.parse(o.body)]); return { ok: true, json: async () => ({ ok: true }) }; }
+      if (!u.startsWith("https://photos.clicvia.com")) return fichiers(u, o);
       const c = o && o.body ? JSON.parse(o.body) : null; vus.push([u.slice(26), c]);
       if (u.endsWith("/annonces/voiture.json")) { if (!liste) throw new Error("panne"); return { ok: true, json: async () => ({ ok: true, annonces: liste }) }; }
       if (u.includes("/annonce/voiture/")) return liste && liste.length ? { ok: true, json: async () => ({ ok: true, annonce: liste[0] }) } : { ok: false, status: 404, json: async () => ({ erreur: "absente" }) };
@@ -1254,6 +1257,10 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
     const c = (vus.find((x) => x[0] === "/annonce") || [])[1] || {};
     check(`deposer/ (${lang}) : titre proposé, annonce envoyée au service (code, clé, champs, sans point GPS), lien vers l'annonce`, titre === "Renault Clio 2018" && c.site === "voiture" && /^[0-9a-f]{10}$/.test(c.code) && /^[0-9a-f]{32}$/.test(c.cle)
       && c.champs.gouv === "ben-arous" && c.champs.prix === 38000 && c.zone === "" && c.conditions === true && c.afficher === true && !d.getElementById("depot-fini").hidden && d.getElementById("depot-voir").getAttribute("href") === "../annonce/?id=" + c.code && !js.length);
+    // affiche « À vendre / À louer » (27/12/2026, « oui » d'Ahmed)
+    const q = (vus.find((x) => x[0] === "email/affiche") || [])[1] || {}, z = d.getElementById("depot-affiche"), im = decodeURIComponent(z.querySelector("img").src), attendue = w.PANNEAU.svg({ site: "voiture", transaction: "vente", cat: "voiture", marque: "Renault", modele: "Clio", annee: 2018, telephone: "20 123 456", url: "https://voiture.clicvia.com/annonce/?id=" + c.code + "&ref=affiche" });
+    check(`deposer/ (${lang}) : affiche montrée, PDF à télécharger, e-mail demandé (jamais le prix), annoncée AVANT le formulaire`, !z.hidden && im.endsWith(attendue) && z.querySelector("a").download === "affiche-a-vendre.pdf" && !d.getElementById("affiche-mail").hidden
+      && q.site === "voiture" && q.langue === lang && q.code === c.code && q.email === "a@b.tn" && q.telephone === "20 123 456" && !/38000|prix/.test(JSON.stringify(q)) && d.querySelector(".da-promo").compareDocumentPosition(f) & 4 && d.querySelector(".da-promo").textContent.length > 40);
     check(`deposer/ (${lang}) : la clé reste dans le téléphone (retrait en un geste)`, JSON.parse(w.localStorage.getItem("clicvia-mes-annonces"))["voiture:" + c.code] === c.cle);
     const v2 = [], p2 = await page("annonce/index.html", { lang, recherche: "?id=" + CODE, avant: service(v2) }); await attendre(20); const e = (i) => p2.d.getElementById(i);
     check(`annonce/ (${lang}) : titre écrit comme du texte (jamais du HTML), 2 photos, prix, zone ; numéro demandé seulement au toucher`, e("fi-titre").textContent === une.titre && !e("fi-titre").querySelector("b") && e("fi-photos").children.length === 2 && /38 000/.test(e("fi-prix").textContent)
@@ -1274,7 +1281,7 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   check("annonce/ : noindex et hors du plan du site ; deposer/ : dans le plan, carte permise ; photos permises partout", /noindex/.test(lire("annonce/index.html")) && !/\/annonce\//.test(lire("sitemap.xml")) && /\/deposer\//.test(lire("sitemap.xml"))
     && /script-src 'self' https:\/\/cdnjs/.test(lire("deposer/index.html")) && !/cdnjs/.test(lire("index.html")) && ["index.html", "ar/index.html", "annonce/index.html"].every((p) => (lire(p).match(/img-src[^;]*/) || [""])[0].includes("https://photos.clicvia.com")));
   check("« Publier mon annonce gratuite » visible sur l'accueil et dans le menu", /class="btn-publier" href="deposer\/"/.test(lire("index.html")) && /\["deposer\/"/.test(lire("assets/page.js")));
-  const PA = process.env.PROJETS_AHMED || join(root, "..", "projets-ahmed"), copies = [["depot-annonces/depot-annonces.js", "depot-annonces.js"], ["position-bien/position.js", "position.js"]].filter(([m]) => existsSync(join(PA, "outils communs", m)));
+  const PA = process.env.PROJETS_AHMED || join(root, "..", "projets-ahmed"), copies = [["depot-annonces/depot-annonces.js", "depot-annonces.js"], ["position-bien/position.js", "position.js"], ["email-clients/panneau.js", "panneau.js"]].filter(([m]) => existsSync(join(PA, "outils communs", m)));
   if (copies.length) check("modules communs (dépôt d'annonces, position) : copies exactes de projets-ahmed", copies.every(([m, c]) => readFileSync(join(PA, "outils communs", m), "utf8") === lire("assets/" + c)));
 }
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);

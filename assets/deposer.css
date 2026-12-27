@@ -55,3 +55,11 @@
 .da #fi-prix{font-size:24px;font-weight:700}
 .fi-texte{white-space:pre-line;overflow-wrap:anywhere}
 .btn-publier{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 14px;border:2px solid var(--p);border-radius:var(--ds-r-sm);color:var(--p);font-weight:700;font-size:16px;text-decoration:none}
+/* affiche « À vendre / À louer » (27/12/2026) */
+.da-promo{display:flex;align-items:center;gap:14px;margin:12px 0 0;padding:12px;border:1.5px solid var(--ligne);border-radius:var(--ds-r-sm)}
+.da-promo[hidden]{display:none}
+.da-promo img{flex:none;width:128px;height:auto;border-radius:4px;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.da-promo p{margin:0;font-size:14px;line-height:1.4}.da-promo b{display:block;font-size:15px;margin-bottom:2px}
+.da-affiche{margin-top:18px}.da-affiche[hidden]{display:none}
+.da-affiche img{display:block;width:100%;max-width:460px;height:auto;margin:0 0 12px;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.28)}
+.da-affiche .note{margin-top:10px}

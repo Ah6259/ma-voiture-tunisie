@@ -4,13 +4,17 @@ og_titre: Publier mon annonce gratuite
 og_description: Voiture, moto, utilitaire, camion ou pièce : annonce gratuite avec 4 photos, sans compte, en ligne tout de suite.
 css: annonces.css, deposer.css
 csp: carte
-scripts: position.js, depot-annonces.js, deposer.js
+scripts: panneau.js, position.js, depot-annonces.js, deposer.js
 ---
 <main class="vo da">
   <section class="zone">
     <p class="fil"><a href="../"><span data-l="fr">Accueil</span><span data-l="ar">الرئيسية</span></a> › <span data-l="fr">Publier</span><span data-l="ar">نشر إعلان</span></p>
     <h1><span data-l="fr">Publiez votre annonce,<br>c’est gratuit</span><span data-l="ar">انشر إعلانك،<br>مجانًا</span></h1>
     <p class="note"><span data-l="fr">Sans compte. En ligne tout de suite.</span><span data-l="ar">دون حساب. يُنشر فورًا.</span></p>
+    <aside class="da-promo">
+      <img src="../assets/panneau-exemple.svg" alt="Exemple d’affiche « À vendre » avec téléphone et QR code" data-alt-ar="مثال للافتة بيع فيها رقم هاتف ورمز QR" width="297" height="210">
+      <p><b><span data-l="fr">Votre affiche gratuite, par&nbsp;e-mail</span><span data-l="ar">لافتتك مجانًا عبر البريد الإلكتروني</span></b><span data-l="fr">Vous la recevez dès que votre annonce est en ligne, prête à imprimer.</span><span data-l="ar">تصلك بمجرد نشر إعلانك، جاهزة للطباعة.</span></p>
+    </aside>
     <form id="depot-form" novalidate>
       <h2><span data-l="fr">Votre véhicule</span><span data-l="ar">عربتك</span></h2>
       <div class="da-grille">
@@ -68,6 +72,12 @@ scripts: position.js, depot-annonces.js, deposer.js
       <h2><span data-l="fr">Votre annonce est en ligne</span><span data-l="ar">إعلانك منشور</span></h2>
       <p id="depot-fini-texte"></p>
       <a class="btn-principal" id="depot-voir" href="../annonce/"><span data-l="fr">Voir mon annonce</span><span data-l="ar">عرض إعلاني</span></a>
+      <div id="depot-affiche" class="da-affiche" hidden>
+        <h2><span data-l="fr">Votre affiche</span><span data-l="ar">لافتتك</span></h2>
+        <img alt="Votre affiche" data-alt-ar="لافتتك" width="297" height="210">
+        <a class="btn-publier" href="#depot-affiche"><span data-l="fr">Télécharger l’affiche (PDF)</span><span data-l="ar">تحميل اللافتة (PDF)</span></a>
+        <p class="note" id="affiche-mail" hidden><span data-l="fr">Elle arrive aussi par e-mail, dans les 15 minutes.</span><span data-l="ar">تصلك أيضًا عبر البريد الإلكتروني خلال 15 دقيقة.</span></p>
+      </div>
       <p class="note"><span data-l="fr">Vendu ? Ouvrez votre annonce avec ce téléphone et touchez « Retirer mon annonce ».</span><span data-l="ar">تم البيع؟ افتح إعلانك بهذا الهاتف والمس «حذف إعلاني».</span></p>
     </div>
     <details class="repli"><summary><span data-l="fr">Les règles</span><span data-l="ar">القواعد</span></summary><div class="zone-in">

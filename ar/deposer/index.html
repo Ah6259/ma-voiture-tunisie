@@ -35,12 +35,12 @@
 <meta property="og:locale" content="ar_AR">
 <meta property="og:locale:alternate" content="fr_FR">
 <link rel="preload" href="../../assets/clicvia-ds/fonts/noto-kufi-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/clicvia-ds/clicvia-ds.css?v=20261227a">
-<link rel="stylesheet" href="../../assets/style.css?v=20261227a"><script defer src="../../assets/clicvia-ds/theme.js?v=20261227a"></script>
-<link rel="stylesheet" href="../../assets/annonces.css?v=20261227a">
-<link rel="stylesheet" href="../../assets/deposer.css?v=20261227a">
-<script src="../../assets/regles.js?v=20261227a"></script>
-<script src="../../assets/page.js?v=20261227a"></script>
+<link rel="stylesheet" href="../../assets/clicvia-ds/clicvia-ds.css?v=20261227b">
+<link rel="stylesheet" href="../../assets/style.css?v=20261227b"><script defer src="../../assets/clicvia-ds/theme.js?v=20261227b"></script>
+<link rel="stylesheet" href="../../assets/annonces.css?v=20261227b">
+<link rel="stylesheet" href="../../assets/deposer.css?v=20261227b">
+<script src="../../assets/regles.js?v=20261227b"></script>
+<script src="../../assets/page.js?v=20261227b"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -49,6 +49,10 @@
     <p class="fil"><a href="../"><span data-l="ar">الرئيسية</span></a> › <span data-l="ar">نشر إعلان</span></p>
     <h1><span data-l="ar">انشر إعلانك،<br>مجانًا</span></h1>
     <p class="note"><span data-l="ar">دون حساب. يُنشر فورًا.</span></p>
+    <aside class="da-promo">
+      <img src="../../assets/panneau-exemple.svg" alt="مثال للافتة بيع فيها رقم هاتف ورمز QR" data-alt-ar="مثال للافتة بيع فيها رقم هاتف ورمز QR" width="297" height="210">
+      <p><b><span data-l="ar">لافتتك مجانًا عبر البريد الإلكتروني</span></b><span data-l="ar">تصلك بمجرد نشر إعلانك، جاهزة للطباعة.</span></p>
+    </aside>
     <form id="depot-form" novalidate>
       <h2><span data-l="ar">عربتك</span></h2>
       <div class="da-grille">
@@ -106,6 +110,12 @@
       <h2><span data-l="ar">إعلانك منشور</span></h2>
       <p id="depot-fini-texte"></p>
       <a class="btn-principal" id="depot-voir" href="../annonce/"><span data-l="ar">عرض إعلاني</span></a>
+      <div id="depot-affiche" class="da-affiche" hidden>
+        <h2><span data-l="ar">لافتتك</span></h2>
+        <img alt="لافتتك" data-alt-ar="لافتتك" width="297" height="210">
+        <a class="btn-publier" href="#depot-affiche"><span data-l="ar">تحميل اللافتة (PDF)</span></a>
+        <p class="note" id="affiche-mail" hidden><span data-l="ar">تصلك أيضًا عبر البريد الإلكتروني خلال 15 دقيقة.</span></p>
+      </div>
       <p class="note"><span data-l="ar">تم البيع؟ افتح إعلانك بهذا الهاتف والمس «حذف إعلاني».</span></p>
     </div>
     <details class="repli"><summary><span data-l="ar">القواعد</span></summary><div class="zone-in">
@@ -116,9 +126,10 @@
 </main>
 <p class="autre-langue wrap"><a href="../../deposer/" hreflang="fr" rel="alternate">هذه الصفحة بالفرنسية</a></p>
 <footer id="pied" class="ds-pied"></footer>
-<script src="../../assets/position.js?v=20261227a"></script>
-<script src="../../assets/depot-annonces.js?v=20261227a"></script>
-<script src="../../assets/deposer.js?v=20261227a"></script>
+<script src="../../assets/panneau.js?v=20261227b"></script>
+<script src="../../assets/position.js?v=20261227b"></script>
+<script src="../../assets/depot-annonces.js?v=20261227b"></script>
+<script src="../../assets/deposer.js?v=20261227b"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

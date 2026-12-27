@@ -42,8 +42,23 @@
         $("depot-voir").href = "../annonce/?id=" + r.code;
         $("depot-fini-texte").textContent = (r.recues < ph.length ? T(r.recues ? `Seulement ${r.recues} photo(s) sur ${ph.length} sont arrivées. ` : "Les photos ne sont pas arrivées. ", r.recues ? `وصلت ${r.recues} من ${ph.length} صور فقط. ` : "لم تصل الصور. ") : "")
           + T("Tout le monde peut la voir jusqu’au ", "يمكن للجميع رؤيته حتى ") + String(r.fin || "").split("-").reverse().join("/") + ".";
-        f.hidden = true; $("depot-fini").hidden = false; $("depot-fini").scrollIntoView({ block: "start" });
+        affiche(r.code, champs);
+        f.hidden = true; document.querySelector(".da-promo").hidden = true; $("depot-fini").hidden = false; $("depot-fini").scrollIntoView({ block: "start" });
       });
   });
+  // AFFICHE « À vendre / À louer » (27/12/2026, « oui » d'Ahmed) : panneau.js = module commun (jamais modifié ici) ; jamais de prix ; téléphone seulement si la case
+  // « Montrer mon numéro » est cochée. À l'écran tout de suite, et par e-mail (api-email.clicvia.com relit la marque et le modèle sur l'annonce). Jamais bloquant.
+  function affiche(code, ch) {
+    const z = $("depot-affiche"), telephone = c("afficher").checked ? v("telephone") : "", P = window.PANNEAU;
+    if (P) try {
+      const a = { site: "voiture", transaction: ch.tr, cat: ch.cat, marque: ch.marque, modele: ch.modele, annee: ch.annee, telephone, url: P.adresseVoiture(code) }, b = z.querySelector("a");
+      z.querySelector("img").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(P.svg(a));
+      b.href = URL.createObjectURL(new Blob([P.pdf(a)], { type: "application/pdf" })); b.download = P.nom(a);
+      z.hidden = false;
+    } catch (e) { z.hidden = true; }
+    fetch("https://api-email.clicvia.com/affiche", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ site: "voiture", langue: AR ? "ar" : "fr", email: v("email"), piege: v("_gotcha"), telephone, code }) })
+      .then((r) => { if (r.ok) $("affiche-mail").hidden = false; }, () => {});
+  }
   function nom(x) { const l = x.closest("label"), s = l && l.querySelector("span"); return x.type === "checkbox" ? T("la case à cocher", "الخانة") : s ? s.textContent.trim().toLowerCase() : x.name; }
 })();

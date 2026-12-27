@@ -35,12 +35,12 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:locale:alternate" content="ar_AR">
 <link rel="preload" href="../assets/clicvia-ds/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/clicvia-ds/clicvia-ds.css?v=20261227a">
-<link rel="stylesheet" href="../assets/style.css?v=20261227a"><script defer src="../assets/clicvia-ds/theme.js?v=20261227a"></script>
-<link rel="stylesheet" href="../assets/annonces.css?v=20261227a">
-<link rel="stylesheet" href="../assets/deposer.css?v=20261227a">
-<script src="../assets/regles.js?v=20261227a"></script>
-<script src="../assets/page.js?v=20261227a"></script>
+<link rel="stylesheet" href="../assets/clicvia-ds/clicvia-ds.css?v=20261227b">
+<link rel="stylesheet" href="../assets/style.css?v=20261227b"><script defer src="../assets/clicvia-ds/theme.js?v=20261227b"></script>
+<link rel="stylesheet" href="../assets/annonces.css?v=20261227b">
+<link rel="stylesheet" href="../assets/deposer.css?v=20261227b">
+<script src="../assets/regles.js?v=20261227b"></script>
+<script src="../assets/page.js?v=20261227b"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -49,6 +49,10 @@
     <p class="fil"><a href="../"><span data-l="fr">Accueil</span></a> › <span data-l="fr">Publier</span></p>
     <h1><span data-l="fr">Publiez votre annonce,<br>c’est gratuit</span></h1>
     <p class="note"><span data-l="fr">Sans compte. En ligne tout de suite.</span></p>
+    <aside class="da-promo">
+      <img src="../assets/panneau-exemple.svg" alt="Exemple d’affiche « À vendre » avec téléphone et QR code" data-alt-ar="مثال للافتة بيع فيها رقم هاتف ورمز QR" width="297" height="210">
+      <p><b><span data-l="fr">Votre affiche gratuite, par&nbsp;e-mail</span></b><span data-l="fr">Vous la recevez dès que votre annonce est en ligne, prête à imprimer.</span></p>
+    </aside>
     <form id="depot-form" novalidate>
       <h2><span data-l="fr">Votre véhicule</span></h2>
       <div class="da-grille">
@@ -106,6 +110,12 @@
       <h2><span data-l="fr">Votre annonce est en ligne</span></h2>
       <p id="depot-fini-texte"></p>
       <a class="btn-principal" id="depot-voir" href="../annonce/"><span data-l="fr">Voir mon annonce</span></a>
+      <div id="depot-affiche" class="da-affiche" hidden>
+        <h2><span data-l="fr">Votre affiche</span></h2>
+        <img alt="Votre affiche" data-alt-ar="لافتتك" width="297" height="210">
+        <a class="btn-publier" href="#depot-affiche"><span data-l="fr">Télécharger l’affiche (PDF)</span></a>
+        <p class="note" id="affiche-mail" hidden><span data-l="fr">Elle arrive aussi par e-mail, dans les 15 minutes.</span></p>
+      </div>
       <p class="note"><span data-l="fr">Vendu ? Ouvrez votre annonce avec ce téléphone et touchez « Retirer mon annonce ».</span></p>
     </div>
     <details class="repli"><summary><span data-l="fr">Les règles</span></summary><div class="zone-in">
@@ -116,9 +126,10 @@
 </main>
 <p class="autre-langue wrap"><a href="../ar/deposer/" hreflang="ar" rel="alternate">Cette page en arabe</a></p>
 <footer id="pied" class="ds-pied"></footer>
-<script src="../assets/position.js?v=20261227a"></script>
-<script src="../assets/depot-annonces.js?v=20261227a"></script>
-<script src="../assets/deposer.js?v=20261227a"></script>
+<script src="../assets/panneau.js?v=20261227b"></script>
+<script src="../assets/position.js?v=20261227b"></script>
+<script src="../assets/depot-annonces.js?v=20261227b"></script>
+<script src="../assets/deposer.js?v=20261227b"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
