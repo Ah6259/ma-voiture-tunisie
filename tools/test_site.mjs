@@ -231,6 +231,15 @@ const VOITURE = JSON.stringify([{ id: "abcd1234", nom: "Clio", groupe: "pair", e
   check("« J'ai déjà un code » : fond de carte (il était bleu sur bleu)", /\.lien-code a\{[^}]*background:var\(--carte\)/.test(lire("assets/style.css")));
 }
 
+{ // 27/12/2026 : affiche comptée (créée, PDF téléchargé, QR scanné) ; rien sans GoatCounter
+  const dep = lire("assets/deposer.js"), pg = lire("assets/page.js");
+  check("affiche : création, téléchargement du PDF et scan du QR code comptés", /compterAffiche\("prete"\); b\.onclick = \(\) => compterAffiche\("pdf"\)/.test(dep) && /bouton\/affiche-qr/.test(pg));
+  const vus = [];
+  for (const recherche of ["?ref=affiche", "?x=1"]) await page("a-propos/index.html", { recherche, avant: w => { w.goatcounter = { count: x => vus.push(x.path) }; w.setTimeout = (f) => { try { f(); } catch (e) {} return 0; }; } });
+  await new Promise(r => setTimeout(r, 200));
+  check("QR code de l'affiche : 1 scan compté, rien pour une visite ordinaire", vus.filter(x => /affiche-qr/.test(x)).length === 1);
+}
+
 // ---- 5. Pass : 2e voiture (plus d'essai gratuit depuis le 20/10/2026, décision d'Ahmed), ancien essai, Pass actif
 {
   const { w, d } = await page(ACC, { stockage: { "mv-voitures-v1": VOITURE } });

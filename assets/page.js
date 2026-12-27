@@ -319,3 +319,8 @@ window.VIDEO_SITE = {"base": BASE_SITE, "defaut": "fr", "nom": {"fr": "Auto Moto
   window.addEventListener("load", maj);
   document.addEventListener("DOMContentLoaded", () => { maj(); setTimeout(maj, 800); });
 })();
+/* 27/12/2026 : QR code de l'affiche « À vendre / À louer » scanné (adresse avec « ref=affiche ») : un nombre anonyme pour le tableau de bord */
+window.addEventListener("load", function () {
+  if (!/[?&]ref=affiche(&|$)/.test(location.search) || navigator.webdriver) return;
+  setTimeout(function () { try { window.goatcounter.count({ path: "/ma-voiture-tunisie/bouton/affiche-qr", title: "Affiche : QR code scanné", event: true }); } catch (e) { /* rien */ } }, 1500);
+});

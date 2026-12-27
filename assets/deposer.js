@@ -48,12 +48,15 @@
   });
   // AFFICHE « À vendre / À louer » (27/12/2026, « oui » d'Ahmed) : panneau.js = module commun (jamais modifié ici) ; jamais de prix ; téléphone seulement si la case
   // « Montrer mon numéro » est cochée. À l'écran tout de suite, et par e-mail (api-email.clicvia.com relit la marque et le modèle sur l'annonce). Jamais bloquant.
+  // 27/12/2026 (Ahmed : « combien de fois le PDF est téléchargé ? ») : nombres anonymes, lus par le tableau de bord privé
+  const compterAffiche = (quoi) => { try { window.goatcounter.count({ path: "/ma-voiture-tunisie/bouton/affiche-" + quoi, title: "Affiche : " + quoi, event: true }); } catch (e) { /* rien */ } };
   function affiche(code, ch) {
     const z = $("depot-affiche"), telephone = c("afficher").checked ? v("telephone") : "", P = window.PANNEAU;
     if (P) try {
       const a = { site: "voiture", transaction: ch.tr, cat: ch.cat, marque: ch.marque, modele: ch.modele, annee: ch.annee, telephone, url: P.adresseVoiture(code) }, b = z.querySelector("a");
       z.querySelector("img").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(P.svg(a));
       b.href = URL.createObjectURL(new Blob([P.pdf(a)], { type: "application/pdf" })); b.download = P.nom(a);
+      compterAffiche("prete"); b.onclick = () => compterAffiche("pdf");
       z.hidden = false;
     } catch (e) { z.hidden = true; }
     fetch("https://api-email.clicvia.com/affiche", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
