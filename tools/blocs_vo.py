@@ -345,7 +345,7 @@ def _hausses_cat(cat, c, m):
             f'<li>{tete(cat, x["modele"])}<span></span><em class="{"hausse" if v > 0 else "baisse"}">{"+" if v > 0 else "−" if v < 0 else ""}{str(abs(v)).replace(".", ",")}&nbsp;%</em></li>'
             for x in h for k, v in [max(x["var"].items(), key=lambda kv: int(kv[0]))]) + "</ol>"
     if r:
-        out += f'<h3 class="sous">{L("Les prix qui montent le plus vite", "الأسعار الأسرع ارتفاعاً")}</h3><ol class="classement">' + "".join(
+        out += f'<h2 class="sous">{L("Les prix qui montent le plus vite", "الأسعار الأسرع ارتفاعاً")}</h2><ol class="classement">' + "".join(
             f'<li>{tete(cat, x["modele"])}<span></span><em class="{"hausse" if x["pente"] > 0 else "baisse"}">{"+" if x["pente"] > 0 else "−"}{str(abs(x["pente"])).replace(".", ",")}&nbsp;% {L("par mois", "في الشهر")}</em></li>'
             for x in r) + "</ol>"
     return out

@@ -37,7 +37,7 @@
 .vo .classement .b{height:6px;border-radius:3px;background:var(--vert)}
 .vo .classement em{font-style:normal;text-align:end;font-weight:700}
 .vo .hausse{color:var(--j5)}.vo .baisse{color:var(--j1)}
-.vo h3.sous{font-size:16px;margin:14px 0 4px}
+.vo h2.sous,.vo h3.sous{font-size:16px;margin:14px 0 4px}
 .vo .vide,.vo .note{color:var(--doux);font-size:14px;margin:8px 0}
 .vo .note a{color:var(--vert);font-weight:600}
 .vo table.bareme{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
