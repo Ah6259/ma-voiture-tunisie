@@ -4,7 +4,7 @@ og_titre: Publier mon annonce gratuite
 og_description: Voiture, moto, utilitaire, camion ou pièce : annonce gratuite avec 4 photos, sans compte, en ligne tout de suite.
 css: annonces.css, deposer.css
 csp: carte
-scripts: panneau.js, position.js, depot-annonces.js, deposer.js
+scripts: panneau.js, position.js, depot-annonces.js, formulaire-depot.js, deposer.js
 ---
 <main class="vo da">
   <section class="zone">
@@ -38,7 +38,7 @@ scripts: panneau.js, position.js, depot-annonces.js, deposer.js
         <ul class="dp-liste"></ul>
         <label class="dp-ajouter"><input type="file" accept="image/*" multiple aria-label="Ajouter des photos" data-aria-ar="أضف صورًا"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span data-l="fr">Ajouter des photos</span><span data-l="ar">أضف صورًا</span></span></label>
         <p class="dp-note" role="status"></p>
-        <p class="note"><span data-l="fr">Vos propres photos. Cachez la plaque si vous voulez.</span><span data-l="ar">صورك أنت. أخفِ لوحة التسجيل إن أردت.</span></p>
+        <p class="note"><span data-l="fr">Une annonce avec photos est plus consultée. Vos propres photos seulement ; cachez la plaque si vous voulez.</span><span data-l="ar">الإعلان المصوَّر يُشاهَد أكثر. صورك أنت فقط؛ أخفِ لوحة التسجيل إن أردت.</span></p>
       </div>
       <h2><span data-l="fr">Où est-il ?</span><span data-l="ar">أين هي؟</span></h2>
       <div class="da-grille">
@@ -65,11 +65,11 @@ scripts: panneau.js, position.js, depot-annonces.js, deposer.js
       <label class="da-case"><input type="checkbox" name="afficher" checked><span><span data-l="fr">Montrer mon numéro, seulement quand on touche « Appeler ».</span><span data-l="ar">إظهار رقمي فقط عند لمس «اتصل».</span></span></label>
       <label class="da-case"><input type="checkbox" name="conditions" required><span><span data-l="fr">Le véhicule existe, il est disponible et j’ai le droit de le proposer.</span><span data-l="ar">العربة موجودة ومتاحة ولي الحق في عرضها.</span></span></label>
       <input type="text" name="_gotcha" class="abo-piege" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit" class="btn-principal"><span data-l="fr">Publier mon annonce</span><span data-l="ar">انشر إعلاني</span></button>
+      <button type="submit" class="btn-principal"><span data-l="fr">Voir l’aperçu, puis publier</span><span data-l="ar">المعاينة ثم النشر</span></button>
       <p id="depot-statut" role="status" aria-live="polite"></p>
     </form>
     <div id="depot-fini" class="da-fini" hidden>
-      <h2><span data-l="fr">Votre annonce est en ligne</span><span data-l="ar">إعلانك منشور</span></h2>
+      <h2><span data-l="fr">Merci ! Votre annonce est en ligne</span><span data-l="ar">شكرًا! إعلانك منشور</span></h2>
       <p id="depot-fini-texte"></p>
       <a class="btn-principal" id="depot-voir" href="../annonce/"><span data-l="fr">Voir mon annonce</span><span data-l="ar">عرض إعلاني</span></a>
       <div id="depot-affiche" class="da-affiche" hidden>
@@ -78,11 +78,11 @@ scripts: panneau.js, position.js, depot-annonces.js, deposer.js
         <a class="btn-publier" href="#depot-affiche"><span data-l="fr">Télécharger l’affiche (PDF)</span><span data-l="ar">تحميل اللافتة (PDF)</span></a>
         <p class="note" id="affiche-mail" hidden><span data-l="fr">Elle arrive aussi par e-mail, dans les 15 minutes.</span><span data-l="ar">تصلك أيضًا عبر البريد الإلكتروني خلال 15 دقيقة.</span></p>
       </div>
-      <p class="note"><span data-l="fr">Vendu ? Ouvrez votre annonce avec ce téléphone et touchez « Retirer mon annonce ».</span><span data-l="ar">تم البيع؟ افتح إعلانك بهذا الهاتف والمس «حذف إعلاني».</span></p>
+      <p class="note"><span data-l="fr">Vendu, ou une erreur ? Le lien pour modifier ou supprimer votre annonce est dans l’e-mail.</span><span data-l="ar">تم البيع أو هناك خطأ؟ رابط تعديل إعلانك أو حذفه موجود في الرسالة الإلكترونية.</span></p>
     </div>
     <details class="repli"><summary><span data-l="fr">Les règles</span><span data-l="ar">القواعد</span></summary><div class="zone-in">
-      <ul class="note" data-l="fr"><li>3 annonces en ligne au plus par numéro de téléphone.</li><li>Pas de lien, d’e-mail ni de numéro dans le texte.</li><li>Une annonce signalée par 2 personnes est cachée.</li><li>À la fin de la durée choisie, l’annonce, votre e-mail et votre numéro sont effacés. Les photos sont effacées au bout de 75 jours.</li><li>Autre téléphone ou question : écrivez-nous avec « Votre avis ».</li></ul>
-      <ul class="note" data-l="ar"><li>3 إعلانات منشورة على الأكثر لكل رقم هاتف.</li><li>لا رابط ولا بريد ولا رقم في النص.</li><li>الإعلان الذي يبلّغ عنه شخصان يُخفى.</li><li>عند انتهاء المدة المختارة يُحذف الإعلان وبريدك ورقمك. وتُحذف الصور بعد 75 يومًا.</li><li>هاتف آخر أو سؤال: اكتب لنا عبر «رأيك».</li></ul>
+      <ul class="note" data-l="fr"><li>3 annonces en ligne au plus par numéro de téléphone.</li><li>Pas de lien, d’e-mail ni de numéro dans le texte.</li><li>Une annonce signalée par 2 personnes est cachée.</li><li>À la fin de la durée choisie, l’annonce, votre e-mail et votre numéro sont effacés. Les photos sont effacées au bout de 75 jours.</li><li>Modifier ou supprimer : le lien privé reçu par e-mail. Une question : écrivez-nous avec « Votre avis ».</li></ul>
+      <ul class="note" data-l="ar"><li>3 إعلانات منشورة على الأكثر لكل رقم هاتف.</li><li>لا رابط ولا بريد ولا رقم في النص.</li><li>الإعلان الذي يبلّغ عنه شخصان يُخفى.</li><li>عند انتهاء المدة المختارة يُحذف الإعلان وبريدك ورقمك. وتُحذف الصور بعد 75 يومًا.</li><li>التعديل أو الحذف: الرابط الخاص الذي وصلك بالبريد. سؤال: اكتب لنا عبر «رأيك».</li></ul>
     </div></details>
   </section>
 </main>

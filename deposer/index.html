@@ -35,12 +35,12 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:locale:alternate" content="ar_AR">
 <link rel="preload" href="../assets/clicvia-ds/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/clicvia-ds/clicvia-ds.css?v=20261230a">
-<link rel="stylesheet" href="../assets/style.css?v=20261230a"><script defer src="../assets/clicvia-ds/theme.js?v=20261230a"></script>
-<link rel="stylesheet" href="../assets/annonces.css?v=20261230a">
-<link rel="stylesheet" href="../assets/deposer.css?v=20261230a">
-<script src="../assets/regles.js?v=20261230a"></script>
-<script src="../assets/page.js?v=20261230a"></script>
+<link rel="stylesheet" href="../assets/clicvia-ds/clicvia-ds.css?v=20261231a">
+<link rel="stylesheet" href="../assets/style.css?v=20261231a"><script defer src="../assets/clicvia-ds/theme.js?v=20261231a"></script>
+<link rel="stylesheet" href="../assets/annonces.css?v=20261231a">
+<link rel="stylesheet" href="../assets/deposer.css?v=20261231a">
+<script src="../assets/regles.js?v=20261231a"></script>
+<script src="../assets/page.js?v=20261231a"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -76,7 +76,7 @@
         <ul class="dp-liste"></ul>
         <label class="dp-ajouter"><input type="file" accept="image/*" multiple aria-label="Ajouter des photos" data-aria-ar="أضف صورًا"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span data-l="fr">Ajouter des photos</span></span></label>
         <p class="dp-note" role="status"></p>
-        <p class="note"><span data-l="fr">Vos propres photos. Cachez la plaque si vous voulez.</span></p>
+        <p class="note"><span data-l="fr">Une annonce avec photos est plus consultée. Vos propres photos seulement ; cachez la plaque si vous voulez.</span></p>
       </div>
       <h2><span data-l="fr">Où est-il ?</span></h2>
       <div class="da-grille">
@@ -103,11 +103,11 @@
       <label class="da-case"><input type="checkbox" name="afficher" checked><span><span data-l="fr">Montrer mon numéro, seulement quand on touche « Appeler ».</span></span></label>
       <label class="da-case"><input type="checkbox" name="conditions" required><span><span data-l="fr">Le véhicule existe, il est disponible et j’ai le droit de le proposer.</span></span></label>
       <input type="text" name="_gotcha" class="abo-piege" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit" class="btn-principal"><span data-l="fr">Publier mon annonce</span></button>
+      <button type="submit" class="btn-principal"><span data-l="fr">Voir l’aperçu, puis publier</span></button>
       <p id="depot-statut" role="status" aria-live="polite"></p>
     </form>
     <div id="depot-fini" class="da-fini" hidden>
-      <h2><span data-l="fr">Votre annonce est en ligne</span></h2>
+      <h2><span data-l="fr">Merci ! Votre annonce est en ligne</span></h2>
       <p id="depot-fini-texte"></p>
       <a class="btn-principal" id="depot-voir" href="../annonce/"><span data-l="fr">Voir mon annonce</span></a>
       <div id="depot-affiche" class="da-affiche" hidden>
@@ -116,20 +116,21 @@
         <a class="btn-publier" href="#depot-affiche"><span data-l="fr">Télécharger l’affiche (PDF)</span></a>
         <p class="note" id="affiche-mail" hidden><span data-l="fr">Elle arrive aussi par e-mail, dans les 15 minutes.</span></p>
       </div>
-      <p class="note"><span data-l="fr">Vendu ? Ouvrez votre annonce avec ce téléphone et touchez « Retirer mon annonce ».</span></p>
+      <p class="note"><span data-l="fr">Vendu, ou une erreur ? Le lien pour modifier ou supprimer votre annonce est dans l’e-mail.</span></p>
     </div>
     <details class="repli"><summary><span data-l="fr">Les règles</span></summary><div class="zone-in">
-      <ul class="note" data-l="fr"><li>3 annonces en ligne au plus par numéro de téléphone.</li><li>Pas de lien, d’e-mail ni de numéro dans le texte.</li><li>Une annonce signalée par 2 personnes est cachée.</li><li>À la fin de la durée choisie, l’annonce, votre e-mail et votre numéro sont effacés. Les photos sont effacées au bout de 75 jours.</li><li>Autre téléphone ou question : écrivez-nous avec « Votre avis ».</li></ul>
+      <ul class="note" data-l="fr"><li>3 annonces en ligne au plus par numéro de téléphone.</li><li>Pas de lien, d’e-mail ni de numéro dans le texte.</li><li>Une annonce signalée par 2 personnes est cachée.</li><li>À la fin de la durée choisie, l’annonce, votre e-mail et votre numéro sont effacés. Les photos sont effacées au bout de 75 jours.</li><li>Modifier ou supprimer : le lien privé reçu par e-mail. Une question : écrivez-nous avec « Votre avis ».</li></ul>
       
     </div></details>
   </section>
 </main>
 <p class="autre-langue wrap"><a href="../ar/deposer/" hreflang="ar" rel="alternate">Cette page en arabe</a></p>
 <footer id="pied" class="ds-pied"></footer>
-<script src="../assets/panneau.js?v=20261230a"></script>
-<script src="../assets/position.js?v=20261230a"></script>
-<script src="../assets/depot-annonces.js?v=20261230a"></script>
-<script src="../assets/deposer.js?v=20261230a"></script>
+<script src="../assets/panneau.js?v=20261231a"></script>
+<script src="../assets/position.js?v=20261231a"></script>
+<script src="../assets/depot-annonces.js?v=20261231a"></script>
+<script src="../assets/formulaire-depot.js?v=20261231a"></script>
+<script src="../assets/deposer.js?v=20261231a"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

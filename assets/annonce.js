@@ -30,6 +30,7 @@
       if (!r2.ok) { s.textContent = D.erreur(r2.erreur); return; }
       const l = document.createElement("a"); l.className = "btn-principal"; l.dir = "ltr"; l.href = "tel:+216" + r2.numero; l.textContent = r2.numero.replace(/(\d\d)(\d{3})(\d{3})/, "$1 $2 $3"); ap.replaceWith(l); l.focus(); }); });
     const mienne = D.mienne(SITE, code), re = $("fi-retirer"), si = $("fi-signaler"); re.hidden = !mienne; si.hidden = mienne;
+    if (mienne) { const m = document.createElement("a"); m.className = "da-lien"; m.href = "../deposer/?gerer=" + code; m.textContent = T("Modifier mon annonce", "تعديل إعلاني"); re.before(m); }
     let sur = false;
     re.addEventListener("click", () => {
       if (!sur) { sur = true; re.textContent = T("Oui, retirer définitivement", "نعم، حذف نهائي"); return; }

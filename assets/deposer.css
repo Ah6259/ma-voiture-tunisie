@@ -14,7 +14,6 @@
 .da-fini{scroll-margin-top:140px}
 .da textarea{resize:vertical;user-select:text;-webkit-user-select:text}
 .da :is(input,select,textarea):focus-visible{outline:3px solid var(--p);outline-offset:1px}
-.da .faux{border-color:var(--rouge,#B3261E)}
 .da-case{display:flex;gap:10px;align-items:center;min-height:48px;font-size:15px;font-weight:500}
 .da-case input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--p)}
 .da .abo-piege{position:absolute!important;width:1px!important;min-height:1px!important;height:1px;opacity:0;pointer-events:none;inset-inline-start:0}

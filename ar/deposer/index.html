@@ -35,12 +35,12 @@
 <meta property="og:locale" content="ar_AR">
 <meta property="og:locale:alternate" content="fr_FR">
 <link rel="preload" href="../../assets/clicvia-ds/fonts/noto-kufi-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/clicvia-ds/clicvia-ds.css?v=20261230a">
-<link rel="stylesheet" href="../../assets/style.css?v=20261230a"><script defer src="../../assets/clicvia-ds/theme.js?v=20261230a"></script>
-<link rel="stylesheet" href="../../assets/annonces.css?v=20261230a">
-<link rel="stylesheet" href="../../assets/deposer.css?v=20261230a">
-<script src="../../assets/regles.js?v=20261230a"></script>
-<script src="../../assets/page.js?v=20261230a"></script>
+<link rel="stylesheet" href="../../assets/clicvia-ds/clicvia-ds.css?v=20261231a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261231a"><script defer src="../../assets/clicvia-ds/theme.js?v=20261231a"></script>
+<link rel="stylesheet" href="../../assets/annonces.css?v=20261231a">
+<link rel="stylesheet" href="../../assets/deposer.css?v=20261231a">
+<script src="../../assets/regles.js?v=20261231a"></script>
+<script src="../../assets/page.js?v=20261231a"></script>
 </head>
 <body>
 <header class="entete" id="entete"></header>
@@ -76,7 +76,7 @@
         <ul class="dp-liste"></ul>
         <label class="dp-ajouter"><input type="file" accept="image/*" multiple aria-label="أضف صورًا" data-aria-ar="أضف صورًا"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span data-l="ar">أضف صورًا</span></span></label>
         <p class="dp-note" role="status"></p>
-        <p class="note"><span data-l="ar">صورك أنت. أخفِ لوحة التسجيل إن أردت.</span></p>
+        <p class="note"><span data-l="ar">الإعلان المصوَّر يُشاهَد أكثر. صورك أنت فقط؛ أخفِ لوحة التسجيل إن أردت.</span></p>
       </div>
       <h2><span data-l="ar">أين هي؟</span></h2>
       <div class="da-grille">
@@ -103,11 +103,11 @@
       <label class="da-case"><input type="checkbox" name="afficher" checked><span><span data-l="ar">إظهار رقمي فقط عند لمس «اتصل».</span></span></label>
       <label class="da-case"><input type="checkbox" name="conditions" required><span><span data-l="ar">العربة موجودة ومتاحة ولي الحق في عرضها.</span></span></label>
       <input type="text" name="_gotcha" class="abo-piege" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit" class="btn-principal"><span data-l="ar">انشر إعلاني</span></button>
+      <button type="submit" class="btn-principal"><span data-l="ar">المعاينة ثم النشر</span></button>
       <p id="depot-statut" role="status" aria-live="polite"></p>
     </form>
     <div id="depot-fini" class="da-fini" hidden>
-      <h2><span data-l="ar">إعلانك منشور</span></h2>
+      <h2><span data-l="ar">شكرًا! إعلانك منشور</span></h2>
       <p id="depot-fini-texte"></p>
       <a class="btn-principal" id="depot-voir" href="../annonce/"><span data-l="ar">عرض إعلاني</span></a>
       <div id="depot-affiche" class="da-affiche" hidden>
@@ -116,20 +116,21 @@
         <a class="btn-publier" href="#depot-affiche"><span data-l="ar">تحميل اللافتة (PDF)</span></a>
         <p class="note" id="affiche-mail" hidden><span data-l="ar">تصلك أيضًا عبر البريد الإلكتروني خلال 15 دقيقة.</span></p>
       </div>
-      <p class="note"><span data-l="ar">تم البيع؟ افتح إعلانك بهذا الهاتف والمس «حذف إعلاني».</span></p>
+      <p class="note"><span data-l="ar">تم البيع أو هناك خطأ؟ رابط تعديل إعلانك أو حذفه موجود في الرسالة الإلكترونية.</span></p>
     </div>
     <details class="repli"><summary><span data-l="ar">القواعد</span></summary><div class="zone-in">
       
-      <ul class="note" data-l="ar"><li>3 إعلانات منشورة على الأكثر لكل رقم هاتف.</li><li>لا رابط ولا بريد ولا رقم في النص.</li><li>الإعلان الذي يبلّغ عنه شخصان يُخفى.</li><li>عند انتهاء المدة المختارة يُحذف الإعلان وبريدك ورقمك. وتُحذف الصور بعد 75 يومًا.</li><li>هاتف آخر أو سؤال: اكتب لنا عبر «رأيك».</li></ul>
+      <ul class="note" data-l="ar"><li>3 إعلانات منشورة على الأكثر لكل رقم هاتف.</li><li>لا رابط ولا بريد ولا رقم في النص.</li><li>الإعلان الذي يبلّغ عنه شخصان يُخفى.</li><li>عند انتهاء المدة المختارة يُحذف الإعلان وبريدك ورقمك. وتُحذف الصور بعد 75 يومًا.</li><li>التعديل أو الحذف: الرابط الخاص الذي وصلك بالبريد. سؤال: اكتب لنا عبر «رأيك».</li></ul>
     </div></details>
   </section>
 </main>
 <p class="autre-langue wrap"><a href="../../deposer/" hreflang="fr" rel="alternate">هذه الصفحة بالفرنسية</a></p>
 <footer id="pied" class="ds-pied"></footer>
-<script src="../../assets/panneau.js?v=20261230a"></script>
-<script src="../../assets/position.js?v=20261230a"></script>
-<script src="../../assets/depot-annonces.js?v=20261230a"></script>
-<script src="../../assets/deposer.js?v=20261230a"></script>
+<script src="../../assets/panneau.js?v=20261231a"></script>
+<script src="../../assets/position.js?v=20261231a"></script>
+<script src="../../assets/depot-annonces.js?v=20261231a"></script>
+<script src="../../assets/formulaire-depot.js?v=20261231a"></script>
+<script src="../../assets/deposer.js?v=20261231a"></script>
 <script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

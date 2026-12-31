@@ -60,7 +60,7 @@
   }
   function poster(chemin, corps) {
     return fetch(API + chemin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return r.ok ? d : { erreur: d.erreur || "service" }; }); }, function () { return { erreur: "reseau" }; });
+      .then(function (r) { return Promise.resolve().then(function () { return r.json(); }).catch(function () { return {}; }).then(function (d) { return r.ok ? d : { erreur: d.erreur || "service" }; }); }, function () { return { erreur: "reseau" }; });
   }
   function cles() { try { return JSON.parse(localStorage.getItem(CLES) || "{}") || {}; } catch (e) { return {}; } }
   function garder(c) { try { localStorage.setItem(CLES, JSON.stringify(c)); } catch (e) { /* mémoire bloquée : retrait par « Votre avis » */ } }
@@ -78,13 +78,14 @@
     }).then(function (r) {
       if (!r.ok) return r;
       var c = cles(); c[a.site + ":" + code] = cle; garder(c);
-      return { ok: true, code: code, recues: recues, fin: r.fin };
+      return { ok: true, code: code, cle: cle, recues: recues, fin: r.fin };
     });
   }
   var ERREURS = { lien: ["Retirez le lien ou l’e-mail du texte.", "احذف الرابط أو البريد من النص."], mot: ["Un mot du texte n’est pas accepté.", "كلمة في النص غير مقبولة."],
     numero: ["Écrivez votre numéro seulement dans la case Téléphone.", "اكتب رقمك في خانة الهاتف فقط."], prix: ["Vérifiez le prix, en dinars.", "تحقق من السعر بالدينار."], annee: ["Vérifiez l’année.", "تحقق من السنة."],
     titre: ["Le titre est trop court.", "العنوان قصير جدًا."], telephone: ["Vérifiez le téléphone : 8 chiffres.", "تحقق من الهاتف: 8 أرقام."], email: ["Vérifiez l’e-mail.", "تحقق من البريد الإلكتروني."],
     doublon: ["Cette annonce est déjà en ligne.", "هذا الإعلان منشور من قبل."], "trop d'annonces": ["3 annonces en ligne au plus par numéro. Retirez-en une d’abord.", "3 إعلانات على الأكثر لكل رقم. احذف واحدًا أولًا."],
+    "refusée": ["Ce lien n’est plus valable : l’annonce est terminée ou supprimée.", "هذا الرابط لم يعد صالحًا: الإعلان انتهى أو حُذف."],
     "trop de demandes": ["Trop d’envois aujourd’hui. Réessayez demain.", "محاولات كثيرة اليوم. حاول غدًا."], reseau: ["Pas de connexion. Votre texte est gardé : réessayez.", "لا يوجد اتصال. نصك محفوظ: حاول من جديد."] };
   window.DEPOT_ANNONCES = {
     photos: photos, envoyer: envoyer,
@@ -93,6 +94,18 @@
     photo: function (site, code, i) { return API + "/" + site + "/" + code + "/" + i + ".jpg"; },
     numero: function (site, code) { return poster("/numero", { site: site, code: code }); },
     signaler: function (site, code) { return poster("/signaler", { site: site, code: code }); },
+    // LIEN PRIVÉ (31/12/2026, Ahmed) : deposer/?gerer=<code>#cle=<clé>, reçu par e-mail ; la clé (après « # ») n'est jamais envoyée au site ni aux statistiques
+    gerer: function (site) {
+      var code = (/[?&]gerer=([0-9a-f]{10})(?:&|$)/.exec(location.search) || [])[1], cle = (/^#cle=([0-9a-f]{32})$/.exec(location.hash) || [])[1];
+      if (!code) return null;
+      cle = cle || cles()[site + ":" + code] || "";
+      return { code: code, cle: cle };
+    },
+    lireMienne: function (site, g) { return poster("/mienne", { site: site, code: g.code, cle: g.cle }); },
+    modifier: function (site, g, a) { a.site = site; a.code = g.code; a.cle = g.cle; return poster("/modifier", a); },
+    supprimer: function (site, g) { return poster("/retirer", { site: site, code: g.code, cle: g.cle }).then(function (r) { if (r.ok) { var c = cles(); delete c[site + ":" + g.code]; garder(c); } return r; }); },
+    controler: function (a) { return poster("/annonce", a); },
+    garderCle: function (site, code, cle) { var c = cles(); c[site + ":" + code] = cle; garder(c); },
     mienne: function (site, code) { return !!cles()[site + ":" + code]; },
     retirer: function (site, code) { var c = cles(), k = site + ":" + code; return poster("/retirer", { site: site, code: code, cle: c[k] || "" }).then(function (r) { if (r.ok) { delete c[k]; garder(c); } return r; }); }
   };

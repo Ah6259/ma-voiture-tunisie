@@ -1,0 +1,37 @@
+/* FORMULAIRE DE DÉPÔT (31/12/2026) : MODULE COMMUN, copie exacte (projets-ahmed, « outils communs/depot-annonces »). Couleurs lisibles en clair ET en sombre. */
+.df-manque.df-manque :is(input:not([type=checkbox]):not([type=file]),select,textarea,.sj-bouton){border-color:#E5383B!important;box-shadow:0 0 0 2px #E5383B!important}
+.df-manque.df-manque input[type=checkbox]{outline:3px solid #E5383B;outline-offset:2px}
+.df-manque.df-manque>span::after{display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:99px;background:#C62828;color:#fff;font-size:12px;line-height:18px;font-weight:700;white-space:nowrap}
+.df-vide.df-manque>span::after{content:"À remplir"}
+.df-corriger.df-manque>span::after{content:"À corriger"}
+html[lang="ar"] .df-vide.df-manque>span::after{content:"مطلوب"}
+html[lang="ar"] .df-corriger.df-manque>span::after{content:"للتصحيح"}
+.df-manque{animation:df-clignote .8s ease-in-out 5}
+@keyframes df-clignote{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.df-manque{animation:none}}
+.df-apercu{display:grid;gap:12px;scroll-margin-top:110px}
+.df-apercu h2:focus{outline:0}
+.df-apercu :is(h2,h3,p){margin:0}
+.df-aide{font-size:14.5px;opacity:.85}
+.df-carte{display:grid;gap:8px;padding:14px;border:1.5px solid rgba(128,128,128,.45);border-radius:12px;min-width:0;max-width:640px}
+.df-photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.df-photos img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;scroll-snap-align:start}
+.df-photos img:not(:only-child){flex-basis:88%}
+.df-badge{justify-self:start;padding:3px 10px;border-radius:99px;background:#1A6B3F;color:#fff;font-size:13px;font-weight:700}
+.df-prix{font-size:24px;font-weight:700}
+.df-carte h3{font-size:18px;overflow-wrap:anywhere}
+.df-texte{white-space:pre-line;overflow-wrap:anywhere}
+.df-contact{padding-top:8px;border-top:1px solid rgba(128,128,128,.35);font-weight:600}
+.df-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.df-actions button{min-height:50px;padding:0 20px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.df-publier{border:0;background:#1A6B3F;color:#fff}
+.df-modifier{border:1.5px solid currentColor;background:none;color:inherit}
+.df-actions button:disabled{opacity:.55;cursor:default}
+.df-lien{display:grid;gap:8px;min-width:0}
+.df-adresse{margin:0;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+a+.df-lien{margin-top:10px}
+.df-reste{font-size:13px;opacity:.8;margin-top:4px;display:block}
+.df-gestion{display:grid;gap:10px;justify-items:start;margin:0 0 18px}.df-gestion p{margin:0}
+.df-etat{font-weight:600}.df-etat:empty{display:none}
+.df-supprimer{min-height:48px;padding:0 18px;border:1.5px solid #E5383B;border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.df-supprimer[hidden],.df-gestion p[hidden]{display:none}
