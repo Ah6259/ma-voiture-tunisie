@@ -2,23 +2,23 @@
  "tayara": {
   "erreur": null,
   "panne_depuis": null,
-  "dernier_succes": "2026-12-30",
-  "annonces": 5659
+  "dernier_succes": "2026-12-31",
+  "annonces": 5624
  },
  "tunisie_annonce": {
-  "dernier_succes": "2026-12-30",
-  "annonces": 209,
+  "dernier_succes": "2026-12-31",
+  "annonces": 211,
   "panne_depuis": null,
   "erreur": null
  },
  "affare": {
-  "dernier_succes": "2026-12-30",
+  "dernier_succes": "2026-12-31",
   "annonces": 23,
   "panne_depuis": null,
   "erreur": null
  },
  "clicvia": {
-  "dernier_succes": "2026-12-30",
+  "dernier_succes": "2026-12-31",
   "annonces": 0,
   "panne_depuis": null,
   "erreur": null
