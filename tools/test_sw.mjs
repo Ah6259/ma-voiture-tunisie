@@ -12,6 +12,7 @@ const JS_COMMUN = "assets/page.js";           // fichier JS chargé par toutes l
 const EXCLUS = [];            // pages qui ne doivent JAMAIS être mises en cache
 const IGNORER = ["node_modules", ".git", "tools", "captures", "preuves conditions d'utilisation",
   "404.html"];   // page 404 COMMUNE (outils communs/page-404, 17/11/2026) : page autonome, sans pied ni service worker ; vérifiée par test_site.mjs
+IGNORER.push("annonces", "ar/annonces");   // ancienne adresse (01/01/2027) : petite page qui mène à l'accueil, vérifiée par test_site.mjs
 // --------------------------------------------------------------------------------
 
 const root = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..");

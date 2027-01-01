@@ -54,6 +54,7 @@ const PAGES = [];
   for (const n of readdirSync(join(root, d))) {
     const p = d ? d + "/" + n : n;
     if (["node_modules", ".git", "tools", "preuves conditions d'utilisation"].includes(n)) continue;
+    if (["annonces", "ar/annonces"].includes(p)) continue;      // ancienne adresse (01/01/2027) : petite page qui mène à l'accueil, vérifiée à part
     if (statSync(join(root, p)).isDirectory()) parcourir(p); else if (n === "index.html") PAGES.push(p);
   }
 })("");
@@ -785,6 +786,7 @@ check("À propos : la page introuvable et les liens Confidentialité / Condition
   const FONCTIONS = [
     ["publier une annonce avec photos (deposer/)", existsSync(join(root, "deposer/index.html")), /Publier mon annonce : gratuit et sans compte[^.]*4 photos au plus/],
     ["affiche « À vendre / À louer » (deposer/)", existsSync(join(root, "assets/panneau.js")), /Votre affiche « À vendre » ou « À louer » \(feuille A4, avec QR code, sans prix\)/],
+    ["accueil : les annonces juste après la recherche (01/01/2027)", /class="liste-repli"/.test(lire("index.html")), /Sur l'accueil, elles sont juste sous les annonces, qui arrivent tout de suite après la recherche/],
     ["alerte « nouvelles annonces » Telegram", /const ROBOT = "\w+"/.test(lire("assets/alerte.js")), /Alerte nouvelles annonces/],
     ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Ma voiture s'ouvre sur 2 appareils au plus/],
     ["Mes échéances (accueil)", /Mes prochaines échéances/.test(acc), /Mes échéances \(page « Mes échéances », dans le menu\) : remplissez la fiche de votre voiture/],
@@ -1150,6 +1152,20 @@ for (const [f, min] of [[ACC, 450], ["ar/" + ACC, 350]]) {
   }
 }
 
+// 01/01/2027 (§ 109, adresses ouvertes par les visiteurs) : l'ancienne page /annonces/ mène à l'accueil (jamais « Page introuvable »), et sur
+// l'accueil les annonces viennent juste après la recherche (1re annonce à 2,4 écrans de téléphone avant, 1,6 après).
+for (const [f, racine] of [["annonces/index.html", "../"], ["ar/annonces/index.html", "../../"]]) {
+  const h = existsSync(join(root, f)) ? lire(f) : "", red = lire("assets/ancienne-adresse.js");
+  check(`ancienne adresse ${f} : mène à l'accueil de sa langue, noindex, hors du plan du site`, h.includes('<meta http-equiv="refresh" content="0;url=../">') && h.includes('<a href="../">')
+    && /<meta name="robots" content="noindex, follow/.test(h) && h.includes(`<script src="${racine}assets/ancienne-adresse.js?v=`) && existsSync(join(root, f.replace("annonces/", "")))
+    && !lire("sitemap.xml").includes("/annonces/") && /location\.replace\(new URL\("\.\.\/", location\.href\)\.pathname \+ location\.search \+ location\.hash\)/.test(red));
+}
+for (const f of ["index.html", "ar/index.html"]) {
+  const h = lire(f), i = ['id="q"', 'class="bande-alerte"', 'id="voir-n"', 'class="entete-liste"', 'id="liste"', 'class="chiffres"', 'class="liste-repli"'].map(x => h.indexOf(x));
+  const entre = h.slice(h.indexOf("</section>", i[2]) + 10, i[3]);
+  check(`accueil ${f} : recherche, alerte, filtres, puis tout de suite les annonces ; classement, hausses, gouvernorats et chiffres dessous`,
+    i.every((p, n) => p > 0 && (!n || p > i[n - 1])) && /^\s*<div $/.test(entre));
+}
 // § 19 : toute cloche d'alerte BOUGE en continu (Ahmed 16/10/2026 ; oubliée ici le 24/12) — sauf « réduire les animations »
 {
   const css = lire("assets/annonces.css");

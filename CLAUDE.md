@@ -391,3 +391,9 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
 - **3 voitures au plus** (Ahmed : « une famille n'a jamais 5 voitures ») sur le site, le robot et l'e-mail ; page du Pass : d'abord le rappel Telegram, puis le carnet, puis « Jusqu'à 3 voitures ». « J'ai déjà un code » lisible. VERSION 20261227d.
 - **30/12/2026 — page du Pass (§ 104)** : paragraphe sous le titre et titre de la carte « Ce que vous recevez » retirés ; titre 2 lignes « Pass Ma voiture » / « rappels pour 3 voitures et carnet des dépenses » (`.titre-alerte`, sans logo). VERSION 20261230a.
 - **31/12/2026 — deposer/ (Ahmed)** : module commun `assets/formulaire-depot.js/.css` (jamais modifié ici, § 107) : cases qui manquent en rouge et clignotantes, aperçu avant publication, « Merci » avec lien à copier ; lien privé `?gerer=<code>#cle=…` reçu par e-mail pour modifier ou supprimer ; compteur de caractères. VERSION 20261231a.
+
+## 01/01/2027 — ancienne adresse /annonces/ et annonces juste après la recherche (§ 109, adresses ouvertes par les visiteurs)
+- `/annonces/` et `/ar/annonces/` (page publiée une heure le 03/12, devenue l'accueil) donnaient « Page introuvable » : petite page `noindex`, hors du plan du site, qui mène tout de suite à `/` ou `/ar/`
+  (recherche de l'adresse gardée : `assets/ancienne-adresse.js` ; sans script : meta refresh). Fabriquée par `ANCIENNES` / `page_ancienne()` de tools/construire.py : une autre adresse retirée = une ligne.
+- Accueil (FR + AR) : 1re annonce à 1,6 écran de téléphone au lieu de 2,4 : classement des modèles, hausses, prix par gouvernorat et phrase des chiffres sont SOUS les annonces (gabarit accueil.html).
+  Ne rien remettre entre le bloc des filtres et `entete-liste` : le test « accueil … tout de suite les annonces » bloque.

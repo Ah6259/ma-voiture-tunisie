@@ -14,6 +14,7 @@ const PAGE_AVIS = "echeances/index.html";                              // 03/12/
 const BASE = "https://voiture.clicvia.com/";            // adresse de l'accueil en ligne
 const IGNORER = ["node_modules", ".git", "tools", "captures", "preuves conditions d'utilisation",
   "404.html"];   // page 404 COMMUNE (outils communs/page-404, 17/11/2026) : page autonome, sans pied ni service worker ; vérifiée par test_site.mjs
+IGNORER.push("annonces", "ar/annonces");   // ancienne adresse (01/01/2027) : petite page qui mène à l'accueil, vérifiée par test_site.mjs
 // --------------------------------------------------------------------------------
 const FORMSPREE = "https://formspree.io/f/mwlpakqj";
 

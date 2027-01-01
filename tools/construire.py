@@ -360,6 +360,35 @@ def sources_bilingues():
     return pages
 
 
+# ANCIENNES ADRESSES (01/01/2027) : /annonces/ a existé avant que les annonces deviennent l'accueil (03/12/2026) ; des visiteurs y tombaient
+# encore sur « Page introuvable ». Petite page légère, noindex, hors du plan du site, qui mène tout de suite à la bonne page.
+ANCIENNES = {"annonces/": ("", "Les annonces sont sur l’accueil", "الإعلانات في الصفحة الرئيسية")}       # ancienne adresse : (nouvelle, FR, AR)
+
+
+def page_ancienne(ancienne, ar):
+    nouvelle, texte_fr, texte_ar = ANCIENNES[ancienne]
+    vers, r = "../" * ancienne.count("/") + nouvelle, "../" * (ancienne.count("/") + (1 if ar else 0))
+    texte, nom = (texte_ar, "أوتو موتو تونس") if ar else (texte_fr, "Auto Moto Tunisie")
+    return f"""<!doctype html>
+<html lang="{'ar' if ar else 'fr'}" dir="{'rtl' if ar else 'ltr'}" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow, noai, noimageai">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{texte} | {nom}</title>
+<script src="{r}assets/ancienne-adresse.js?v={VERSION}"></script>
+<meta http-equiv="refresh" content="0;url={vers}">
+</head>
+<body>
+<p><a href="{vers}">{texte}</a></p>
+</body>
+</html>
+"""
+
+
 def fabriquer():
     """Renvoie ({fichier relatif: contenu}, chemins) de toutes les pages fabriquées."""
     bilingues = sources_bilingues()
@@ -371,6 +400,8 @@ def fabriquer():
         fr, ar = versions(bilingues[c], c, miroir, textes)
         fichiers[c + "index.html"] = fr
         fichiers["ar/" + c + "index.html"] = ar
+    for a in ANCIENNES:
+        fichiers[a + "index.html"], fichiers["ar/" + a + "index.html"] = page_ancienne(a, False), page_ancienne(a, True)
     fichiers["tools/sources/echeances.html"] = bilingues["echeances/"]   # même version ?v= dans la source de « Mes échéances »
     fichiers["tools/modele-video.html"] = bilingues["a-propos/"]    # modèle de tools/page_video.mjs (page bilingue)
     video = lire("video/index.html")
