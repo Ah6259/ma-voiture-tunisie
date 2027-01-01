@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-31",
+ "maj": "2027-01-01",
  "debut": "2026-12-02",
  "semaines": 5,
  "top": [
@@ -9,35 +9,31 @@
   ],
   [
    "Renault Clio",
-   158
+   160
   ],
   [
    "Volkswagen Polo",
-   119
+   115
   ],
   [
    "Kia Rio",
-   96
+   99
   ],
   [
    "Citroën C3",
-   94
+   92
   ],
   [
    "Hyundai i10",
-   82
+   81
   ],
   [
    "Ford Fiesta",
-   73
+   75
   ],
   [
    "Volkswagen Passat",
-   71
-  ],
-  [
-   "Kia Picanto",
-   68
+   70
   ],
   [
    "Kia Sportage",
@@ -45,23 +41,27 @@
   ],
   [
    "Renault Mégane",
-   65
+   67
   ],
   [
-   "Volkswagen Tiguan",
-   59
+   "Kia Picanto",
+   65
   ],
   [
    "Mercedes Classe C",
    57
   ],
   [
-   "Peugeot 206",
-   48
+   "Volkswagen Tiguan",
+   56
   ],
   [
    "Peugeot 208",
-   47
+   48
+  ],
+  [
+   "Peugeot 206",
+   46
   ]
  ],
  "hausses": [
@@ -80,7 +80,7 @@
   {
    "modele": "Volkswagen Tiguan",
    "var": {
-    "1": 6.8
+    "1": 7.8
    }
   },
   {
@@ -102,7 +102,7 @@
    }
   },
   {
-   "modele": "Fiat Punto",
+   "modele": "Nissan Qashqai",
    "var": {
     "1": 0.0
    }
@@ -114,13 +114,13 @@
    }
   },
   {
-   "modele": "Renault Clio",
+   "modele": "Fiat Punto",
    "var": {
     "1": 0.0
    }
   },
   {
-   "modele": "Nissan Qashqai",
+   "modele": "Renault Clio",
    "var": {
     "1": 0.0
    }
@@ -137,7 +137,7 @@
   },
   {
    "modele": "Volkswagen Tiguan",
-   "pente": 6.2
+   "pente": 7.1
   },
   {
    "modele": "Suzuki Celerio",
@@ -164,16 +164,16 @@
    "pente": 0.1
   },
   {
-   "modele": "Fiat Punto",
+   "modele": "Audi A4",
    "pente": 0.0
   }
  ],
  "par_gouv": [],
- "total_ventes": 3150,
+ "total_ventes": 3133,
  "par_categorie": {
   "voiture": {
-   "total": 4020,
-   "classees": 3150,
+   "total": 4002,
+   "classees": 3133,
    "top": [
     [
      "Volkswagen Golf",
@@ -181,35 +181,31 @@
     ],
     [
      "Renault Clio",
-     158
+     160
     ],
     [
      "Volkswagen Polo",
-     119
+     115
     ],
     [
      "Kia Rio",
-     96
+     99
     ],
     [
      "Citroën C3",
-     94
+     92
     ],
     [
      "Hyundai i10",
-     82
+     81
     ],
     [
      "Ford Fiesta",
-     73
+     75
     ],
     [
      "Volkswagen Passat",
-     71
-    ],
-    [
-     "Kia Picanto",
-     68
+     70
     ],
     [
      "Kia Sportage",
@@ -217,23 +213,27 @@
     ],
     [
      "Renault Mégane",
-     65
+     67
     ],
     [
-     "Volkswagen Tiguan",
-     59
+     "Kia Picanto",
+     65
     ],
     [
      "Mercedes Classe C",
      57
     ],
     [
-     "Peugeot 206",
-     48
+     "Volkswagen Tiguan",
+     56
     ],
     [
      "Peugeot 208",
-     47
+     48
+    ],
+    [
+     "Peugeot 206",
+     46
     ]
    ],
    "hausses": [
@@ -252,7 +252,7 @@
     {
      "modele": "Volkswagen Tiguan",
      "var": {
-      "1": 6.8
+      "1": 7.8
      }
     },
     {
@@ -274,7 +274,7 @@
      }
     },
     {
-     "modele": "Fiat Punto",
+     "modele": "Nissan Qashqai",
      "var": {
       "1": 0.0
      }
@@ -286,13 +286,13 @@
      }
     },
     {
-     "modele": "Renault Clio",
+     "modele": "Fiat Punto",
      "var": {
       "1": 0.0
      }
     },
     {
-     "modele": "Nissan Qashqai",
+     "modele": "Renault Clio",
      "var": {
       "1": 0.0
      }
@@ -309,7 +309,7 @@
     },
     {
      "modele": "Volkswagen Tiguan",
-     "pente": 6.2
+     "pente": 7.1
     },
     {
      "modele": "Suzuki Celerio",
@@ -336,7 +336,7 @@
      "pente": 0.1
     },
     {
-     "modele": "Fiat Punto",
+     "modele": "Audi A4",
      "pente": 0.0
     }
    ],
@@ -345,20 +345,20 @@
    "debut": "2026-12-02"
   },
   "utilitaire": {
-   "total": 352,
-   "classees": 285,
+   "total": 351,
+   "classees": 284,
    "top": [
     [
      "Peugeot Partner",
-     40
+     42
     ],
     [
      "Citroën Berlingo",
-     40
+     39
     ],
     [
      "Volkswagen Caddy",
-     29
+     28
     ],
     [
      "Isuzu D-Max",
@@ -378,7 +378,7 @@
     ],
     [
      "Toyota Hilux",
-     10
+     11
     ],
     [
      "Ford Ranger",
@@ -389,15 +389,15 @@
      8
     ],
     [
-     "Toyota Hiace",
+     "Renault Kangoo",
      7
     ],
     [
-     "Renault Kangoo",
+     "Peugeot Boxer",
      6
     ],
     [
-     "Peugeot Boxer",
+     "Toyota Hiace",
      6
     ],
     [
@@ -428,12 +428,12 @@
    "debut": "2026-12-03"
   },
   "moto": {
-   "total": 446,
+   "total": 443,
    "classees": 192,
    "top": [
     [
      "MBK Ovetto",
-     43
+     42
     ],
     [
      "MBK Nitro",
@@ -448,28 +448,28 @@
      12
     ],
     [
-     "Peugeot 103",
+     "Forza FTM",
      9
     ],
     [
      "Yamaha TMAX",
-     8
+     9
     ],
     [
-     "Forza FTM",
-     8
+     "Peugeot 103",
+     9
     ],
     [
      "Piaggio Liberty",
      6
     ],
     [
-     "Forza Max",
+     "Vespa Primavera",
      6
     ],
     [
-     "Vespa Primavera",
-     5
+     "Forza Max",
+     6
     ],
     [
      "Malaguti F12",
@@ -499,8 +499,8 @@
    "debut": "2026-12-03"
   },
   "camion": {
-   "total": 92,
-   "classees": 25,
+   "total": 89,
+   "classees": 24,
    "top": [
     [
      "Isuzu NKR",
@@ -508,7 +508,7 @@
     ],
     [
      "Iveco Daily",
-     7
+     6
     ]
    ],
    "hausses": [],
@@ -568,12 +568,12 @@
    "debut": "2026-12-03"
   },
   "piece": {
-   "total": 621,
-   "classees": 459,
+   "total": 616,
+   "classees": 456,
    "top": [
     [
      "eclairage",
-     50
+     51
     ],
     [
      "moteur",
@@ -581,19 +581,19 @@
     ],
     [
      "jante",
-     34
-    ],
-    [
-     "autoradio",
      33
     ],
     [
+     "autoradio",
+     32
+    ],
+    [
      "parechoc",
-     22
+     21
     ],
     [
      "volant",
-     22
+     21
     ],
     [
      "boite",
@@ -613,7 +613,7 @@
     ],
     [
      "porte",
-     15
+     16
     ],
     [
      "pneu",
@@ -648,7 +648,7 @@
     {
      "modele": "autoradio",
      "var": {
-      "1": -4.0
+      "1": 0.0
      }
     },
     {
@@ -676,21 +676,21 @@
      }
     },
     {
-     "modele": "eclairage",
-     "var": {
-      "1": -21.4
-     }
-    },
-    {
      "modele": "boite",
      "var": {
       "1": -23.8
      }
     },
     {
+     "modele": "eclairage",
+     "var": {
+      "1": -28.6
+     }
+    },
+    {
      "modele": "parechoc",
      "var": {
-      "1": -31.2
+      "1": -42.4
      }
     }
    ],
@@ -709,7 +709,7 @@
     },
     {
      "modele": "autoradio",
-     "pente": -3.5
+     "pente": 0.0
     },
     {
      "modele": "injection",
@@ -729,11 +729,11 @@
     },
     {
      "modele": "eclairage",
-     "pente": -27.6
+     "pente": -35.1
     },
     {
      "modele": "parechoc",
-     "pente": -41.8
+     "pente": -54.6
     }
    ],
    "par_gouv": [
@@ -765,6 +765,10 @@
     {
      "modele": "jante",
      "gouv": {
+      "manouba": [
+       70,
+       3
+      ],
       "ariana": [
        480,
        7
@@ -807,13 +811,13 @@
     {
      "modele": "autoradio",
      "gouv": {
+      "tunis": [
+       70,
+       4
+      ],
       "ben-arous": [
        260,
        8
-      ],
-      "tunis": [
-       90,
-       5
       ],
       "ariana": [
        300,
@@ -838,8 +842,8 @@
      "modele": "parechoc",
      "gouv": {
       "tunis": [
-       420,
-       8
+       400,
+       7
       ],
       "ben-arous": [
        200,
@@ -883,22 +887,22 @@
   }
  },
  "ia": {
-  "annonces_utilisables": 824,
-  "annonces_estimees": 127,
+  "annonces_utilisables": 823,
+  "annonces_estimees": 128,
   "erreur_mediane_pct": 7.1,
   "min_comparables": 3,
   "ecart_km": 29999,
   "ecart_annee": 2,
   "par_niveau": {
-   "Excellente affaire": 10,
+   "Excellente affaire": 9,
    "Bonne affaire": 28,
-   "Prix correct": 50,
-   "Un peu cher": 25,
+   "Prix correct": 51,
+   "Un peu cher": 26,
    "Trop cher": 14
   }
  },
  "ecartees": {
-  "total": 145,
+  "total": 150,
   "par_cat": {
    "agricole": 2,
    "bus": 1,
@@ -907,14 +911,14 @@
    "moto": 8,
    "piece": 48,
    "utilitaire": 10,
-   "voiture": 73
+   "voiture": 78
   },
   "par_raison": {
-   "prix bouche-trou (11111, 999999, 12345…)": 72,
+   "prix bouche-trou (11111, 999999, 12345…)": 74,
    "pas un véhicule": 38,
-   "prix impossible pour l'âge du véhicule": 9,
+   "prix impossible pour l'âge du véhicule": 11,
+   "plus de 3,5 fois le prix des annonces les plus chères du même modèle (zéro de trop)": 9,
    "prix impossible pour la catégorie": 8,
-   "plus de 3,5 fois le prix des annonces les plus chères du même modèle (zéro de trop)": 8,
    "demande d'achat, pas une vente": 5,
    "prix partiel (leasing, bon d'achat, acompte, mensualité)": 5
   },
@@ -923,18 +927,18 @@
  "par_cat": {
   "agricole": 14,
   "bus": 6,
-  "camion": 93,
+  "camion": 90,
   "chantier": 33,
-  "moto": 455,
-  "piece": 621,
-  "utilitaire": 354,
-  "voiture": 4048
+  "moto": 452,
+  "piece": 616,
+  "utilitaire": 352,
+  "voiture": 4030
  },
  "par_source": {
   "affare": 22,
-  "tayara": 5409,
-  "tunisie_annonce": 193
+  "tayara": 5376,
+  "tunisie_annonce": 195
  },
- "total": 5624,
+ "total": 5593,
  "location": 15
 }
