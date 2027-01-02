@@ -2,23 +2,23 @@
  "tayara": {
   "erreur": null,
   "panne_depuis": null,
-  "dernier_succes": "2027-01-01",
-  "annonces": 5592
+  "dernier_succes": "2027-01-02",
+  "annonces": 5598
  },
  "tunisie_annonce": {
-  "dernier_succes": "2027-01-01",
-  "annonces": 214,
+  "dernier_succes": "2027-01-02",
+  "annonces": 213,
   "panne_depuis": null,
   "erreur": null
  },
  "affare": {
   "dernier_succes": "2027-01-01",
   "annonces": 23,
-  "panne_depuis": null,
-  "erreur": null
+  "panne_depuis": "2027-01-02",
+  "erreur": "HTTPError: HTTP Error 400: Bad Request"
  },
  "clicvia": {
-  "dernier_succes": "2027-01-01",
+  "dernier_succes": "2027-01-02",
   "annonces": 0,
   "panne_depuis": null,
   "erreur": null
