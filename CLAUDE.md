@@ -397,3 +397,4 @@ tests du site, pas de commit si rien de neuf) ; passage complet le LUNDI ou lanc
   (recherche de l'adresse gardée : `assets/ancienne-adresse.js` ; sans script : meta refresh). Fabriquée par `ANCIENNES` / `page_ancienne()` de tools/construire.py : une autre adresse retirée = une ligne.
 - Accueil (FR + AR) : 1re annonce à 1,6 écran de téléphone au lieu de 2,4 : classement des modèles, hausses, prix par gouvernorat et phrase des chiffres sont SOUS les annonces (gabarit accueil.html).
   Ne rien remettre entre le bloc des filtres et `entete-liste` : le test « accueil … tout de suite les annonces » bloque.
+- **02/01/2027 — langue (§ 110)** : toucher « ع » ou « Cette page en arabe » ramenait le visiteur à l'ancienne langue : le choix n'était pas gardé. Il est gardé au toucher de tout lien `a[hreflang]` (début d'assets/page.js), et une page que l'on quitte (`partie`) ne le réécrit plus. Test « langue : le choix est gardé » de test_site.mjs (vérifié par sabotage).

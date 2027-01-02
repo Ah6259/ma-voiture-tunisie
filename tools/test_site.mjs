@@ -1361,5 +1361,15 @@ for (const f of ["index.html", "ar/index.html"]) {
   const PA = process.env.PROJETS_AHMED || join(root, "..", "projets-ahmed"), copies = [["depot-annonces/depot-annonces.js", "depot-annonces.js"], ["depot-annonces/formulaire-depot.js", "formulaire-depot.js"], ["depot-annonces/formulaire-depot.css", "formulaire-depot.css"], ["position-bien/position.js", "position.js"], ["email-clients/panneau.js", "panneau.js"]].filter(([m]) => existsSync(join(PA, "outils communs", m)));
   if (copies.length) check("modules communs (dépôt d'annonces, position) : copies exactes de projets-ahmed", copies.every(([m, c]) => readFileSync(join(PA, "outils communs", m), "utf8") === lire("assets/" + c)));
 }
+// 02/01/2027 : toucher « ع » ou « Cette page en arabe » ramenait au français (le choix n'était pas gardé ; les tests ne regardaient que l'adresse)
+{ const J9 = JSDOM, pj = lire("assets/page.js");
+  const essai = (choix, clic) => { const w = new J9('<!doctype html><html lang="fr" data-langue-fixe="fr" data-autre-langue="ar/x/" data-racine="" data-site=""><body data-page="x"><header id="entete"></header><p class="autre-langue"><a href="/ar/x/" hreflang="ar">ع</a></p><footer id="pied"></footer></body></html>',
+      { url: "https://essai.test/x/", referrer: "https://essai.test/", runScripts: "outside-only" }).window;
+    w.allerVers = () => {}; w.matchMedia = w.matchMedia || (() => ({ matches: false, addEventListener() {}, addListener() {} })); w.localStorage.setItem("langue", choix);
+    try { w.eval(pj); w.document.dispatchEvent(new w.Event("DOMContentLoaded")); } catch (e) {}
+    if (clic) { const a = w.document.querySelector(clic); if (!a) return "pas de lien"; a.addEventListener("click", e => e.preventDefault()); a.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); w.document.dispatchEvent(new w.Event("DOMContentLoaded")); }
+    const r = w.localStorage.getItem("langue"); w.close(); return r; };
+  const r = [essai("fr", ".autre-langue a"), essai("fr", ".langue"), essai("ar", "")];
+  check("langue : le choix est gardé quand on touche le lien du bas ou le bouton, et une page que l'on quitte ne l'efface pas (" + r.join(", ") + ")", r.every(x => x === "ar")); }
 console.log(`\n${erreurs ? erreurs + " PROBLÈME(S)" : "TOUT PASSE"} (${total} vérifications)`);
 process.exit(erreurs ? 1 : 0);
